@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=18">
+<link rel="stylesheet" href="app.css?v=19">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -408,6 +408,14 @@
     toastTimer = setTimeout(() => t.classList.remove('mostrar'), tipo === 'erro' ? 6000 : 3000);
   }
   function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  // ===== Cabeçalho encolhe ao rolar =====
+  let cabecalhoEncolhido = false;
+  window.addEventListener('scroll', () => {
+    const encolher = window.scrollY > 40;
+    if (encolher === cabecalhoEncolhido) return;
+    cabecalhoEncolhido = encolher;
+    document.querySelectorAll('.app-header').forEach(h => h.classList.toggle('encolhido', encolher));
+  }, { passive: true });
 </script>
 </body>
 </html>

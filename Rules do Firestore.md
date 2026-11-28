@@ -6,11 +6,21 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == 'shP9eBMUNzbJi3yrDVekqNRraNt2';
     }
 
+    // Aparelho é opcional para não derrubar pedidos antigos nem clientes em cache.
+    // Se vier, precisa ser string de 8 a 64 caracteres.
+    function aparelhoOk() {
+      return !request.resource.data.keys().hasAny(['aparelho'])
+        || (request.resource.data.aparelho is string
+            && request.resource.data.aparelho.size() >= 8
+            && request.resource.data.aparelho.size() <= 64);
+    }
+
     match /pedidos/{doc} {
       allow read: if resource.data.arquivado == false || ehMusico();
 
-      allow create: if request.resource.data.keys().hasOnly(['songId','title','artist','requester','requesterKey','status','createdAt','show','arquivado'])
+      allow create: if request.resource.data.keys().hasOnly(['songId','title','artist','requester','requesterKey','status','createdAt','show','arquivado','aparelho'])
         && request.resource.data.keys().hasAll(['songId','title','artist','requester','requesterKey','status','createdAt','show','arquivado'])
+        && aparelhoOk()
         && request.resource.data.arquivado == false
         && request.resource.data.status == 'fila'
         && request.resource.data.createdAt is timestamp
@@ -39,7 +49,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/pedidos/$(pedido)).data.status == 'fila'
         && get(/databases/$(database)/documents/pedidos/$(pedido)).data.show == request.resource.data.show;
 
-      // Só o campo arquivado pode mudar, e só pelo músico (usado na migração e no arquivamento)
+      // Só o campo arquivado pode mudar, e só pelo músico (migração e arquivamento)
       allow update: if ehMusico()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['arquivado']);
 

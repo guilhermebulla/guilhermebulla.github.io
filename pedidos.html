@@ -11,21 +11,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=18">
+<link rel="stylesheet" href="app.css?v=19">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <main>
-  <header class="app-header topo-convidado">
-    <div class="topo-linha">
-      <button type="button" id="btn-nome" class="topo-nome">Coloque seu nome</button>
-      <h1 class="logo">Bulla<span>Acoustic</span></h1>
-    </div>
+  <header class="app-header">
+    <h1 class="logo">Bulla<span>Acoustic</span></h1>
     <p class="tagline">Pedidos ao vivo — escolha do repertório</p>
+    <div class="nome-slot">
+      <button type="button" id="btn-nome" class="topo-nome" hidden></button>
+      <form id="form-nome" class="nome-inline" autocomplete="off">
+        <input id="nome" placeholder="Seu nome" maxlength="40" autocomplete="name" aria-label="Seu nome">
+        <button type="submit" id="btn-nome-ok" class="nome-ok" aria-label="Confirmar nome" disabled>✓</button>
+      </form>
+    </div>
   </header>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <input id="nome" placeholder="Seu nome" maxlength="40" autocomplete="name" aria-label="Seu nome">
   <p id="contador-pedidos" class="contador-pedidos" aria-live="polite"></p>
   <input id="busca" placeholder="Buscar música ou artista…" autocomplete="off" aria-label="Buscar música ou artista">
   <p id="resultado-status" class="sub" aria-live="polite"></p>
@@ -48,36 +51,54 @@
     appId: "1:459269474903:web:edc67d6f4e115eb2f3112"
   });
   const db = firebase.firestore();
-
+  // ===== Identificador do aparelho (limite de pedidos) =====
+  function idAparelho() {
+    let id = localStorage.getItem('bullaAparelho');
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('bullaAparelho', id);
+    }
+    return id;
+  }
+  const APARELHO = idAparelho();
   // ===== Nome salvo no navegador + chip "Pedindo como" + contador "X de 3" =====
+
   const campoNome = document.getElementById('nome');
   const btnNome = document.getElementById('btn-nome');
+  const formNome = document.getElementById('form-nome');
+  const btnNomeOk = document.getElementById('btn-nome-ok');
   const busca = document.getElementById('busca');
   const MAX_PEDIDOS_POR_PESSOA = 3;
   let filaPublica = [];
   let aguardandoPosicao = null;
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
+    btnNomeOk.disabled = !campoNome.value.trim();
     renderFilaPublica();
   });
-  campoNome.addEventListener('blur', confirmarNome);
-  campoNome.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); confirmarNome(); }
+  campoNome.addEventListener('blur', () => { if (!formNome.hidden) confirmarNome(); });
+  formNome.addEventListener('submit', e => {
+    e.preventDefault();
+    confirmarNome();
   });
   btnNome.addEventListener('click', () => {
+    campoNome.value = '';
+    btnNomeOk.disabled = true;
     atualizarNomeUI(true);
     campoNome.focus();
   });
-
   function atualizarNomeUI(editando) {
     const salvo = (localStorage.getItem('bullaNome') || '').trim();
     const pronto = !!salvo && !editando;
-    campoNome.hidden = pronto;
-    btnNome.textContent = pronto ? salvo : 'Coloque seu nome';
+    formNome.hidden = pronto;
+    btnNome.hidden = !pronto;
+    btnNome.textContent = salvo;
     btnNome.classList.toggle('definido', pronto);
     busca.disabled = !pronto;
     busca.placeholder = pronto ? 'Buscar música ou artista…' : 'Informe seu nome para pedir';
   }
+
 
   function confirmarNome() {
     const valor = campoNome.value.trim();
@@ -97,7 +118,7 @@
     const el = document.getElementById('contador-pedidos');
     const chave = normalizar(campoNome.value);
     if (!chave) { el.textContent = ''; el.classList.remove('cheio'); return; }
-    const meus = filaPublica.filter(p => (p.requesterKey || '') === chave).length;
+    const meus = filaPublica.filter(p => (p.aparelho || '') === APARELHO).length;
     el.textContent = `Seus pedidos na fila: ${meus} de ${MAX_PEDIDOS_POR_PESSOA}`;
     el.classList.toggle('cheio', meus >= MAX_PEDIDOS_POR_PESSOA);
   }
@@ -389,7 +410,7 @@
         return;
       }
       const meus = await db.collection('pedidos')
-        .where('requesterKey', '==', normalizar(nome))
+        .where('aparelho', '==', APARELHO)
         .where('status', '==', 'fila')
         .where('show', '==', showAtual)
         .where('arquivado', '==', false).get();
@@ -402,7 +423,7 @@
         title: selecionada.musica,
         artist: selecionada.artista,
         requester: nome, requesterKey: normalizar(nome),
-        status: 'fila', show: showAtual, arquivado: false,
+        status: 'fila', show: showAtual, arquivado: false, aparelho: APARELHO,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       toast(`Pedido enviado: "${selecionada.musica}". Acompanhe a posição na fila.`);
@@ -415,6 +436,14 @@
       toast('Falha ao enviar. Tente de novo.', 'erro');
     }
   }
+  // ===== Cabeçalho encolhe ao rolar =====
+  let cabecalhoEncolhido = false;
+  window.addEventListener('scroll', () => {
+    const encolher = window.scrollY > 40;
+    if (encolher === cabecalhoEncolhido) return;
+    cabecalhoEncolhido = encolher;
+    document.querySelectorAll('.app-header').forEach(h => h.classList.toggle('encolhido', encolher));
+  }, { passive: true });
 </script>
 </body>
 </html>
