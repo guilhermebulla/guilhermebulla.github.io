@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=19">
+<link rel="stylesheet" href="app.css?v=20">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
@@ -325,6 +325,15 @@
       .finally(() => apoiando.delete(pid));
   });
 
+  function dadosApoio(nomeApoiador, chave) {
+    return {
+      requester: nomeApoiador,
+      requesterKey: chave,
+      show: showAtual,
+      arquivado: false,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+  }
   async function apoiar(pedidoId, nomeApoiador) {
     try {
       const chave = normalizar(nomeApoiador);
@@ -334,13 +343,7 @@
         toast('Você já apoiou esta música', 'aviso');
         return false;
       }
-      await ref.set({
-        requester: nomeApoiador,
-        requesterKey: chave,
-        show: showAtual,
-        arquivado: false,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      await ref.set(dadosApoio(nomeApoiador, chave));
       return true;
     } catch (err) {
       console.error('Falha ao apoiar:', err);
@@ -360,13 +363,7 @@
         await ref.delete();
         return 'retirado';
       }
-      await ref.set({
-        requester: nomeApoiador,
-        requesterKey: chave,
-        show: showAtual,
-        arquivado: false,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      await ref.set(dadosApoio(nomeApoiador, chave));
       return 'registrado';
     } catch (err) {
       console.error('Falha ao alternar apoio:', err);

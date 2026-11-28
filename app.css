@@ -19,6 +19,7 @@ body {
     text-align: center;
     margin: 0 0 16px;
     padding: 12px 0;
+    transition: padding .2s ease;
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
@@ -175,8 +176,6 @@ button:focus-visible {
     background: var(--gold-soft);
     transform: translateY(-2px);
 }
-.pedido .acoes button { width: auto; flex: 0 0 auto; }
-.hist .hora { float: right; color: var(--text-muted); font-size: .8rem; }
 .hist.pulada strong { color: var(--text-muted); text-decoration: line-through; }
 .vazio { text-align: center; color: var(--text-muted); padding: 24px 0; }
 .erro-pin { color: var(--danger); text-align: center; font-size: .9rem; margin-bottom: 12px; }
@@ -460,34 +459,6 @@ h2 .contagem {
     color: #0f0f0f;
 }
 
-/* ===== CHIP "PEDINDO COMO" (pedidos.html) ===== */
-.chip-nome {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
-    border: 1px solid var(--gold);
-    border-radius: 8px;
-    background: var(--gold-soft);
-    color: var(--text);
-    font-size: .95rem;
-}
-.chip-nome[hidden] { display: none; }
-.chip-nome strong { color: var(--gold); font-weight: 600; }
-.chip-alterar {
-    width: auto;
-    min-height: 44px;
-    padding: 6px 14px;
-    font-size: .9rem;
-    background: transparent;
-    color: var(--gold);
-    border: 1px solid var(--gold);
-    transform: none;
-}
-.chip-alterar:hover { background: var(--gold-soft); transform: none; }
-
 /* ===== CAMPO DESABILITADO (busca sem nome) ===== */
 input:disabled {
     opacity: .45;
@@ -601,7 +572,6 @@ input:disabled {
 .nome-inline .nome-ok:hover { background: var(--gold-hover); transform: translateY(-50%); }
 .nome-inline .nome-ok:disabled { opacity: .35; cursor: default; }
 /* ===== CABEÇALHO STICKY: encolhe ao rolar e esconde a tagline ===== */
-.app-header { transition: padding .2s ease; }
 .app-header .logo { transition: font-size .2s ease; }
 .app-header .tagline {
     max-height: 40px;
