@@ -59,7 +59,7 @@
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     localStorage.setItem('bullaNome', campoNome.value.trim());
-    atualizarContador();
+    renderFilaPublica();
   });
   campoNome.addEventListener('blur', confirmarNome);
   campoNome.addEventListener('keydown', e => {
@@ -155,7 +155,10 @@
     assinarPedidos();
     assinarApoios();
     renderFilaPublica();
-  }, () => {});
+  }, () => {
+    filaComErro = true;
+    renderFilaPublica();
+  });
 
 
   function renderFilaPublica() {
@@ -182,7 +185,7 @@
           `<div class="info"><strong>${esc(p.title)}</strong>` +
           `<span>${esc(p.artist)}</span></div>` +
           `<div class="lado"><span class="pede">${esc(p.requester)}</span>` +
-          `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" title="Apoiar esta música">♥ ${apoiadores.length}</button></div>` +
+          `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="Apoiar esta música: ${apoiadores.length} apoio(s)" title="Apoiar esta música">♥ ${apoiadores.length}</button></div>` +
           `</div>`;
         }).join('')
       : '<p class="sub">Nenhum pedido na fila. Seja o primeiro!</p>';
