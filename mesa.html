@@ -226,7 +226,7 @@
     alvo.innerHTML = itens.map((p, i) => `
       <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}" data-id="${p.id}">
         <div class="q-col">
-          ${i === 0 ? '<span class="agora-tag">Próxima</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
+          ${i === 0 ? '<span class="agora-tag">Now</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
           <span class="num">${i + 1}</span>
           <button class="ord" data-op="descer" aria-label="Descer na fila" ${i === itens.length - 1 ? 'disabled' : ''}>▼</button>
         </div>
