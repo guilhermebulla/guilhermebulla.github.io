@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -227,7 +227,7 @@
       return;
     }
     alvo.innerHTML = itens.map((p, i) => `
-      <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}" data-id="${p.id}">
+      <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}${i > 0 && !expandidos.has(p.id) ? ' compacto' : ''}" data-id="${p.id}">
         <div class="q-col">
           ${i === 0 ? '<span class="agora-tag">Now</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
           <span class="num">${i + 1}</span>
@@ -273,6 +273,7 @@
 
   let operando = false;
   const travados = new Set();
+  const expandidos = new Set();
   document.getElementById('fila').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-op]');
     if (btn && btn.dataset.op === 'apoiadores') {
@@ -280,7 +281,15 @@
       toast(nomes.length ? 'Apoiaram: ' + nomes.join(', ') : 'Nenhum apoio ainda.');
       return;
     }
-    if (!btn || btn.disabled || operando) return;
+    if (!btn) {
+      const cardEl = e.target.closest('.pedido');
+      if (!cardEl) return;
+      const cid = cardEl.dataset.id;
+      if (expandidos.has(cid)) expandidos.delete(cid); else expandidos.add(cid);
+      renderTudo();
+      return;
+    }
+    if (btn.disabled || operando) return;
     operando = true;
     const id = btn.closest('.pedido').dataset.id;
     const op = btn.dataset.op;

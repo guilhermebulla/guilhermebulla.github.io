@@ -11,23 +11,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <main>
-  <header class="app-header">
-    <p class="hero-tag">Voz &amp; Violão</p>
-    <h1 class="logo">Bulla<span>Acoustic</span></h1>
+  <header class="app-header topo-convidado">
+    <div class="topo-linha">
+      <button type="button" id="btn-nome" class="topo-nome">Coloque seu nome</button>
+      <h1 class="logo">Bulla<span>Acoustic</span></h1>
+    </div>
     <p class="tagline">Pedidos ao vivo — escolha do repertório</p>
   </header>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <input id="nome" placeholder="Seu nome" maxlength="40" autocomplete="name" aria-label="Seu nome">
-  <div id="chip-nome" class="chip-nome" hidden>
-    <span>Pedindo como: <strong id="chip-nome-valor"></strong></span>
-    <button type="button" id="chip-alterar" class="chip-alterar">Alterar</button>
-  </div>
   <p id="contador-pedidos" class="contador-pedidos" aria-live="polite"></p>
   <input id="busca" placeholder="Buscar música ou artista…" autocomplete="off" aria-label="Buscar música ou artista">
   <p id="resultado-status" class="sub" aria-live="polite"></p>
@@ -53,8 +51,7 @@
 
   // ===== Nome salvo no navegador + chip "Pedindo como" + contador "X de 3" =====
   const campoNome = document.getElementById('nome');
-  const chipNome = document.getElementById('chip-nome');
-  const chipValor = document.getElementById('chip-nome-valor');
+  const btnNome = document.getElementById('btn-nome');
   const busca = document.getElementById('busca');
   const MAX_PEDIDOS_POR_PESSOA = 3;
   let filaPublica = [];
@@ -67,7 +64,7 @@
   campoNome.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); confirmarNome(); }
   });
-  document.getElementById('chip-alterar').addEventListener('click', () => {
+  btnNome.addEventListener('click', () => {
     atualizarNomeUI(true);
     campoNome.focus();
   });
@@ -76,8 +73,8 @@
     const salvo = (localStorage.getItem('bullaNome') || '').trim();
     const pronto = !!salvo && !editando;
     campoNome.hidden = pronto;
-    chipNome.hidden = !pronto;
-    chipValor.textContent = salvo;
+    btnNome.textContent = pronto ? salvo : 'Coloque seu nome';
+    btnNome.classList.toggle('definido', pronto);
     busca.disabled = !pronto;
     busca.placeholder = pronto ? 'Buscar música ou artista…' : 'Informe seu nome para pedir';
   }

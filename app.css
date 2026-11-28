@@ -513,3 +513,68 @@ input:disabled {
 @keyframes girar {
     to { transform: rotate(360deg); }
 }
+/* ===== BOTÃO "♥ N" NA MESA: ver quem apoiou ===== */
+.pedido .ver-apoios {
+    width: auto;
+    min-height: 44px;
+    padding: 6px 10px;
+    margin: 0;
+    font-size: .85rem;
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    transform: none;
+}
+.pedido .ver-apoios:hover { background: var(--gold-soft); transform: none; }
+/* ===== MESA: CARD COMPACTO A PARTIR DA LINHA 2 ===== */
+.pedido.compacto {
+    padding: 6px 10px;
+    cursor: pointer;
+}
+.pedido.compacto .q-col {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    margin-right: 8px;
+}
+.pedido.compacto .q-col .num {
+    width: 28px;
+    height: 28px;
+    font-size: .85rem;
+}
+.pedido.compacto .q-info > strong { font-size: .95rem; }
+.pedido.compacto .q-info > span { font-size: .8rem; }
+.pedido.compacto .acoes { display: none; }
+/* ===== CABEÇALHO DO CONVIDADO: nome à esquerda, marca à direita ===== */
+.app-header.topo-convidado { text-align: left; }
+.topo-convidado .topo-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.topo-convidado .tagline { text-align: left; }
+.topo-convidado .topo-nome {
+    width: auto;
+    max-width: 55%;
+    min-height: 44px;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: none;
+}
+.topo-convidado .topo-nome.definido {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: var(--gold-soft);
+}
+.topo-convidado .topo-nome:hover { background: var(--gold-soft); transform: none; }
