@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
@@ -175,12 +175,13 @@
           const eu = !!meuNome && (p.requesterKey || '') === meuNome;
           const apoiadores = apoiosPorPedido[p.id] || [];
           const jaApoiei = !!meuNome && apoiadores.includes(meuNome);
-          return `<div class="musica${eu ? ' eu' : ''}"><span class="num">${i + 1}</span>` +
-          `<div><strong>${esc(p.title)}</strong>` +
-          `<span>${esc(p.requester)} na fila</span>` +
-          (eu ? '<div class="me-tag">É VOCÊ</div>' : '') +
-          `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" title="Apoiar esta música">♥ ${apoiadores.length}${jaApoiei ? ' · apoiado' : ''}</button>` +
-          `</div></div>`;
+          return `<div class="musica${eu ? ' eu' : ''}">` +
+          `<div class="col-num"><span class="num">${i + 1}</span>${eu ? '<div class="me-tag">É VOCÊ</div>' : ''}</div>` +
+          `<div class="info"><strong>${esc(p.title)}</strong>` +
+          `<span>${esc(p.artist)}</span></div>` +
+          `<div class="lado"><span class="pede">${esc(p.requester)}</span>` +
+          `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" title="Apoiar esta música">♥ ${apoiadores.length}</button></div>` +
+          `</div>`;
         }).join('')
       : '<p class="sub">Nenhum pedido na fila. Seja o primeiro!</p>';
   }

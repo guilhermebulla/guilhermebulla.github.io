@@ -222,16 +222,17 @@ footer {
 
 /* ===== SELO "É VOCÊ" (porta do karaoke) ===== */
 .me-tag {
-    display: inline-block;
-    margin-top: 8px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
     background: var(--gold-soft);
     border: 1px solid var(--gold);
     border-radius: 50px;
     color: var(--gold);
-    font-size: .72rem;
+    font-size: .68rem;
     font-weight: 600;
     letter-spacing: .5px;
-    padding: 3px 10px;
+    padding: 8px 3px;
+    white-space: nowrap;
 }
 
 /* ===== CONTADOR DAS SEÇÕES ===== */
@@ -243,8 +244,8 @@ h2 .contagem {
 }
 
 /* ===== DEVOLVER À FILA (mesa.html) ===== */
-.hist .acoes { display: flex; gap: 8px; margin-top: 10px; }
-.hist .acoes button { padding: 10px; font-size: .9rem; min-height: 48px; width: auto; }
+.hist .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.hist .acoes button { padding: 6px 10px; font-size: .8rem; min-height: 36px; width: auto; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before {
@@ -281,15 +282,20 @@ h2 .contagem {
     border-color: var(--gold);
     background: var(--gold-soft);
 }
-.pedido.agora .q-info > strong::after {
-    content: 'próxima';
-    margin-left: 8px;
-    font-size: .7rem;
-    font-weight: 600;
-    letter-spacing: .5px;
+.agora-tag {
+    display: block;
+    margin-bottom: 4px;
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .8px;
     text-transform: uppercase;
     color: var(--gold);
+    text-align: center;
 }
+.pedido.agora .q-info > strong { font-size: 1.15rem; }
+.pedido.agora .q-info > span { font-size: .95rem; }
+.pedido.agora .solicitante { font-size: 1rem; }
+.solicitante { color: var(--gold); font-weight: 600; font-style: normal; }
 .pedido .q-col {
     display: flex;
     flex-direction: column;
@@ -412,6 +418,25 @@ h2 .contagem {
     border-left: 3px solid var(--gold);
 }
 .musica.eu strong { color: var(--gold); }
+.musica > .col-num {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-right: 10px;
+    flex: none;
+}
+.musica > .col-num .num { margin-right: 0; }
+.musica > .info { flex: 1; min-width: 0; }
+.musica > .lado {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: 10px;
+    text-align: right;
+}
+.musica > .lado .pede { color: var(--text); font-size: .85rem; }
 
 /* ===== BOTÃO DE APOIO (coração) na fila pública ===== */
 .apoio-btn {
