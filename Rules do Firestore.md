@@ -2,11 +2,16 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    match /pedidos/{doc} {
-      allow read: if true;
+    function ehMusico() {
+      return request.auth != null && request.auth.uid == 'shP9eBMUNzbJi3yrDVekqNRraNt2';
+    }
 
-      allow create: if request.resource.data.keys().hasOnly(['songId','title','artist','requester','requesterKey','status','createdAt','show'])
-        && request.resource.data.keys().hasAll(['songId','title','artist','requester','requesterKey','status','createdAt','show'])
+    match /pedidos/{doc} {
+      allow read: if resource.data.arquivado == false || ehMusico();
+
+      allow create: if request.resource.data.keys().hasOnly(['songId','title','artist','requester','requesterKey','status','createdAt','show','arquivado'])
+        && request.resource.data.keys().hasAll(['songId','title','artist','requester','requesterKey','status','createdAt','show','arquivado'])
+        && request.resource.data.arquivado == false
         && request.resource.data.status == 'fila'
         && request.resource.data.createdAt is timestamp
         && request.resource.data.songId is int && request.resource.data.songId >= 0
@@ -16,14 +21,15 @@ service cloud.firestore {
         && request.resource.data.requesterKey is string && request.resource.data.requesterKey.size() >= 1 && request.resource.data.requesterKey.size() <= 40
         && request.resource.data.show is int && request.resource.data.show >= 1;
 
-      allow update, delete: if request.auth != null && request.auth.uid == 'shP9eBMUNzbJi3yrDVekqNRraNt2';
+      allow update, delete: if ehMusico();
     }
 
     match /pedidos/{pedido}/apoios/{nome} {
-      allow read: if true;
+      allow read: if resource.data.arquivado == false || ehMusico();
 
-      allow create: if request.resource.data.keys().hasOnly(['requester','requesterKey','show','createdAt'])
-        && request.resource.data.keys().hasAll(['requester','requesterKey','show','createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['requester','requesterKey','show','createdAt','arquivado'])
+        && request.resource.data.keys().hasAll(['requester','requesterKey','show','createdAt','arquivado'])
+        && request.resource.data.arquivado == false
         && request.resource.data.createdAt is timestamp
         && request.resource.data.requester is string && request.resource.data.requester.size() >= 1 && request.resource.data.requester.size() <= 40
         && request.resource.data.requesterKey is string && request.resource.data.requesterKey.size() >= 1 && request.resource.data.requesterKey.size() <= 40
@@ -32,19 +38,22 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/pedidos/$(pedido)).data.status == 'fila'
         && get(/databases/$(database)/documents/pedidos/$(pedido)).data.show == request.resource.data.show;
 
-      allow update: if false;
-      allow delete: if (request.auth != null && request.auth.uid == 'shP9eBMUNzbJi3yrDVekqNRraNt2')
+      // Só o campo arquivado pode mudar, e só pelo músico (usado na migração e no arquivamento)
+      allow update: if ehMusico()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['arquivado']);
+
+      allow delete: if ehMusico()
         || (resource.data.requesterKey == nome
             && get(/databases/$(database)/documents/pedidos/$(pedido)).data.status == 'fila');
     }
 
     match /{path=**}/apoios/{nome} {
-      allow read: if true;
+      allow read: if resource.data.arquivado == false || ehMusico();
     }
 
     match /show/{doc} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == 'shP9eBMUNzbJi3yrDVekqNRraNt2';
+      allow write: if ehMusico();
     }
   }
 }
