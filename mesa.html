@@ -41,11 +41,15 @@
 
     <h2>Já rolaram</h2>
     <div id="historico"></div>
+    <h2>Shows anteriores</h2>
+    <div id="shows-anteriores"></div>
+    <div id="lista-show"></div>
     <button id="btn-novo-show" class="btn-sec">Iniciar novo show</button>
   </div>
   </main>
 
   <footer>BullaAcoustic · voz e violão</footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="fila.js?v=4"></script>
 
 <script>
@@ -138,18 +142,66 @@
           renderTudo();
         }, err => {
           console.error('Falha ao ler apoios:', err);
-          alert('Não consegui carregar os apoios. Recarregue a página.');
-        });
+          toast('Não consegui carregar os apoios. Recarregue a página.', 'erro');        });
     }
     db.doc('show/atual').onSnapshot(doc => {
       showAtual = doc.exists ? doc.data().numero : 1;
       assinarPedidos();
       assinarApoios();
       renderTudo();
-    }, () => {});
+      carregarShowsAnteriores();
+    }, () => {
+      toast('Não consegui ler o show atual. Recarregue a página.', 'erro');
+    });
 
   }
 
+  async function carregarShowsAnteriores() {
+    const alvo = document.getElementById('shows-anteriores');
+    try {
+      const snap = await db.collection('pedidos')
+        .where('status', 'in', ['tocada', 'pulada']).get();
+      const contagem = {};
+      snap.docs.forEach(d => {
+        const s = d.data().show;
+        if (s < showAtual) contagem[s] = (contagem[s] || 0) + 1;
+      });
+      const nums = Object.keys(contagem).map(Number).sort((a, b) => b - a);
+      alvo.innerHTML = nums.length
+        ? nums.map(n => `<button type="button" class="btn-sec show-btn" data-show="${n}">Show ${n} · ${contagem[n]} música(s)</button>`).join('')
+        : '<p class="vazio">Nenhum show anterior.</p>';
+    } catch (err) {
+      console.error('Falha ao listar shows anteriores:', err);
+      toast('Não consegui carregar os shows anteriores.', 'erro');
+    }
+  }
+  document.getElementById('shows-anteriores').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-show]');
+    if (!btn) return;
+    const n = Number(btn.dataset.show);
+    const alvo = document.getElementById('lista-show');
+    alvo.innerHTML = '<p class="vazio">Carregando…</p>';
+    try {
+      const snap = await db.collection('pedidos').where('show', '==', n).get();
+      const itens = snap.docs.map(d => d.data())
+        .filter(p => p.status === 'tocada' || p.status === 'pulada')
+        .sort((a, b) => (b.finishedAt?.seconds || 0) - (a.finishedAt?.seconds || 0));
+      alvo.innerHTML = `<p class="sub">Show ${n}</p>` + (itens.length
+        ? itens.map(p => {
+            const seg = p.finishedAt?.seconds;
+            const hora = seg ? new Date(seg * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+            return `<div class="hist ${p.status === 'pulada' ? 'pulada' : ''}">` +
+              `<div class="hist-info"><strong>${esc(p.title)}</strong><span>${esc(p.artist)} · ${esc(p.requester)}</span></div>` +
+              `<div class="hist-lado">${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}</div>` +
+              `</div>`;
+          }).join('')
+        : '<p class="vazio">Nada tocado neste show.</p>');
+    } catch (err) {
+      console.error('Falha ao abrir show:', err);
+      alvo.innerHTML = '';
+      toast('Não consegui abrir este show. Tente de novo.', 'erro');
+    }
+  });
   function renderTudo() {
     render(BullaFila.ordenarFila(todosPedidos, showAtual, apoios));
     const hist = todosPedidos.filter(p =>
@@ -174,7 +226,7 @@
     alvo.innerHTML = itens.map((p, i) => `
       <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}" data-id="${p.id}">
         <div class="q-col">
-          ${i === 0 ? '<span class="agora-tag">Now</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
+          ${i === 0 ? '<span class="agora-tag">Próxima</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
           <span class="num">${i + 1}</span>
           <button class="ord" data-op="descer" aria-label="Descer na fila" ${i === itens.length - 1 ? 'disabled' : ''}>▼</button>
         </div>
@@ -242,7 +294,7 @@
       try { await batch.commit(); }
       catch (err) {
         console.error('Falha ao gravar ordem:', err);
-        alert('Não consegui salvar a nova ordem. Veja o console (F12).');
+        toast('Não consegui salvar a nova ordem. Tente de novo.', 'erro');
       }
     } else if (op === 'remover') {
       if (!confirm('Remover este pedido da fila? Essa ação não pode ser desfeita.')) return;
@@ -255,7 +307,7 @@
         await batch.commit();
       } catch (err) {
         console.error('Falha ao remover pedido:', err);
-        alert('Não consegui remover o pedido. Veja o console (F12).');
+        toast('Não consegui remover o pedido. Tente de novo.', 'erro');
       }
     } else {
       const batch = db.batch();
@@ -275,7 +327,7 @@
       try { await batch.commit(); }
       catch (err) {
         console.error('Falha ao concluir pedido:', err);
-        alert('Não consegui atualizar a fila. Veja o console (F12).');
+        toast('Não consegui atualizar a fila. Tente de novo.', 'erro');
       }
     }
   });
@@ -298,7 +350,7 @@
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(err => {
       console.error('Falha ao devolver à fila:', err);
-      alert('Não consegui devolver o pedido à fila. Veja o console (F12).');
+      toast('Não consegui devolver o pedido à fila. Tente de novo.', 'erro');
     });
   });
 
@@ -306,11 +358,19 @@
     if (!confirm('Iniciar novo show? Os pedidos pendentes serão encerrados e o rodízio recomeça do zero.')) return;
     db.doc('show/atual').set({ numero: showAtual + 1 }).catch(err => {
       console.error('Falha ao iniciar show:', err);
-      alert('Não consegui iniciar o novo show. Veja o console (F12).');
-    });
+      toast('Não consegui iniciar o novo show. Tente de novo.', 'erro');
+        });
   });
 
-  function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+  let toastTimer = null;
+  function toast(msg, tipo) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast mostrar' + (tipo ? ' ' + tipo : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('mostrar'), tipo === 'erro' ? 6000 : 3000);
+  }
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 </script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f0f0f">
 <title>Pedidos ao vivo — BullaAcoustic</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%231a1a1a'/><stop offset='1' stop-color='%230f0f0f'/></linearGradient><linearGradient id='gold' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23d4a853'/><stop offset='1' stop-color='%23b88d3e'/></linearGradient></defs><rect width='100' height='100' rx='20' fill='url(%23bg)'/><rect x='3' y='3' width='94' height='94' rx='18' fill='none' stroke='%23d4a853' stroke-opacity='.6' stroke-width='2.5'/><rect x='9' y='9' width='82' height='82' rx='13' fill='none' stroke='%23d4a853' stroke-opacity='.25' stroke-width='1.5'/><text x='50' y='77' font-family='Playfair Display, Georgia, serif' font-size='74' font-weight='700' fill='url(%23gold)' text-anchor='middle'>B</text></svg>">
@@ -56,6 +57,7 @@
   const busca = document.getElementById('busca');
   const MAX_PEDIDOS_POR_PESSOA = 3;
   let filaPublica = [];
+  let aguardandoPosicao = null;
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     localStorage.setItem('bullaNome', campoNome.value.trim());
@@ -125,7 +127,7 @@
     pararPedidos = db.collection('pedidos')
       .where('show', '==', showAtual)
       .onSnapshot(snap => {
-        todosPedidos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        todosPedidos = snap.docs.map(d => ({ id: d.id, ...d.data(), _pendente: d.metadata.hasPendingWrites }));
         filaComErro = false;
         renderFilaPublica();
       }, () => {
@@ -166,6 +168,14 @@
     Object.keys(apoiosPorPedido).forEach(pid => { contagem[pid] = apoiosPorPedido[pid].length; });
     const itens = BullaFila.ordenarFila(todosPedidos, showAtual, contagem);
     filaPublica = itens;
+    if (aguardandoPosicao) {
+      const meu = todosPedidos.find(p => p.id === aguardandoPosicao);
+      if (meu && !meu._pendente) {
+        const pos = itens.findIndex(p => p.id === aguardandoPosicao) + 1;
+        if (pos > 0) toast(`Você está em ${pos}º na fila.`);
+        aguardandoPosicao = null;
+      }
+    }
     atualizarContador();
     const alvo = document.getElementById('fila-publica');
     document.getElementById('fila-count').textContent =
@@ -273,7 +283,7 @@
       .toLowerCase().replace(/\//g, ' ').trim().replace(/\s+/g, ' ');
   }
 
-  function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 
   const apoiando = new Set();
   document.getElementById('fila-publica').addEventListener('click', e => {
@@ -380,7 +390,7 @@
         toast(`Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar.`, 'aviso');
         return;
       }
-      await db.collection('pedidos').add({
+      const ref = await db.collection('pedidos').add({
         songId: selecionada.idx,
         title: selecionada.musica,
         artist: selecionada.artista,
@@ -389,6 +399,7 @@
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       toast(`Pedido enviado: "${selecionada.musica}". Acompanhe a posição na fila.`);
+      aguardandoPosicao = ref.id;      
       document.getElementById('busca').value = '';
       document.getElementById('resultado').innerHTML = '';
       selecionada = null;
