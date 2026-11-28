@@ -25,7 +25,8 @@ service cloud.firestore {
     }
 
     match /pedidos/{pedido}/apoios/{nome} {
-      allow read: if resource.data.arquivado == false || ehMusico();
+      allow get: if resource == null || resource.data.arquivado == false || ehMusico();
+      allow list: if resource.data.arquivado == false || ehMusico();
 
       allow create: if request.resource.data.keys().hasOnly(['requester','requesterKey','show','createdAt','arquivado'])
         && request.resource.data.keys().hasAll(['requester','requesterKey','show','createdAt','arquivado'])
