@@ -33,7 +33,9 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/pedidos/$(pedido)).data.show == request.resource.data.show;
 
       allow update: if false;
-      allow delete: if request.auth != null && request.auth.uid == 'shP9eBMUNzbJi3yrDVekqNRraNt2';
+      allow delete: if (request.auth != null && request.auth.uid == 'shP9eBMUNzbJi3yrDVekqNRraNt2')
+        || (resource.data.requesterKey == nome
+            && get(/databases/$(database)/documents/pedidos/$(pedido)).data.status == 'fila');
     }
 
     match /{path=**}/apoios/{nome} {

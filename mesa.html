@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -174,8 +174,7 @@
     alvo.innerHTML = itens.map((p, i) => `
       <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}" data-id="${p.id}">
         <div class="q-col">
-          <button class="ord" data-op="subir" aria-label="Subir na fila" ${i === 0 ? 'disabled' : ''}>▲</button>
-          ${i === 0 ? '<span class="agora-tag">Now</span>' : ''}
+          ${i === 0 ? '<span class="agora-tag">Now</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
           <span class="num">${i + 1}</span>
           <button class="ord" data-op="descer" aria-label="Descer na fila" ${i === itens.length - 1 ? 'disabled' : ''}>▼</button>
         </div>
@@ -205,10 +204,12 @@
         : '';
       return `
       <div class="hist ${p.status === 'pulada' ? 'pulada' : ''}">
-        ${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}
-        <strong>${esc(p.title)}</strong>
-        <span>${esc(p.artist)} · ${esc(p.requester)}</span>
-        <div class="acoes">
+        <div class="hist-info">
+          <strong>${esc(p.title)}</strong>
+          <span>${esc(p.artist)} · ${esc(p.requester)}</span>
+        </div>
+        <div class="hist-lado">
+          ${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}
           <button data-op="devolver" data-id="${p.id}" class="btn-sec">Devolver à fila</button>
         </div>
       </div>`;
