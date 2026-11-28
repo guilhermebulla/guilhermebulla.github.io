@@ -60,7 +60,6 @@
   let aguardandoPosicao = null;
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
-    localStorage.setItem('bullaNome', campoNome.value.trim());
     renderFilaPublica();
   });
   campoNome.addEventListener('blur', confirmarNome);
