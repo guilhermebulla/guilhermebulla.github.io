@@ -126,6 +126,7 @@
     if (pararPedidos) pararPedidos();
     pararPedidos = db.collection('pedidos')
       .where('show', '==', showAtual)
+      .where('arquivado', '==', false)
       .onSnapshot(snap => {
         todosPedidos = snap.docs.map(d => ({ id: d.id, ...d.data(), _pendente: d.metadata.hasPendingWrites }));
         filaComErro = false;
@@ -140,6 +141,7 @@
     if (pararApoios) pararApoios();
     pararApoios = db.collectionGroup('apoios')
       .where('show', '==', showAtual)
+      .where('arquivado', '==', false)
       .onSnapshot(snap => {
         apoiosPorPedido = {};
         snap.docs.forEach(d => {
@@ -315,6 +317,7 @@
         requester: nomeApoiador,
         requesterKey: chave,
         show: showAtual,
+        arquivado: false,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       return true;
@@ -340,6 +343,7 @@
         requester: nomeApoiador,
         requesterKey: chave,
         show: showAtual,
+        arquivado: false,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       return 'registrado';
@@ -358,7 +362,8 @@
     toast('Enviando pedido…');
     try {
       const doShow = await db.collection('pedidos')
-        .where('show', '==', showAtual).get();
+        .where('show', '==', showAtual)
+        .where('arquivado', '==', false).get();
       const chaveMusica = normalizar(selecionada.musica) + '|' + normalizar(selecionada.artista);
       const chaveNome = normalizar(nome);
       const mesmaMusica = d => {
@@ -385,7 +390,8 @@
       const meus = await db.collection('pedidos')
         .where('requesterKey', '==', normalizar(nome))
         .where('status', '==', 'fila')
-        .where('show', '==', showAtual).get();
+        .where('show', '==', showAtual)
+        .where('arquivado', '==', false).get();
       if (meus.size >= MAX_PEDIDOS_POR_PESSOA) {
         toast(`Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar.`, 'aviso');
         return;
@@ -395,7 +401,7 @@
         title: selecionada.musica,
         artist: selecionada.artista,
         requester: nome, requesterKey: normalizar(nome),
-        status: 'fila', show: showAtual,
+        status: 'fila', show: showAtual, arquivado: false,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       toast(`Pedido enviado: "${selecionada.musica}". Acompanhe a posição na fila.`);
