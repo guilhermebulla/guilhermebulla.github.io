@@ -33,6 +33,7 @@
   <p id="resultado-status" class="sub" aria-live="polite"></p>
   <div id="resultado"></div>
     <h2>Fila agora <span class="contagem" id="fila-count"></span></h2>
+  <p class="sub">Quem pediu menos no show vai primeiro. Apoios desempatam. O músico pode ajustar a ordem.</p>
   <div id="fila-publica"></div>
     <h2>Já rolaram</h2>
   <div id="historico-publico"></div>
@@ -186,7 +187,7 @@
       alvo.innerHTML = '<p class="sub">Fila indisponível agora. Atualize a página.</p>';
       return;
     }
-    alvo.innerHTML = itens.length
+    const html = itens.length
       ? itens.map((p, i) => {
           const eu = !!meuNome && (p.requesterKey || '') === meuNome;
           const apoiadores = apoiosPorPedido[p.id] || [];
@@ -200,6 +201,9 @@
           `</div>`;
         }).join('')
       : '<p class="sub">Nenhum pedido na fila. Seja o primeiro!</p>';
+    const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pid : null;
+    if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
+    if (foco) { const botao = alvo.querySelector(`[data-pid="${foco}"]`); if (botao) botao.focus(); }
     renderHistPublico();
   }
   function renderHistPublico() {
@@ -379,7 +383,8 @@
       if (pendente) {
         const ok = await apoiar(pendente.id, nome);
         if (ok) {
-          toast(`Juntos somos mais! Seu pedido se juntou ao de ${pendente.data().requester}!`);
+          const pos = filaPublica.findIndex(p => p.id === pendente.id) + 1;
+          toast(`Juntos somos mais! Seu pedido se juntou ao de ${pendente.data().requester}!` + (pos > 0 ? ` Essa música está em ${pos}º na fila.` : ''));
           document.getElementById('busca').value = '';
           document.getElementById('resultado').innerHTML = '';
           selecionada = null;
