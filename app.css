@@ -195,9 +195,9 @@ footer {
 /* ===== TOAST (porta do karaoke) ===== */
 .toast {
     position: fixed;
-    top: 16px;
+    bottom: 16px;
     left: 50%;
-    transform: translateX(-50%) translateY(-12px);
+    transform: translateX(-50%) translateY(12px);
     background: var(--bg-elevated);
     border: 1px solid var(--gold);
     color: var(--text);
@@ -280,6 +280,15 @@ h2 .contagem {
 .pedido.agora {
     border-color: var(--gold);
     background: var(--gold-soft);
+}
+.pedido.agora .q-info > strong::after {
+    content: 'próxima';
+    margin-left: 8px;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--gold);
 }
 .pedido .q-col {
     display: flex;
@@ -368,6 +377,10 @@ h2 .contagem {
 .pedido > button.lixeira:hover {
     background: rgba(220, 38, 38, 0.12);
     transform: none;
+}
+.pedido.travado {
+    opacity: .6;
+    pointer-events: none;
 }
 
 /* ===== CONTADOR DE PEDIDOS DO CONVIDADO (pedidos.html) ===== */

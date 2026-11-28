@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -172,7 +172,7 @@
       return;
     }
     alvo.innerHTML = itens.map((p, i) => `
-      <div class="pedido${i === 0 ? ' agora' : ''}" data-id="${p.id}">
+      <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}" data-id="${p.id}">
         <div class="q-col">
           <button class="ord" data-op="subir" aria-label="Subir na fila" ${i === 0 ? 'disabled' : ''}>▲</button>
           <span class="num">${i + 1}</span>
@@ -215,19 +215,20 @@
   }
 
   let operando = false;
+  const travados = new Set();
   document.getElementById('fila').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-op]');
     if (!btn || btn.disabled || operando) return;
     operando = true;
-    btn.classList.add('ocupado');
-    btn.disabled = true;
-    setTimeout(() => {
-      operando = false;
-      btn.classList.remove('ocupado');
-      btn.disabled = false;
-    }, 600);
     const id = btn.closest('.pedido').dataset.id;
     const op = btn.dataset.op;
+    travados.add(id);
+    renderTudo();
+    setTimeout(() => {
+      operando = false;
+      travados.delete(id);
+      renderTudo();
+    }, 600);
     if (op === 'subir' || op === 'descer') {
       const i = filaAtual.findIndex(p => p.id === id);
       const j = op === 'subir' ? i - 1 : i + 1;
