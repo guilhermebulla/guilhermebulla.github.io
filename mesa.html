@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -113,6 +113,7 @@
   let todosPedidos = [];
   let showAtual = 1;
   let apoios = {};
+  let apoiadores = {};
 
   function iniciarFila() {
     let pararPedidos = null;
@@ -135,9 +136,11 @@
         .where('show', '==', showAtual)
         .onSnapshot(snap => {
           apoios = {};
+          apoiadores = {};
           snap.docs.forEach(d => {
             const pid = d.ref.parent.parent.id;
             apoios[pid] = (apoios[pid] || 0) + 1;
+            (apoiadores[pid] = apoiadores[pid] || []).push(d.data().requester);
           });
           renderTudo();
         }, err => {
@@ -232,7 +235,7 @@
         </div>
         <div class="q-info">
           <strong>${esc(p.title)}</strong>
-          <span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b> · ♥ ${apoios[p.id] || 0}</span>
+          <span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b> · <button type="button" class="ver-apoios" data-op="apoiadores" data-id="${p.id}" aria-label="Ver quem apoiou esta música (${apoios[p.id] || 0})">♥ ${apoios[p.id] || 0}</button></span>
           <div class="acoes">
             <button data-op="tocada">Tocada</button>
             <button data-op="pulada" class="btn-sec">Pular</button>
@@ -272,6 +275,11 @@
   const travados = new Set();
   document.getElementById('fila').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-op]');
+    if (btn && btn.dataset.op === 'apoiadores') {
+      const nomes = apoiadores[btn.dataset.id] || [];
+      toast(nomes.length ? 'Apoiaram: ' + nomes.join(', ') : 'Nenhum apoio ainda.');
+      return;
+    }
     if (!btn || btn.disabled || operando) return;
     operando = true;
     const id = btn.closest('.pedido').dataset.id;
