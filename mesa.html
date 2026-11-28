@@ -354,12 +354,32 @@
     });
   });
 
-  document.getElementById('btn-novo-show').addEventListener('click', () => {
+  async function arquivarEmLotes(refs) {
+    for (let i = 0; i < refs.length; i += 450) {
+      const batch = db.batch();
+      refs.slice(i, i + 450).forEach(ref => batch.update(ref, { arquivado: true }));
+      await batch.commit();
+    }
+  }
+  document.getElementById('btn-novo-show').addEventListener('click', async () => {
     if (!confirm('Iniciar novo show? Os pedidos pendentes serão encerrados e o rodízio recomeça do zero.')) return;
-    db.doc('show/atual').set({ numero: showAtual + 1 }).catch(err => {
+    const botao = document.getElementById('btn-novo-show');
+    botao.disabled = true;
+    try {
+      const pedidos = await db.collection('pedidos').where('show', '==', showAtual).get();
+      const apoios = await db.collectionGroup('apoios').where('show', '==', showAtual).get();
+      const refs = [
+        ...apoios.docs.filter(d => d.data().arquivado !== true).map(d => d.ref),
+        ...pedidos.docs.filter(d => d.data().arquivado !== true).map(d => d.ref)
+      ];
+      await arquivarEmLotes(refs);
+      await db.doc('show/atual').set({ numero: showAtual + 1 });
+    } catch (err) {
       console.error('Falha ao iniciar show:', err);
       toast('Não consegui iniciar o novo show. Tente de novo.', 'erro');
-        });
+    } finally {
+      botao.disabled = false;
+    }
   });
 
   let toastTimer = null;
