@@ -59,7 +59,7 @@
     const css = document.querySelector('link[href*="app.css"]');
     const js = document.querySelector('script[src*="fila.js"]');
     document.getElementById('build').textContent =
-      'build 650155d · app.css ' + ver(css && css.getAttribute('href')) +
+      'build 94fdf57 · app.css ' + ver(css && css.getAttribute('href')) +
       ' · fila.js ' + ver(js && js.getAttribute('src'));
   });
 </script>
@@ -76,6 +76,8 @@
   });
   const db = firebase.firestore();
   const auth = firebase.auth();
+  // Utilitário compartilhado (fila.js). No topo, antes de qualquer uso síncrono.
+  const esc = BullaFila.esc;
 
   // UID do músico no Firebase Auth. Não é segredo; a proteção real está nas Rules.
   const UID_MUSICO = 'shP9eBMUNzbJi3yrDVekqNRraNt2';
@@ -184,10 +186,24 @@
   async function carregarShowsAnteriores() {
     const alvo = document.getElementById('shows-anteriores');
     try {
-      const snap = await db.collection('pedidos')
+      // Caminho normal: índice em 'show/{numero}'. Leitura pequena e limitada ao nº de shows.
+      const snap = await db.collection('show').get();
+      const anteriores = snap.docs
+        .map(d => d.data())
+        .filter(x => typeof x.numero === 'number' && x.numero < showAtual)
+        .sort((a, b) => b.numero - a.numero);
+      if (anteriores.length) {
+        alvo.innerHTML = anteriores.map(x => {
+          const q = x.concluidas || 0;
+          return `<button type="button" class="btn-sec show-btn" data-show="${x.numero}">Show ${x.numero} · ${q} ${q === 1 ? 'concluída' : 'concluídas'}</button>`;
+        }).join('');
+        return;
+      }
+      // Fallback legado: shows encerrados antes de o índice existir.
+      const legado = await db.collection('pedidos')
         .where('status', 'in', ['tocada', 'pulada']).get();
       const contagem = {};
-      snap.docs.forEach(d => {
+      legado.docs.forEach(d => {
         const s = d.data().show;
         if (s < showAtual) contagem[s] = (contagem[s] || 0) + 1;
       });
@@ -241,8 +257,7 @@
   }
 
   let filaAtual = [];
-
-    function render(itens) {
+  function render(itens) {
     filaAtual = itens;
     const alvo = document.getElementById('fila');
     document.getElementById('fila-titulo').innerHTML =
@@ -251,8 +266,13 @@
       alvo.innerHTML = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
       return;
     }
-    alvo.innerHTML = itens.map((p, i) => `
-      <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}${i > 0 && !expandidos.has(p.id) ? ' compacto' : ''}" data-id="${p.id}">
+    alvo.innerHTML = itens.map((p, i) => {
+      const compacto = i > 0 && !expandidos.has(p.id);
+      const a11y = i > 0
+        ? ` tabindex="0" aria-expanded="${!compacto}" aria-label="Pedido ${i + 1}: ${esc(p.title)}, de ${esc(p.requester)}. Enter para expandir ou recolher."`
+        : '';
+      return `
+      <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}${compacto ? ' compacto' : ''}" data-id="${p.id}"${a11y}>
         <div class="q-col">
           ${i === 0 ? '<span class="agora-tag">Now</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
           <span class="num">${i + 1}</span>
@@ -268,7 +288,9 @@
         </div>
         <button class="lixeira" data-op="remover" aria-label="Remover da fila" title="Remover da fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>
       </div>
-    `).join('');
+    `;
+    }).join('');
+    if (alvo.dataset.html !== alvo.innerHTML) alvo.dataset.html = alvo.innerHTML;
   }
 
   let histMostrando = 10;
@@ -414,6 +436,18 @@
     });
   });
 
+  // Teclado nos cards compactos: Enter/Espaço expande e recolhe, com foco preservado
+  document.getElementById('fila').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.pedido');
+    if (!card || e.target !== card) return;
+    e.preventDefault();
+    const cid = card.dataset.id;
+    if (expandidos.has(cid)) expandidos.delete(cid); else expandidos.add(cid);
+    renderTudo();
+    const novo = document.querySelector(`#fila .pedido[data-id="${cid}"]`);
+    if (novo) novo.focus();
+  });
   async function arquivarEmLotes(operacoes) {
     for (let i = 0; i < operacoes.length; i += 450) {
       const batch = db.batch();
@@ -442,6 +476,22 @@
           }))
       ];
       await arquivarEmLotes(operacoes);
+      // Índice do show encerrado, na coleção 'show' que já existe (read: true, write: músico).
+      // Best-effort: se falhar, o show avança e a lista volta à varredura.
+      try {
+        const concluidas = pedidos.docs.filter(d => {
+          const s = d.data().status;
+          return s === 'tocada' || s === 'pulada';
+        }).length;
+        await db.doc('show/' + showAtual).set({
+          numero: showAtual,
+          concluidas: concluidas,
+          pedidos: pedidos.size,
+          encerradoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (err) {
+        console.error('Falha ao gravar índice do show:', err);
+      }
       await db.doc('show/atual').set({ numero: showAtual + 1 });
       document.getElementById('lista-show').innerHTML = '';
       expandidos.clear();
@@ -462,7 +512,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('mostrar'), tipo === 'erro' ? 6000 : 3000);
   }
-  const esc = BullaFila.esc;
   // ===== Cabeçalho encolhe ao rolar =====
   let cabecalhoEncolhido = false;
   window.addEventListener('scroll', () => {

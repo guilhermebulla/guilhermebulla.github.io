@@ -1,5 +1,5 @@
 # SITE.md: documento técnico vivo (BullaAcoustic)
-Atualizado em 29/11/2026, com base em 4b6d794 (29/11/2026, 20:44 UTC), último commit de código.
+Atualizado em 29/11/2026, com base em {SHA_DESTE_COMMIT} ({data UTC}), último commit de código.
 Rules publicadas: "Rules do Firestore.md", versão do commit 381b5d0 (campo aparelho).
 Site: https://guilhermebulla.github.io (GitHub Pages; repo raiz = site).
 Este arquivo descreve o estado atual. Histórico fica no git.
@@ -33,11 +33,12 @@ As Rules publicadas são o conteúdo de "Rules do Firestore.md" na raiz.
 - index.html + index.css + script.js (módulos init*).
 - repertorio.html + repertorio.css + repertorio.js. Consome repertorio.json.
 - conecte-se.html + conecte-se.css. Tokens locais (unificação com base.css é fase futura, com teste visual). O 1º botão aponta para pedidos.html.
-- pedidos.html (convidado): base.css, app.css?v=22, fila.js?v=4.
-- mesa.html (músico): base.css, app.css?v=22, fila.js?v=4.
+- pedidos.html (convidado): base.css, app.css?v=23, fila.js?v=5.
+- mesa.html (músico): base.css, app.css?v=23, fila.js?v=5.
 - base.css: estilos compartilhados (header, section, footer, container).
 - app.css: estilos exclusivos de pedidos.html e mesa.html. Carregado após base.css. Rodapé sem !important: aceita a cascata.
-- fila.js: ordenação única da fila (window.BullaFila.ordenarFila(todos, showAtual, apoios)). Usado pelas duas telas. Filtra status === 'fila' && show === showAtual; o rodízio conta tocada, pulada e contouRodizio.
+- fila.js: módulo único das duas telas. Exporta window.BullaFila = { ordenarFila(todos, showAtual, apoios), normalizar(s), esc(s) }. Nenhuma das duas telas redeclara normalizar ou esc.
+ Filtra status === 'fila' && show === showAtual; o rodízio conta tocada, pulada e contouRodizio.
 - repertorio.json: fonte única do repertório (~1.329 músicas). Campos: musica, artista, estilo[], idioma, ano. json-setlist.txt é obsoleto.
 - Assets: hero-bg.webp (usado no index); og-image.jpg (og:image e twitter:image em index e conecte-se).
 
@@ -63,7 +64,7 @@ QR impresso → conecte-se.html (1º botão) → pedidos.html (convidado pede, s
 - Delete: pelo músico, ou pelo próprio convidado enquanto o pedido estiver em fila (requesterKey do apoio igual ao nome do documento).
 - Leitura: collectionGroup('apoios') filtrado por show e por arquivado == false, nas duas telas.
 
-### 4.4 Normalização (função normalizar, pedidos.html)
+### 4.4 Normalização (função normalizar, fila.js)
 NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsados. Usada em: busca (título e artista), selo "VOCÊ", duplicidade, requesterKey e ID do apoio. NÃO é usada no limite, que é por aparelho.
 
 ### 4.5 pedidos.html (convidado)
@@ -112,7 +113,7 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
   - Arquiva pedidos e apoios do show que termina em lotes de até 450 operações, via arquivarEmLotes(operacoes), que recebe { ref, dados } por item. Apoios recebem { arquivado: true }. Pedidos em status fila recebem { arquivado: true, status: 'encerrada' }; tocadas e puladas recebem apenas { arquivado: true } e preservam o status.
   - Só depois de commitar todos os lotes grava show/atual com numero + 1. Em seguida limpa #lista-show e expandidos.
   - Se o arquivamento falhar, o show não avança e um toast de erro aparece. O botão fica desabilitado durante a operação.
-- Shows anteriores: lista os números de show com tocadas/puladas anteriores ao atual, em ordem decrescente, com rótulo "Show N · X concluída(s)" (X = tocadas + puladas daquele show). O botão abre, em modo leitura, o que rolou naquele show.
+- Shows anteriores: lê o índice em `show/{numero}` — um documento por show encerrado, com { numero, concluidas, pedidos, encerradoEm }. Ordem decrescente, rótulo "Show N · X concluída(s)". O documento `show/atual` fica na mesma coleção e é ignorado por não ter o campo numero. Se nenhum show estiver indexado, cai na varredura legada de pedidos (só para histórico anterior ao índice). O botão abre, em modo leitura, o que rolou naquele show.
 - Cabeçalho encolhe ao rolar, igual à pedidos.html.
 - Erros: falha de apoios, de ordem, de remoção, de conclusão e de devolução mostra toast. Falha da fila mostra aviso na seção.
 
@@ -135,7 +136,7 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 
 ## 5. Divergências e pontos abertos
 1. Cache de HTML: sem bust para mesa.html e pedidos.html. Risco operacional real — em 29/11 o navegador rodou mesa.html anterior ao commit e o teste "passou" parcialmente com código velho. Desde 9ac5f59 o rodapé das duas telas mostra o build (SHA curto + versões reais de app.css e fila.js), o que torna o cache verificável a olho nu. Hard refresh continua obrigatório após cada deploy e antes de show.
-2. carregarShowsAnteriores lê todos os pedidos com status tocada/pulada, de todos os shows, e agrupa em memória. Cresce com o histórico. Filtrar por arquivado == true exigiria índice novo (in + igualdade) — não fazer sem criar o índice. Solução limpa seria um documento de índice de shows.
+2. RESOLVIDO: o índice de shows em `show/{numero}` elimina a varredura. A varredura legada permanece só como fallback para shows encerrados antes do índice existir. Custo: um write por show encerrado, best-effort — se falhar, o show avança e a lista cai no fallback.
 3. Leitura pública de pedidos expõe tocados e pulados com o nome de quem pediu (aprovado pelo dono em 28/11/2026). O arquivamento no novo show fecha o acesso aos shows encerrados.
 4. Apoio ainda identificado por nome normalizado: quem souber o nome de outra pessoa pode retirar aquele apoio (risco aceito). Migrar para aparelho exige mudar o ID do documento e a Rule de delete.
 5. Pedidos criados antes de 28/11/2026 não têm aparelho: não entram na contagem do limite. Resolve-se no próximo show, sem migração.
@@ -185,13 +186,13 @@ Relatório atrasado é relatório que mente. Esta lista existe para o fim da con
 1. Validar no celular: títulos, rodapé, "Now", cards compactos, cabeçalho encolhido e cabeçalho sticky sobre o body com padding. BLOQUEANTE de fechamento visual — precisa de print no aparelho.
 2. Testar o arquivamento em um show real de ponta a ponta (feito em laboratório em 29/11; falta produção).
 3. Migrar o apoio para aparelho (muda o ID do documento e a Rule de delete).
-4. Unificar esc e configuração do Firebase entre as duas telas, movendo para fila.js com bump de cache nas duas. Correção: normalizar só existe em pedidos.html; a duplicação real é esc + config.
-5. Considerar um documento de índice de shows para eliminar a varredura de carregarShowsAnteriores.
-6. Afordância de expansão nos cards compactos da mesa (chevron, aria-expanded, acesso por teclado). Adiada de propósito: o controle tem que caber na coluna de 44 px sem brigar com a lixeira, e isso se decide com print do celular, não no escuro.
-7. Teto próprio em "Shows anteriores": a varredura de carregarShowsAnteriores continua lendo todos os concluídos de todos os shows.
+4. Unificar a configuração do Firebase entre as duas telas. normalizar e esc já estão no fila.js; resta a config, que exige mover a inicialização e testar as duas telas juntas.
+5. RESOLVIDO: índice de shows em `show/{numero}`, sem Rule nova.
+6. Afordância visual dos cards compactos (chevron). O acesso por teclado e o aria-expanded já estão feitos; falta o indicador visual, que depende de print do celular.
+7. Migrar o apoio para aparelho. NÃO FAZER ANTES DO SHOW: exige publicar Rule nova e invalida clientes com HTML em cache, que gravariam apoios sem o campo e seriam recusados.
 
 ## 8. Dívida técnica conhecida
-- normalizar, esc e a configuração do Firebase estão duplicados em pedidos.html e mesa.html.
+- A configuração do Firebase está duplicada em pedidos.html e mesa.html. normalizar e esc saíram para o fila.js em 94fdf57.
 - 44efc3d (28/11/2026): removidos o bloco órfão do chip, a regra duplicada .hist .hora, a regra morta .pedido .acoes button e a duplicação do transition do header; apoiosDoPedido no lugar do sombreamento de apoios; dadosApoio() unificou a escrita do apoio.
 - 61bd77a: main em pedidos.html passou a envolver só o conteúdo, deixando cabeçalho e toast fora.
 - 00202c2d (29/11/2026): confirmarNome(explicito); selo "VOCÊ" lendo localStorage; toast de apoiadores limitado a 5; apoios no novo show renomeado para apoiosDoShow; texto do confirm() corrigido.
@@ -199,6 +200,7 @@ Relatório atrasado é relatório que mente. Esta lista existe para o fim da con
 - 914df9c (29/11/2026): barra de posição (#pos-bar, atualizarBarraPosicao, data-card, .destacado, body.tem-pos); guarda dataset.html no histórico público; app.css?v=21 nas duas telas.
 - 4b6d794 (29/11/2026): título "Fila · show N"; "Show N · X concluída(s)"; arquivarEmLotes(operacoes); status 'encerrada' nos pendentes; limpeza de #lista-show e expandidos no novo show.
 - 9ac5f59 (29/11/2026): build visível no rodapé das duas telas; contador de pedidos lendo localStorage; lixeira oculta no card compacto. FALHA DE PROCESSO: app.css foi alterado e as duas telas continuaram em ?v=21, então o CSS novo podia vir do cache enquanto o build já anunciava v22. Corrigido no commit seguinte.
+- 94fdf57 (29/11/2026): normalizar e esc movidos para o fila.js (v=5 nas duas telas); build passando a ler as versões de CSS e JS do DOM; guarda de re-render e histAtual no histórico da mesa; histMostrando resetado na troca de show; lixeira oculta no card compacto.
 - A mesa tem dois h1 (um em #tela-pin, um em #painel). Como hidden remove o nó da árvore de acessibilidade, apenas um está exposto em cada momento. Não é defeito.
 - songId é o índice do repertório: reordenar o repertorio.json desloca a referência de pedidos antigos.
 - Contraste do --danger (#DC2626 sobre #0f0f0f, perto de 4:1) em textos pequenos.

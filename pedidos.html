@@ -50,7 +50,7 @@
     const css = document.querySelector('link[href*="app.css"]');
     const js = document.querySelector('script[src*="fila.js"]');
     document.getElementById('build').textContent =
-      'build 650155d · app.css ' + ver(css && css.getAttribute('href')) +
+      'build 94fdf57 · app.css ' + ver(css && css.getAttribute('href')) +
       ' · fila.js ' + ver(js && js.getAttribute('src'));
   });
 </script>
@@ -65,6 +65,9 @@
     appId: "1:459269474903:web:edc67d6f4e115eb2f3112"
   });
   const db = firebase.firestore();
+  // Utilitários compartilhados (fila.js). No topo, antes de qualquer uso síncrono.
+  const normalizar = BullaFila.normalizar;
+  const esc = BullaFila.esc;
   // ===== Identificador do aparelho (limite de pedidos) =====
   function idAparelho() {
     let id = localStorage.getItem('bullaAparelho');
@@ -101,6 +104,11 @@
     campoNome.value = '';
     btnNomeOk.disabled = true;
     atualizarNomeUI(true);
+    // Ao editar o nome, a busca desabilita mas os resultados antigos continuavam clicáveis
+    document.getElementById('busca').value = '';
+    document.getElementById('resultado').innerHTML = '';
+    document.getElementById('resultado-status').textContent = '';
+    selecionada = null;
     campoNome.focus();
   });
   function atualizarNomeUI(editando) {
@@ -355,9 +363,6 @@
     pedindo = true;
     pedir().finally(() => { pedindo = false; });
   });
-
-  const normalizar = BullaFila.normalizar;
-  const esc = BullaFila.esc;
 
   const apoiando = new Set();
   document.getElementById('fila-publica').addEventListener('click', e => {

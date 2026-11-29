@@ -661,6 +661,11 @@ body.tem-pos .toast { bottom: 84px; }
 .btn-sair {
     margin-top: 8px;
 }
+/* ===== FOCO VISÍVEL NO CARD DA MESA (navegação por teclado) ===== */
+.pedido[tabindex]:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
 /* ===== "VER MAIS" DO HISTÓRICO (mesa e convidado) ===== */
 .ver-mais {
     display: block;
