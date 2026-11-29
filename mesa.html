@@ -171,7 +171,10 @@
       });
       const nums = Object.keys(contagem).map(Number).sort((a, b) => b - a);
       alvo.innerHTML = nums.length
-        ? nums.map(n => `<button type="button" class="btn-sec show-btn" data-show="${n}">Show ${n} · ${contagem[n]} música(s)</button>`).join('')
+        ? nums.map(n => {
+            const q = contagem[n];
+            return `<button type="button" class="btn-sec show-btn" data-show="${n}">Show ${n} · ${q} ${q === 1 ? 'concluída' : 'concluídas'}</button>`;
+          }).join('')
         : '<p class="vazio">Nenhum show anterior.</p>';
     } catch (err) {
       console.error('Falha ao listar shows anteriores:', err);
@@ -221,7 +224,7 @@
     filaAtual = itens;
     const alvo = document.getElementById('fila');
     document.getElementById('fila-titulo').innerHTML =
-      itens.length ? `Fila <span class="contagem">· ${itens.length}</span>` : 'Fila';
+      `Fila <span class="contagem">· show ${showAtual}${itens.length ? ` · ${itens.length}` : ''}</span>`;
     if (!itens.length) {
       alvo.innerHTML = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
       return;
@@ -376,10 +379,10 @@
     });
   });
 
-  async function arquivarEmLotes(refs) {
-    for (let i = 0; i < refs.length; i += 450) {
+  async function arquivarEmLotes(operacoes) {
+    for (let i = 0; i < operacoes.length; i += 450) {
       const batch = db.batch();
-      refs.slice(i, i + 450).forEach(ref => batch.update(ref, { arquivado: true }));
+      operacoes.slice(i, i + 450).forEach(op => batch.update(op.ref, op.dados));
       await batch.commit();
     }
   }
@@ -390,12 +393,23 @@
     try {
       const pedidos = await db.collection('pedidos').where('show', '==', showAtual).get();
       const apoiosDoShow = await db.collectionGroup('apoios').where('show', '==', showAtual).get();
-      const refs = [
-        ...apoiosDoShow.docs.filter(d => d.data().arquivado !== true).map(d => d.ref),
-        ...pedidos.docs.filter(d => d.data().arquivado !== true).map(d => d.ref)
+      const operacoes = [
+        ...apoiosDoShow.docs
+          .filter(d => d.data().arquivado !== true)
+          .map(d => ({ ref: d.ref, dados: { arquivado: true } })),
+        ...pedidos.docs
+          .filter(d => d.data().arquivado !== true)
+          .map(d => ({
+            ref: d.ref,
+            dados: d.data().status === 'fila'
+              ? { arquivado: true, status: 'encerrada' }
+              : { arquivado: true }
+          }))
       ];
-      await arquivarEmLotes(refs);
+      await arquivarEmLotes(operacoes);
       await db.doc('show/atual').set({ numero: showAtual + 1 });
+      document.getElementById('lista-show').innerHTML = '';
+      expandidos.clear();
     } catch (err) {
       console.error('Falha ao iniciar show:', err);
       toast('Não consegui iniciar o novo show. Tente de novo.', 'erro');
