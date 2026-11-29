@@ -37,6 +37,23 @@
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
+  // ===== Firebase: configuração única das duas telas =====
+  // A guarda !firebase.apps.length protege a mistura de cache:
+  // HTML antigo que ainda chama initializeApp não derruba o novo.
+  const CONFIG_FIREBASE = {
+    apiKey: "AIzaSyBpiEPoYY7lH1s-uz6O2bf61Aw-uKCjjGE",
+    authDomain: "bulla-pedidos.firebaseapp.com",
+    projectId: "bulla-pedidos",
+    appId: "1:459269474903:web:edc67d6f4e115eb2f3112"
+  };
+  let dbCompartilhado = null;
+  if (window.firebase && !firebase.apps.length) {
+    firebase.initializeApp(CONFIG_FIREBASE);
+    dbCompartilhado = firebase.firestore();
+  } else if (window.firebase && firebase.apps.length) {
+    dbCompartilhado = firebase.firestore();
+  }
+
   // Versão deste arquivo — lida pelo rodapé das duas telas. Bumpar ao alterar.
-  window.BullaFila = { ordenarFila: ordenarFila, normalizar: normalizar, esc: esc, versao: 'v6' };
+  window.BullaFila = { ordenarFila: ordenarFila, normalizar: normalizar, esc: esc, db: dbCompartilhado, versao: 'v7' };
 })();

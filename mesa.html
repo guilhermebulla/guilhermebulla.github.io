@@ -64,21 +64,15 @@
       .getPropertyValue('--build-app-css').trim() || 'sem versão';
     const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
     document.getElementById('build').textContent =
-      'build 2026-11-29 22:40 · app.css ' + cssVer + ' · fila.js ' + jsVer;
+      'build 2026-11-29 23:25 · app.css ' + cssVer + ' · fila.js ' + jsVer;
   });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="fila.js"></script>
 
 <script>
-  // Mesmas credenciais do pedidos.html (projeto bulla-pedidos)
-  firebase.initializeApp({
-    apiKey: "AIzaSyBpiEPoYY7lH1s-uz6O2bf61Aw-uKCjjGE",
-    authDomain: "bulla-pedidos.firebaseapp.com",
-    projectId: "bulla-pedidos",
-    appId: "1:459269474903:web:edc67d6f4e115eb2f3112"
-  });
-  const db = firebase.firestore();
+  // Config e inicialização do Firebase vivem no fila.js (v7). Aqui só se consome.
+  const db = BullaFila.db;
   const auth = firebase.auth();
   // Utilitário compartilhado (fila.js). No topo, antes de qualquer uso síncrono.
   const esc = BullaFila.esc;
@@ -617,20 +611,6 @@
     const alvo = showAtual + 1;
     if (!confirm('Encerrar o show ' + showAtual + '?\n\nTodos os pedidos e apoios deste show serão arquivados e o rodízio recomeça do zero no show ' + alvo + '. Não há como desfazer pela interface.')) return;
     encerrarShow();
-  });
-      } catch (err) {
-        console.error('Falha ao gravar índice do show:', err);
-      }
-      await db.doc('show/atual').set({ numero: showAtual + 1 });
-      document.getElementById('lista-show').innerHTML = '';
-      expandidos.clear();
-      histMostrando = 10;
-    } catch (err) {
-      console.error('Falha ao iniciar show:', err);
-      toast('Não consegui iniciar o novo show. Tente de novo.', 'erro');
-    } finally {
-      botao.disabled = false;
-    }
   });
 
   let toastTimer = null;

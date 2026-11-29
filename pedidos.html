@@ -51,20 +51,14 @@
       .getPropertyValue('--build-app-css').trim() || 'sem versão';
     const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
     document.getElementById('build').textContent =
-      'build 2026-11-29 22:40 · app.css ' + cssVer + ' · fila.js ' + jsVer;
+      'build 2026-11-29 23:25 · app.css ' + cssVer + ' · fila.js ' + jsVer;
   });
 </script>
   <script src="fila.js"></script>
 
 <script>
-  // PREENCHA com os dados do seu projeto Firebase (instruções no arquivo 4)
-  firebase.initializeApp({
-    apiKey: "AIzaSyBpiEPoYY7lH1s-uz6O2bf61Aw-uKCjjGE",
-    authDomain: "bulla-pedidos.firebaseapp.com",
-    projectId: "bulla-pedidos",
-    appId: "1:459269474903:web:edc67d6f4e115eb2f3112"
-  });
-  const db = firebase.firestore();
+  // Config e inicialização do Firebase vivem no fila.js (v7). Aqui só se consome.
+  const db = BullaFila.db;
   // Utilitários compartilhados (fila.js). No topo, antes de qualquer uso síncrono.
   const normalizar = BullaFila.normalizar;
   const esc = BullaFila.esc;
@@ -458,8 +452,8 @@
         .where('status', '==', 'fila')
         .where('show', '==', showAtual)
         .where('arquivado', '==', false).get();
-      consultaMeus.catch(() => {});
-      // evita rejeição não tratada nos retornos antecipados      // As duas leituras saem juntas. Em sequência, o convidado pagava duas
+      consultaMeus.catch(() => {});   // evita rejeição não tratada nos retornos antecipados
+      // As duas leituras saem juntas. Em sequência, o convidado pagava duas
       // idas ao servidor antes do pedido sair.
       const doShow = await consultaShow;
       const chaveMusica = normalizar(selecionada.musica) + '|' + normalizar(selecionada.artista);
