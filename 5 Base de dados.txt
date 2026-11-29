@@ -1,5 +1,5 @@
 BASE DE DADOS — GUILHERME BULLA (BULLAACOUSTIC)
-Atualização: 29/11/2026 (v5.0 — reescrita viva: app Pedidos ao vivo no estado do commit 4b6d794, Rules 381b5d0; índices confirmados, arquivamento e "Shows anteriores" validados; barra de posição entregue; pendências de UI para a próxima conversa)
+Atualização: 29/11/2026 (v5.1 — reescrita viva: app Pedidos ao vivo sincronizado com o commit 402bd7c, Rules 381b5d0; fim do bump manual de versão; pendências de UI e protocolo de show)
 
 1. IDENTIFICAÇÃO
 Nome: Guilherme Bulla | Projeto: BullaAcoustic
@@ -15,6 +15,7 @@ Família: Casado, pai do Bernardo (9º ano) e do Ângelo
 - Código: alterar ESTRITAMENTE o solicitado (regra 24/06/2026, após alteração não autorizada)
 - Este arquivo NÃO documenta o estado técnico do site — quem documenta é o SITE.md do repo. Estado técnico = fetch; nunca presumir por este arquivo
 - Toda afirmação técnica precisa de leitura no SHA, não de memória
+- Quando a conversa ficar longa a ponto de prejudicar precisão, avisar e propor atualização dos documentos vivos antes de continuar
 
 3. FORMAÇÃO
 3.1 Musical: Escola de Belas Artes Heitor de Lemos (Rio Grande/RS). Acordeom (7-13 anos), violão e teoria (desde 10), piano (desde 12). Base multi-instrumental.
@@ -76,10 +77,8 @@ E-mail: bullaacoustic@gmail.com | NF: MEI/CNPJ próprio
 13. PROJETOS EM ANDAMENTO
 13.1 QR Code para shows: página /conecte-se ativa; 1º botão dela leva ao app de pedidos ao vivo. QR impresso.
 - Pendência: porta-acrílico (formato L, A5 vertical, cristal) + teste in loco
-
 13.2 Favicon do ecossistema (25/11/2026): redesenhado e aplicado nas 5 páginas (index, repertorio, conecte-se, pedidos, mesa) — design "anel duplo" (alternativa C). Aprovado pelo dono após teste visual das 3 alternativas. Detalhe técnico no SITE.md.
-
-13.3 App Pedidos ao vivo (estado em 29/11/2026, código 4b6d794, Rules 381b5d0): em produção e com o ciclo técnico fechado. Confirmado por teste em console em 29/11/2026: os três índices compostos já existiam e funcionam (o "índice bloqueante" nunca foi bloqueante — a pendência era de verificação, não de infraestrutura). Arquivamento do "Iniciar novo show" validado de ponta a ponta: pedidos e apoios do show encerrado recebem arquivado true, pendentes recebem também status 'encerrada', e só então o show avança. "Shows anteriores" validado com dois shows reais, em ordem decrescente, com rótulo "Show N · X concluída(s)". Fila do convidado ganhou barra de posição por aparelho no rodapé, com atalho para o próprio card. Fila da mesa mostra o número do show no título. Nome do convidado: blur com campo vazio cancela a edição em vez de apagar o nome. Sanitização concluída. PENDENTE: validação visual no celular, cabeçalho sticky sobre o body com padding, build visível no rodapé e os itens de UI da seção 14. Detalhe técnico no SITE.md.
+13.3 App Pedidos ao vivo (estado em 29/11/2026, código 402bd7c, Rules 381b5d0): em produção. Ciclo técnico fechado: índices confirmados em console, arquivamento do "Iniciar novo show" validado em laboratório, "Shows anteriores" indexado por documento de show e validado com dois shows reais, barra de posição do convidado entregue, build visível no rodapé das duas telas. O bump manual de versão de CSS/JS foi eliminado: cada arquivo declara a própria versão e o rodapé a lê. PENDENTE para o próximo ciclo: corrigir o SHA do rodapé (está em f5a8e85, deveria ser 402bd7c), validação visual no celular, cabeçalho sticky sobre o body com padding, e as pendências de UI da seção 14. Detalhe técnico no SITE.md.
 
 14. PENDÊNCIAS
 1. Porta-acrílico do QR Code (formato L, A5 vertical, cristal)
@@ -90,18 +89,14 @@ E-mail: bullaacoustic@gmail.com | NF: MEI/CNPJ próprio
 6. Reprocessar as pendências antigas 6-10 do v3.0 (prints SSL, toggle de busca, separador, patch debug-2) — estado não verificado; fechar ou cancelar
 7. Unificação de tokens do conecte-se.css com base.css — fase futura, com teste visual (não fazer sem teste)
 8. App Pedidos — pendências atuais (detalhe no SITE.md, seção 7):
-   8.1 BLOQUEANTE de fechamento visual: validar no celular títulos, rodapé, "Now", cards compactos, cabeçalho encolhido e o cabeçalho sticky sobre o body com padding de 16px
-   8.2 Build visível no rodapé da mesa (SHA curto + versão de cache). Pedido do dono em 29/11/2026, para eliminar a dúvida de cache de HTML
-   8.3 Testar o arquivamento em um show real de ponta a ponta (validado em laboratório em 29/11)
-   8.4 Migrar o apoio para aparelho: muda o ID do documento e a Rule de delete. Não implementado
-   8.5 Unificar normalizar, esc e configuração do Firebase entre as duas telas, com bump de cache nas duas
-   8.6 Documento de índice de shows para eliminar a varredura de carregarShowsAnteriores
-   8.7 Teto em "Já rolaram" público e no histórico da mesa
-   8.8 Afordância de expansão nos cards compactos da mesa (chevron, aria-expanded, teclado)
-   8.9 Botão de sair na mesa (conforto; a sessão já é SESSION)
-   8.10 Opcional, não aprovado: mensagem específica para permission-denied de apoio
+   8.1 Corrigir o SHA do rodapé de f5a8e85 para 402bd7c em mesa.html e pedidos.html. O rodapé anuncia um commit anterior ao que mudou os HTMLs e gera falso positivo de cache. BLOQUEANTE de confiança
+   8.2 Validar no celular, com print: títulos, rodapé, "Now", cards compactos, cabeçalho encolhido e o cabeçalho sticky sobre o body com padding de 16px. BLOQUEANTE de fechamento visual
+   8.3 Testar o arquivamento em um show real de ponta a ponta, incluindo a gravação do índice em show/{numero}
+   8.4 Migrar o apoio para aparelho. NÃO FAZER ANTES DO SHOW: exige Rule nova e invalida clientes com HTML em cache
+   8.5 Unificar a configuração do Firebase entre as duas telas. normalizar, esc e versão já estão no fila.js
+   8.6 Afordância visual dos cards compactos (chevron). Teclado e aria-expanded já prontos
 9. Tolerância a erro de digitação na busca: fora por enquanto
-10. Cache de HTML: não existe bust para mesa.html e pedidos.html. Risco operacional — já causou teste com código velho em 29/11. Protocolo: hard refresh antes de testar e antes de show. Resolve-se com a 8.2
+10. Cache de HTML: não existe bust para mesa.html e pedidos.html. Risco operacional — já causou teste com código velho em 29/11. Protocolo: hard refresh antes de testar e antes de show. O rodapé (build + versões) é o verificador
 
 15. DECISÕES REGISTRADAS (26/11/2026 a 29/11/2026)
 - Login da mesa por e-mail e senha (Firebase Auth) no lugar do PIN. Não reabrir o PIN.
@@ -123,34 +118,34 @@ E-mail: bullaacoustic@gmail.com | NF: MEI/CNPJ próprio
 - Música já pedida por outra pessoa, ao ser escolhida: vira apoio, com "Juntos somos mais! Seu pedido se juntou ao de [nome]!".
 - Repetir o próprio pedido: "Você já pediu esta música".
 - Busca e nome ignoram acento e caixa. Tolerância a erro de digitação: fora.
-- "Já rolaram" aparece também na fila pública, com nomes de quem pediu (show é público, nomes serão anunciados).
+- "Já rolaram" aparece também na fila pública, com nomes de quem pediu.
 - Selo do próprio pedido: "VOCÊ", em vertical, ao lado do número.
-- Cache: app.css?v=21 nas duas telas; fila.js?v=4 nas duas telas (atualizado em 29/11/2026).
 - Footer: app.css sem !important, aceitando a cascata. Visual: cabeçalho sticky compacto, títulos Playfair dourado.
 - Trava de 600 ms nas ações da mesa (▲▼, Tocada, Pular, Remover) e em Devolver à fila, com feedback por card (.travado) ou botão (.ocupado).
 - Remover pedido na mesa apaga seus apoios em lote, junto com o pedido.
 - Rótulo "Now" no card 1 da mesa; "Próxima" foi testado e revertido.
 - Shows anteriores na mesa, por show, só leitura.
 - Rules do Firestore publicadas no repo são a verdade do console. Não exigir conferência no console.
-- Identificador de aparelho: aparelho para limite e barra de posição; nome para exibição e selo. Implementado.
-- Arquivamento no "Iniciar novo show": pedidos e apoios do show encerrado recebem arquivado true, em lotes de até 450 operações, antes de show/atual avançar.
+- Identificador de aparelho: aparelho para limite e barra de posição; nome para exibição e selo.
+- Arquivamento no "Iniciar novo show": pedidos e apoios do show encerrado recebem arquivado true, em lotes de até 450 operações, antes de show/atual avançar; pendentes recebem também status 'encerrada'.
 - Limite de 3 pendentes por APARELHO (UUID em localStorage.bullaAparelho), não por nome. Consequência aceita: dois celulares somam 6 pedidos e aba anônima zera o limite.
 - Campo aparelho nas Rules: opcional, string de 8 a 64 caracteres, validado por aparelhoOk() (Rules 381b5d0).
 - Nome do convidado no cabeçalho, em pílula clicável: ao tocar, vira campo no próprio lugar, vazio, com botão ✓ embutido. O chip "Pedindo como" foi removido e não volta.
 - Cabeçalho sticky encolhe ao rolar (scrollY > 40).
 - Cards compactos da linha 2 em diante na mesa, expandem ao toque; Tocada e Pular só aparecem expandidos.
-- "♥ N" na mesa é botão e abre a lista de quem apoiou em toast.
+- "♥ N" na mesa é botão e abre a lista de quem apoiou em toast, limitada a 5 nomes + "e mais N".
 - Fila pública re-renderiza sem trocar nós idênticos e restaura o foco do teclado.
 - Mesa com dois h1 não é defeito: hidden remove o nó da árvore de acessibilidade.
-- (29/11/2026) Os três índices compostos foram confirmados por teste em console. Nenhum precisou ser criado. Remover definitivamente da lista de pendências.
-- (29/11/2026) Blur com campo de nome vazio CANCELA a edição e preserva o nome salvo. Só ✓/Enter com campo vazio removem o nome. Corrigido em 00202c2d e 342a70ff.
-- (29/11/2026) Selo "VOCÊ" e barra de posição leem o nome/estado do localStorage, não do campo, para não desaparecerem durante a edição.
-- (29/11/2026) Barra de posição do convidado aprovada e entregue: identifica por aparelho, mostra "Nº · título · +K", rola até o card e o destaca. Incoerência aparelho × nome aceita por ora.
-- (29/11/2026) Toast de apoiadores limitado a 5 nomes + "e mais N".
-- (29/11/2026) Arquivamento passa a gravar status 'encerrada' nos pendentes, para o documento não mentir. Validado: o fila.js exclui 'encerrada' da fila e do rodízio.
+- (29/11/2026) Os três índices compostos foram confirmados por teste em console. Nenhum precisou ser criado.
+- (29/11/2026) Blur com campo de nome vazio CANCELA a edição e preserva o nome salvo. Só ✓/Enter com campo vazio removem o nome.
+- (29/11/2026) Selo "VOCÊ", contador e barra de posição leem o nome/estado do localStorage, não do campo, para não desaparecerem durante a edição.
+- (29/11/2026) Barra de posição do convidado entregue: identifica por aparelho, mostra "Nº · título · +K", rola até o card e o destaca. Incoerência aparelho × nome aceita por ora.
+- (29/11/2026) Arquivamento grava status 'encerrada' nos pendentes, para o documento não mentir.
 - (29/11/2026) Título da fila da mesa exibe o número do show atual; serve também como indicador de versão do HTML carregado.
-- (29/11/2026) "Shows anteriores" usa o rótulo "X concluída(s)". Mostrar o total de pedidos exigiria consulta por show ou documento de índice — pendência 8.6.
+- (29/11/2026) "Shows anteriores" lê índice em show/{numero}, best-effort, com fallback legado. Rule de show já permite leitura pública e escrita pelo músico, então não houve Rule nova.
+- (29/11/2026) Fim do bump manual de versão. app.css e fila.js são carregados sem parâmetro; cada arquivo declara a própria versão (--build-app-css e BullaFila.versao) e o rodapé a lê. Não reintroduzir ?v=N.
+- (29/11/2026) O SHA do rodapé é o do último commit que alterou aquele HTML, não o HEAD. Commit só de documento não muda o número.
 - (29/11/2026) Cache de HTML é risco operacional reconhecido: hard refresh obrigatório após deploy e antes de show.
 
-Versão 5.0. Estado técnico de referência: commit 4b6d794, Rules 381b5d0. Documento técnico correspondente: SITE.md.
+Versão 5.1. Estado técnico de referência: commit 402bd7c, Rules 381b5d0. Documento técnico correspondente: SITE.md.
 FIM DO DOCUMENTO
