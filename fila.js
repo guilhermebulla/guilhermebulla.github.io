@@ -29,5 +29,13 @@
       });
   }
 
-  window.BullaFila = { ordenarFila: ordenarFila };
+  // Utilitários compartilhados — evita duplicação entre pedidos.html e mesa.html
+  function normalizar(s) {
+    return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/\//g, ' ').trim().replace(/\s+/g, ' ');
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+  window.BullaFila = { ordenarFila: ordenarFila, normalizar: normalizar, esc: esc };
 })();

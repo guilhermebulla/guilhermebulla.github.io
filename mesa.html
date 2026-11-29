@@ -51,12 +51,20 @@
 
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
-  // Build visível: confirma qual HTML/CSS/JS o aparelho carregou. Atualizar o SHA a cada commit de código.
-  document.getElementById('build').textContent =
-    'build 9ac5f59 · app.css v22 · fila.js v4';
+  // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
+  // O SHA é o único dado manual — bumpar a cada commit que altere este HTML.
+  // CSS e JS vêm do DOM: aparece o que o navegador realmente carregou.
+  document.addEventListener('DOMContentLoaded', () => {
+    const ver = v => ((v || '').split('?')[1] || 'sem versão');
+    const css = document.querySelector('link[href*="app.css"]');
+    const js = document.querySelector('script[src*="fila.js"]');
+    document.getElementById('build').textContent =
+      'build 650155d · app.css ' + ver(css && css.getAttribute('href')) +
+      ' · fila.js ' + ver(js && js.getAttribute('src'));
+  });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="fila.js?v=4"></script>
+  <script src="fila.js?v=5"></script>
 
 <script>
   // Mesmas credenciais do pedidos.html (projeto bulla-pedidos)
@@ -264,14 +272,17 @@
   }
 
   let histMostrando = 10;
+  let histAtual = [];
   function renderHist(itens) {
+    histAtual = itens;
     const alvo = document.getElementById('historico');
     if (!itens.length) {
-      alvo.innerHTML = '<p class="vazio">Nada tocado ainda neste show.</p>';
+      const vazio = '<p class="vazio">Nada tocado ainda neste show.</p>';
+      if (alvo.dataset.html !== vazio) { alvo.innerHTML = vazio; alvo.dataset.html = vazio; }
       return;
     }
     const visiveis = itens.slice(0, histMostrando);
-    alvo.innerHTML = visiveis.map(p => {
+    const html = visiveis.map(p => {
       const seg = p.finishedAt?.seconds;
       const hora = seg
         ? new Date(seg * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -290,6 +301,7 @@
     }).join('') + (itens.length > visiveis.length
       ? `<button type="button" class="btn-sec ver-mais" data-mais="hist">Ver mais ${itens.length - visiveis.length} de ${itens.length}</button>`
       : '');
+    if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
   }
 
   let operando = false;
@@ -378,7 +390,7 @@
   document.getElementById('historico').addEventListener('click', e => {
     if (e.target.closest('button[data-mais="hist"]')) {
       histMostrando += 10;
-      renderTudo();
+      renderHist(histAtual);
       return;
     }
     const btn = e.target.closest('button[data-op="devolver"]');
@@ -433,6 +445,7 @@
       await db.doc('show/atual').set({ numero: showAtual + 1 });
       document.getElementById('lista-show').innerHTML = '';
       expandidos.clear();
+      histMostrando = 10;
     } catch (err) {
       console.error('Falha ao iniciar show:', err);
       toast('Não consegui iniciar o novo show. Tente de novo.', 'erro');
@@ -449,7 +462,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('mostrar'), tipo === 'erro' ? 6000 : 3000);
   }
-  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  const esc = BullaFila.esc;
   // ===== Cabeçalho encolhe ao rolar =====
   let cabecalhoEncolhido = false;
   window.addEventListener('scroll', () => {

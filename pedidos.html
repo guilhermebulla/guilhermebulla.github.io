@@ -42,11 +42,19 @@
   </main>
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
-  // Build visível: confirma qual HTML/CSS/JS o aparelho carregou. Atualizar o SHA a cada commit de código.
-  document.getElementById('build').textContent =
-    'build 9ac5f59 · app.css v22 · fila.js v4';
+  // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
+  // O SHA é o único dado manual — bumpar a cada commit que altere este HTML.
+  // CSS e JS vêm do DOM: aparece o que o navegador realmente carregou.
+  document.addEventListener('DOMContentLoaded', () => {
+    const ver = v => ((v || '').split('?')[1] || 'sem versão');
+    const css = document.querySelector('link[href*="app.css"]');
+    const js = document.querySelector('script[src*="fila.js"]');
+    document.getElementById('build').textContent =
+      'build 650155d · app.css ' + ver(css && css.getAttribute('href')) +
+      ' · fila.js ' + ver(js && js.getAttribute('src'));
+  });
 </script>
-  <script src="fila.js?v=4"></script>
+  <script src="fila.js?v=5"></script>
 
 <script>
   // PREENCHA com os dados do seu projeto Firebase (instruções no arquivo 4)
@@ -186,6 +194,7 @@
   }
   db.doc('show/atual').onSnapshot(doc => {
     showAtual = doc.exists ? doc.data().numero : 1;
+    histMostrando = 10;
     assinarPedidos();
     assinarApoios();
     renderFilaPublica();
@@ -347,12 +356,8 @@
     pedir().finally(() => { pedindo = false; });
   });
 
-  function normalizar(s) {
-    return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase().replace(/\//g, ' ').trim().replace(/\s+/g, ' ');
-  }
-
-  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  const normalizar = BullaFila.normalizar;
+  const esc = BullaFila.esc;
 
   const apoiando = new Set();
   document.getElementById('fila-publica').addEventListener('click', e => {
