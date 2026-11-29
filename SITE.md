@@ -15,7 +15,7 @@ As Rules publicadas são o conteúdo de "Rules do Firestore.md" na raiz.
 - O dono faz os commits. A IA não tem escrita no repo.
 - Chave de API, senha e UID: nunca transcrever de print. Conferir por Ctrl+F.
 - Repo editor-repertorio é privado. Não buscar arquivos dele na árvore do site.
-- Cache de CSS/JS: cada app.css e fila.js alterado sobe de versão nas duas telas (pedidos.html e mesa.html) no mesmo commit. Mudança só de espaço em branco não exige bump.
+- Cache de CSS/JS: app.css e fila.js são carregados SEM parâmetro de versão. O Pages entrega com max-age curto e o navegador revalida sozinho, então não existe bump manual nem sincronia entre as duas telas. Cada arquivo declara a própria versão internamente (--build-app-css no app.css, BullaFila.versao no fila.js) e o rodapé lê esses valores. Para atualização imediata após um commit: hard refresh.
 - Cache de HTML: NÃO existe bust para os .html. O Pages serve HTML com cache curto e o navegador guarda por cima. Depois de qualquer commit que altere mesa.html ou pedidos.html, é obrigatório hard refresh (Ctrl+Shift+R, ou F12 com "Disable cache") antes de testar ou de entrar em show. O título "Fila · show N" é o indicador de versão visível na mesa.
 - Documentos vivos (este arquivo, base 4.9/5.0 e contexto) são atualizados sob pedido do dono. O SHA do cabeçalho é sempre o do último commit de código.
 
@@ -33,8 +33,8 @@ As Rules publicadas são o conteúdo de "Rules do Firestore.md" na raiz.
 - index.html + index.css + script.js (módulos init*).
 - repertorio.html + repertorio.css + repertorio.js. Consome repertorio.json.
 - conecte-se.html + conecte-se.css. Tokens locais (unificação com base.css é fase futura, com teste visual). O 1º botão aponta para pedidos.html.
-- pedidos.html (convidado): base.css, app.css?v=23, fila.js?v=5.
-- mesa.html (músico): base.css, app.css?v=23, fila.js?v=5.
+- pedidos.html (convidado): base.css, app.css, fila.js. Sem parâmetro de versão — ver 1.
+- mesa.html (músico): base.css, app.css, fila.js. Sem parâmetro de versão — ver 1.
 - base.css: estilos compartilhados (header, section, footer, container).
 - app.css: estilos exclusivos de pedidos.html e mesa.html. Carregado após base.css. Rodapé sem !important: aceita a cascata.
 - fila.js: módulo único das duas telas. Exporta window.BullaFila = { ordenarFila(todos, showAtual, apoios), normalizar(s), esc(s) }. Nenhuma das duas telas redeclara normalizar ou esc.
@@ -106,7 +106,7 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 - Remover: apaga os apoios do pedido em batch (variável local apoiosDoPedido, sem sombrear o mapa global), junto com o pedido.
 - Trava de 600 ms por card nas ações da fila (▲▼, Tocada, Pular, Remover): o card recebe .travado (opacity e pointer-events). Devolver à fila usa .ocupado no botão.
 - Já rolaram: tocadas e puladas do show atual. Texto à esquerda; à direita, o horário acima e o botão "Devolver à fila" abaixo. Teto de 10 com "Ver mais N de M", 10 em 10, no cliente.
-- Rodapé: "BullaAcoustic · voz e violão" mais uma linha de build (#build) com o SHA curto do HTML, a versão real do app.css e a do fila.js, lidas do próprio DOM. O SHA é o único trecho manual e é isso que o torna útil: se o navegador servir HTML velho, o SHA exibido é o velho. Precisa ser bumpado em todo commit que altere o HTML.
+- Rodapé: "BullaAcoustic · voz e violão" mais uma linha de build (#build) com o SHA curto do HTML e as versões declaradas pelos próprios arquivos: `--build-app-css` (lido por getComputedStyle) e `BullaFila.versao`. O SHA é o único trecho manual e precisa ser bumpado em todo commit que altere o HTML. Se o app.css vier do cache, a versão exibida é a antiga — é assim que o rodapé denuncia CSS velho.
 - Botão "Sair da mesa" no fim do painel, com confirmação. Chama auth.signOut() e recarrega a página para encerrar os listeners; a fila continua no ar para os convidados.
 - Concluir (Tocada ou Pular) zera a ordem manual dos demais pendentes e grava contouRodizio.
 - Iniciar novo show: confirmação — "Iniciar novo show? Todos os pedidos e apoios deste show serão encerrados e arquivados, e o rodízio recomeça do zero."
@@ -201,6 +201,7 @@ Relatório atrasado é relatório que mente. Esta lista existe para o fim da con
 - 4b6d794 (29/11/2026): título "Fila · show N"; "Show N · X concluída(s)"; arquivarEmLotes(operacoes); status 'encerrada' nos pendentes; limpeza de #lista-show e expandidos no novo show.
 - 9ac5f59 (29/11/2026): build visível no rodapé das duas telas; contador de pedidos lendo localStorage; lixeira oculta no card compacto. FALHA DE PROCESSO: app.css foi alterado e as duas telas continuaram em ?v=21, então o CSS novo podia vir do cache enquanto o build já anunciava v22. Corrigido no commit seguinte.
 - 94fdf57 (29/11/2026): normalizar e esc movidos para o fila.js (v=5 nas duas telas); build passando a ler as versões de CSS e JS do DOM; guarda de re-render e histAtual no histórico da mesa; histMostrando resetado na troca de show; lixeira oculta no card compacto.
+- f5a8e85 (29/11/2026): foco visível nos cards da mesa; índice de shows em `show/{numero}` com fallback legado; aria-expanded e Enter/Espaço nos cards compactos; busca limpa ao editar o nome; guarda de re-render da fila. FALHA DE PROCESSO NOVAMENTE: app.css alterado e as duas telas presas em ?v=22, enquanto este documento já dizia v23. Resolvido em definitivo com a remoção do parâmetro de versão.
 - A mesa tem dois h1 (um em #tela-pin, um em #painel). Como hidden remove o nó da árvore de acessibilidade, apenas um está exposto em cada momento. Não é defeito.
 - songId é o índice do repertório: reordenar o repertorio.json desloca a referência de pedidos antigos.
 - Contraste do --danger (#DC2626 sobre #0f0f0f, perto de 4:1) em textos pequenos.

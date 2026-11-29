@@ -675,3 +675,6 @@ body.tem-pos .toast { bottom: 84px; }
     padding: 8px 16px;
     font-size: .85rem;
 }
+/* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
+/* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
+:root { --build-app-css: v24; }

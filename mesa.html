@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=22">
+<link rel="stylesheet" href="app.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -52,19 +52,18 @@
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
-  // O SHA é o único dado manual — bumpar a cada commit que altere este HTML.
-  // CSS e JS vêm do DOM: aparece o que o navegador realmente carregou.
+  // Único dado manual: o SHA, que muda só quando este HTML muda.
+  // app.css e fila.js declaram a própria versão dentro de si — nunca editar aqui.
   document.addEventListener('DOMContentLoaded', () => {
-    const ver = v => ((v || '').split('?')[1] || 'sem versão');
-    const css = document.querySelector('link[href*="app.css"]');
-    const js = document.querySelector('script[src*="fila.js"]');
+    const cssVer = getComputedStyle(document.documentElement)
+      .getPropertyValue('--build-app-css').trim() || 'sem versão';
+    const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
     document.getElementById('build').textContent =
-      'build 94fdf57 · app.css ' + ver(css && css.getAttribute('href')) +
-      ' · fila.js ' + ver(js && js.getAttribute('src'));
+      'build f5a8e85 · app.css ' + cssVer + ' · fila.js ' + jsVer;
   });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="fila.js?v=5"></script>
+  <script src="fila.js"></script>
 
 <script>
   // Mesmas credenciais do pedidos.html (projeto bulla-pedidos)

@@ -37,5 +37,6 @@
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
-  window.BullaFila = { ordenarFila: ordenarFila, normalizar: normalizar, esc: esc };
+  // Versão deste arquivo — lida pelo rodapé das duas telas. Bumpar ao alterar.
+  window.BullaFila = { ordenarFila: ordenarFila, normalizar: normalizar, esc: esc, versao: 'v6' };
 })();
