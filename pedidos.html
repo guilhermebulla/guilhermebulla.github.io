@@ -58,7 +58,14 @@
 
 <script>
   // Config e inicialização do Firebase vivem no fila.js (v7). Aqui só se consome.
+  // Guarda de mistura de cache: HTML novo com fila.js antigo deixa db undefined.
+  // Melhor falhar dizendo o que fazer do que quebrar em silêncio.
   const db = BullaFila.db;
+  if (!db) {
+    document.body.insertAdjacentHTML('afterbegin',
+      '<p class="erro-pin">fila.js desatualizado. Faça hard refresh (Ctrl+Shift+R).</p>');
+    throw new Error('BullaFila.db ausente: fila.js veio do cache.');
+  }
   // Utilitários compartilhados (fila.js). No topo, antes de qualquer uso síncrono.
   const normalizar = BullaFila.normalizar;
   const esc = BullaFila.esc;
