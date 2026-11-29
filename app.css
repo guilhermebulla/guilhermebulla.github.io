@@ -190,6 +190,14 @@ footer {
     color: var(--text-muted);
     font-size: .8rem;
 }
+/* Build visível: torna cache de HTML verificável a olho nu */
+.build {
+    display: block;
+    margin-top: 4px;
+    font-size: .7rem;
+    letter-spacing: .3px;
+    opacity: .7;
+}
 
 /* ===== TOAST (porta do karaoke) ===== */
 .toast {
@@ -517,6 +525,8 @@ input:disabled {
 .pedido.compacto .q-info > strong { font-size: .95rem; }
 .pedido.compacto .q-info > span { font-size: .8rem; }
 .pedido.compacto .acoes { display: none; }
+.pedido.compacto > button.lixeira { display: none; }
+.pedido.compacto .q-info { padding-right: 0; }
 /* ===== CABEÇALHO DO CONVIDADO: marca centrada, nome em linha própria ===== */
 .nome-slot {
     display: flex;

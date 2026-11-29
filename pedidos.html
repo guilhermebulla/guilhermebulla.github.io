@@ -40,7 +40,12 @@
     <h2>Já rolaram</h2>
   <div id="historico-publico"></div>
   </main>
-  <footer>BullaAcoustic · voz e violão</footer>
+  <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
+<script>
+  // Build visível: confirma qual HTML/CSS/JS o aparelho carregou. Atualizar o SHA a cada commit de código.
+  document.getElementById('build').textContent =
+    'build 4b6d794 · app.css v22 · fila.js v4';
+</script>
   <script src="fila.js?v=4"></script>
 
 <script>
@@ -123,7 +128,7 @@
 
   function atualizarContador() {
     const el = document.getElementById('contador-pedidos');
-    const chave = normalizar(campoNome.value);
+    const chave = normalizar(localStorage.getItem('bullaNome') || '');
     if (!chave) { el.textContent = ''; el.classList.remove('cheio'); return; }
     const meus = filaPublica.filter(p => (p.aparelho || '') === APARELHO).length;
     el.textContent = `Seus pedidos na fila: ${meus} de ${MAX_PEDIDOS_POR_PESSOA}`;

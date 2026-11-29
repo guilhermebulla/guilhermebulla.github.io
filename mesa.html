@@ -48,7 +48,12 @@
   </div>
   </main>
 
-  <footer>BullaAcoustic · voz e violão</footer>
+  <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
+<script>
+  // Build visível: confirma qual HTML/CSS/JS o aparelho carregou. Atualizar o SHA a cada commit de código.
+  document.getElementById('build').textContent =
+    'build 4b6d794 · app.css v22 · fila.js v4';
+</script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="fila.js?v=4"></script>
 
