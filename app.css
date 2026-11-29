@@ -657,3 +657,16 @@ body.tem-pos .toast { bottom: 84px; }
     border-color: var(--gold);
     box-shadow: 0 0 0 2px var(--gold-soft);
 }
+/* ===== BOTÃO SAIR DA MESA ===== */
+.btn-sair {
+    margin-top: 8px;
+}
+/* ===== "VER MAIS" DO HISTÓRICO (mesa e convidado) ===== */
+.ver-mais {
+    display: block;
+    width: auto;
+    margin: 8px auto 0;
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: .85rem;
+}

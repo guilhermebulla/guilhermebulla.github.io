@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="app.css?v=22">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -45,6 +45,7 @@
     <div id="shows-anteriores"></div>
     <div id="lista-show"></div>
     <button id="btn-novo-show" class="btn-sec">Iniciar novo show</button>
+    <button id="btn-sair" class="btn-sec btn-sair">Sair da mesa</button>
   </div>
   </main>
 
@@ -52,7 +53,7 @@
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou. Atualizar o SHA a cada commit de código.
   document.getElementById('build').textContent =
-    'build 4b6d794 · app.css v22 · fila.js v4';
+    'build 9ac5f59 · app.css v22 · fila.js v4';
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="fila.js?v=4"></script>
@@ -99,16 +100,24 @@
     }
   }
 
+  let painelAberto = false;
   auth.onAuthStateChanged(user => {
     if (user && user.uid === UID_MUSICO) {
       abrirPainel();
     } else if (user) {
       auth.signOut();
       document.getElementById('erro-pin').textContent = 'Conta sem permissão.';
+    } else if (painelAberto) {
+      // Logout: recarrega para encerrar os listeners e voltar à tela de entrada
+      location.reload();
     }
   });
-
+  document.getElementById('btn-sair').addEventListener('click', () => {
+    if (!confirm('Sair da mesa? A fila continua no ar para os convidados.')) return;
+    auth.signOut();
+  });
   function abrirPainel() {
+    painelAberto = true;
     document.getElementById('tela-pin').hidden = true;
     document.getElementById('painel').hidden = false;
     if (!filaIniciada) { filaIniciada = true; iniciarFila(); }
@@ -254,13 +263,15 @@
     `).join('');
   }
 
+  let histMostrando = 10;
   function renderHist(itens) {
     const alvo = document.getElementById('historico');
     if (!itens.length) {
       alvo.innerHTML = '<p class="vazio">Nada tocado ainda neste show.</p>';
       return;
     }
-    alvo.innerHTML = itens.map(p => {
+    const visiveis = itens.slice(0, histMostrando);
+    alvo.innerHTML = visiveis.map(p => {
       const seg = p.finishedAt?.seconds;
       const hora = seg
         ? new Date(seg * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -276,7 +287,9 @@
           <button data-op="devolver" data-id="${p.id}" class="btn-sec">Devolver à fila</button>
         </div>
       </div>`;
-    }).join('');
+    }).join('') + (itens.length > visiveis.length
+      ? `<button type="button" class="btn-sec ver-mais" data-mais="hist">Ver mais ${itens.length - visiveis.length} de ${itens.length}</button>`
+      : '');
   }
 
   let operando = false;
@@ -363,6 +376,11 @@
   });
 
   document.getElementById('historico').addEventListener('click', e => {
+    if (e.target.closest('button[data-mais="hist"]')) {
+      histMostrando += 10;
+      renderTudo();
+      return;
+    }
     const btn = e.target.closest('button[data-op="devolver"]');
     if (!btn || operando) return;
     operando = true;

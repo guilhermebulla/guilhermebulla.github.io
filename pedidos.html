@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="app.css?v=22">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
@@ -44,7 +44,7 @@
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou. Atualizar o SHA a cada commit de código.
   document.getElementById('build').textContent =
-    'build 4b6d794 · app.css v22 · fila.js v4';
+    'build 9ac5f59 · app.css v22 · fila.js v4';
 </script>
   <script src="fila.js?v=4"></script>
 
@@ -264,6 +264,7 @@
     barra.hidden = false;
     document.body.classList.add('tem-pos');
   }  
+  let histMostrando = 10;
   function renderHistPublico() {
     const alvo = document.getElementById('historico-publico');
     const hist = todosPedidos
@@ -274,7 +275,8 @@
       if (alvo.dataset.html !== vazio) { alvo.innerHTML = vazio; alvo.dataset.html = vazio; }
       return;
     }
-    const html = hist.map(p => {
+    const visiveis = hist.slice(0, histMostrando);
+    const html = visiveis.map(p => {
       const seg = p.finishedAt?.seconds;
       const hora = seg
         ? new Date(seg * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -284,7 +286,9 @@
         `<span>${esc(p.artist)} · ${esc(p.requester)}</span></div>` +
         `<div class="hist-lado">${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}</div>` +
         `</div>`;
-    }).join('');
+    }).join('') + (hist.length > visiveis.length
+      ? `<button type="button" class="btn-sec ver-mais" data-mais="hist">Ver mais ${hist.length - visiveis.length} de ${hist.length}</button>`
+      : '');
     if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
   }
 
@@ -375,6 +379,11 @@
     setTimeout(() => card.classList.remove('destacado'), 1600);
   });  
 
+  document.getElementById('historico-publico').addEventListener('click', e => {
+    if (!e.target.closest('button[data-mais="hist"]')) return;
+    histMostrando += 10;
+    renderHistPublico();
+  });
   function dadosApoio(nomeApoiador, chave) {
     return {
       requester: nomeApoiador,

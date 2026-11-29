@@ -33,8 +33,8 @@ As Rules publicadas são o conteúdo de "Rules do Firestore.md" na raiz.
 - index.html + index.css + script.js (módulos init*).
 - repertorio.html + repertorio.css + repertorio.js. Consome repertorio.json.
 - conecte-se.html + conecte-se.css. Tokens locais (unificação com base.css é fase futura, com teste visual). O 1º botão aponta para pedidos.html.
-- pedidos.html (convidado): base.css, app.css?v=21, fila.js?v=4.
-- mesa.html (músico): base.css, app.css?v=21, fila.js?v=4.
+- pedidos.html (convidado): base.css, app.css?v=22, fila.js?v=4.
+- mesa.html (músico): base.css, app.css?v=22, fila.js?v=4.
 - base.css: estilos compartilhados (header, section, footer, container).
 - app.css: estilos exclusivos de pedidos.html e mesa.html. Carregado após base.css. Rodapé sem !important: aceita a cascata.
 - fila.js: ordenação única da fila (window.BullaFila.ordenarFila(todos, showAtual, apoios)). Usado pelas duas telas. Filtra status === 'fila' && show === showAtual; o rodízio conta tocada, pulada e contouRodizio.
@@ -89,7 +89,7 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 - Render sem troca desnecessária: a fila e o histórico comparam o HTML com o último gravado em dataset.html; se idêntico, o innerHTML não é reescrito (evita perder o toque no coração durante atualização de outra pessoa e evita recomputar o histórico a cada tecla no campo de nome). O foco do teclado é restaurado pelo data-pid.
 - Barra de posição (#pos-bar): botão fixo no rodapé, visível só quando há pedido do próprio aparelho na fila. Mostra "Nº · título · +K · Ver". Só aparece se houver match por aparelho; some quando todos os pedidos do aparelho saem da fila e também quando a fila está com erro. Tocar rola até o card (data-card) e aplica .destacado por 1,6 s. body.tem-pos reserva padding-bottom e sobe o toast para não cobrir a barra.
   - Incoerência conhecida e aceita: a barra identifica por aparelho; o selo "VOCÊ" identifica por nome. Dois aparelhos com o mesmo nome veem selos diferentes da barra.
-- "Já rolaram" ao fim da fila pública: tocadas e puladas do show atual, com nome de quem pediu. Reaproveita os dados já assinados, sem consulta extra.
+- "Já rolaram" ao fim da fila pública: tocadas e puladas do show atual, com nome de quem pediu. Reaproveita os dados já assinados, sem consulta extra. Renderiza no máximo 10 e um botão "Ver mais N de M" que sobe o teto de 10 em 10 no cliente, sem consulta nova.
 - Apoio negado pelas Rules (permission-denied, só em corrida, quando o pedido saiu da fila): "Esta música já saiu da fila. Atualize a página." Demais falhas: "Falha ao apoiar. Tente de novo.".
 - Erros: falha de apoios mostra toast de erro (6 s); falha da fila mostra aviso no lugar da lista e esconde a barra de posição.
 - Explicação da ordem, em texto discreto sob "Fila agora": "Quem já teve mais pedidos concluídos neste show fica para depois. Apoios desempatam. O músico pode ajustar a ordem."
@@ -99,12 +99,14 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 - Fila em tempo real: show atual. Mesma ordem da fila pública. Apoios por show.
 - Título da fila: "Fila · show N" com o número do show atual, mais " · X" quando a fila não está vazia. É também o indicador de versão do HTML carregado (ver 1).
 - Card 1: rótulo "Now" no lugar do ▲, destaque dourado, tipografia maior. Demais cards: ▲ e ▼ à esquerda, número, título, artista · solicitante · ♥ N, Tocada, Pular e lixeira no canto.
-- Cards compactos: da linha 2 em diante o card nasce com .compacto — setas lado a lado com o número em uma linha, botões Tocada/Pular ocultos. Tocar no card expande; tocar de novo recolhe. O estado fica em expandidos (Set) e sobrevive aos re-renders; é limpo no "Iniciar novo show".
+- Cards compactos: da linha 2 em diante o card nasce com .compacto — setas lado a lado com o número em uma linha, botões Tocada/Pular e lixeira ocultos, texto ocupando a largura toda. Tocar no card expande; tocar de novo recolhe. O estado fica em expandidos (Set) e sobrevive aos re-renders; é limpo no "Iniciar novo show".
 - "♥ N" na mesa é botão (.ver-apoios). Tocar mostra toast "Apoiaram: [até 5 nomes]" ou "Apoiaram: [5] e mais N." ou "Nenhum apoio ainda.". Os nomes vêm de apoiadores, mapa montado no mesmo listener dos apoios; apoios continua sendo a contagem usada na ordenação.
 - ▲▼ grava ordem em batch para os itens da fila. Lixeira com confirmação.
 - Remover: apaga os apoios do pedido em batch (variável local apoiosDoPedido, sem sombrear o mapa global), junto com o pedido.
 - Trava de 600 ms por card nas ações da fila (▲▼, Tocada, Pular, Remover): o card recebe .travado (opacity e pointer-events). Devolver à fila usa .ocupado no botão.
-- Já rolaram: tocadas e puladas do show atual. Texto à esquerda; à direita, o horário acima e o botão "Devolver à fila" abaixo.
+- Já rolaram: tocadas e puladas do show atual. Texto à esquerda; à direita, o horário acima e o botão "Devolver à fila" abaixo. Teto de 10 com "Ver mais N de M", 10 em 10, no cliente.
+- Rodapé: "BullaAcoustic · voz e violão" mais uma linha de build (#build) com o SHA curto do HTML, a versão real do app.css e a do fila.js, lidas do próprio DOM. O SHA é o único trecho manual e é isso que o torna útil: se o navegador servir HTML velho, o SHA exibido é o velho. Precisa ser bumpado em todo commit que altere o HTML.
+- Botão "Sair da mesa" no fim do painel, com confirmação. Chama auth.signOut() e recarrega a página para encerrar os listeners; a fila continua no ar para os convidados.
 - Concluir (Tocada ou Pular) zera a ordem manual dos demais pendentes e grava contouRodizio.
 - Iniciar novo show: confirmação — "Iniciar novo show? Todos os pedidos e apoios deste show serão encerrados e arquivados, e o rodízio recomeça do zero."
   - Arquiva pedidos e apoios do show que termina em lotes de até 450 operações, via arquivarEmLotes(operacoes), que recebe { ref, dados } por item. Apoios recebem { arquivado: true }. Pedidos em status fila recebem { arquivado: true, status: 'encerrada' }; tocadas e puladas recebem apenas { arquivado: true } e preservam o status.
@@ -132,7 +134,7 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 - Limite de 3 e duplicidade são validados só no navegador. As Rules não contam pedidos nem comparam músicas. Aceito para uso social; não tratar como proteção real.
 
 ## 5. Divergências e pontos abertos
-1. Cache de HTML: sem bust para mesa.html e pedidos.html. Risco operacional real — em 29/11 o navegador rodou mesa.html anterior ao commit e o teste "passou" parcialmente com código velho. Mitigação atual: hard refresh obrigatório e título "Fila · show N" como indicador. Solução estrutural: build visível no rodapé (pendência 9).
+1. Cache de HTML: sem bust para mesa.html e pedidos.html. Risco operacional real — em 29/11 o navegador rodou mesa.html anterior ao commit e o teste "passou" parcialmente com código velho. Desde 9ac5f59 o rodapé das duas telas mostra o build (SHA curto + versões reais de app.css e fila.js), o que torna o cache verificável a olho nu. Hard refresh continua obrigatório após cada deploy e antes de show.
 2. carregarShowsAnteriores lê todos os pedidos com status tocada/pulada, de todos os shows, e agrupa em memória. Cresce com o histórico. Filtrar por arquivado == true exigiria índice novo (in + igualdade) — não fazer sem criar o índice. Solução limpa seria um documento de índice de shows.
 3. Leitura pública de pedidos expõe tocados e pulados com o nome de quem pediu (aprovado pelo dono em 28/11/2026). O arquivamento no novo show fecha o acesso aos shows encerrados.
 4. Apoio ainda identificado por nome normalizado: quem souber o nome de outra pessoa pode retirar aquele apoio (risco aceito). Migrar para aparelho exige mudar o ID do documento e a Rule de delete.
@@ -142,7 +144,7 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 8. Devolver à fila tem altura de 32 px, abaixo do mínimo de toque de 44 px. Aceito pelo teste do dono (28/11/2026).
 9. Restrição de localhost na Browser key: confirmar propagação.
 10. Incoerência aparelho × nome: contador e barra de posição usam aparelho; selo "VOCÊ" e "Juntos somos mais" usam nome. Aceito no momento; unificar muda a semântica de privacidade fechada em 28/11.
-11. "Já rolaram" público e histórico da mesa não têm teto. Em show longo a lista cresce abaixo da fila.
+11. "Já rolaram" público e histórico da mesa têm teto de 10 com "Ver mais" no cliente. A lista completa continua em memória: o teto é de renderização, não de consulta. O que segue sem teto é a varredura de carregarShowsAnteriores (item 4).
 
 ## 6. Decisões fechadas (não reabrir sem decisão explícita do dono)
 - Sem drag & drop. Reordenação por ▲▼. Remoção só pela lixeira, com confirmação.
@@ -168,15 +170,25 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 - O texto do confirm() do novo show descreve o arquivamento real (todos os pedidos e apoios do show), não apenas os pendentes (29/11/2026).
 
 ## 7. Pendências técnicas (ordem de trabalho)
+### 7.0 Atualização de documento — fechar antes de encerrar a conversa
+Relatório atrasado é relatório que mente. Esta lista existe para o fim da conversa não depender de memória: cada item é uma linha deste arquivo que ainda não reflete o código. Enquanto houver item aberto aqui, este documento não é fonte de verdade.
+- [ ] Cabeçalho "Atualizado em ... com base em ..." → SHA do último commit de código da rodada.
+- [ ] §1: a regra de cache de CSS/JS e a de HTML descrevem o código atual.
+- [ ] §3: versões de app.css e fila.js em cada tela.
+- [ ] §4.2 e §4.3: todo campo e status citado existe nas Rules vigentes.
+- [ ] §4.5 e §4.6: todo comportamento descrito tem função correspondente no código.
+- [ ] §5: itens resolvidos saem, itens novos entram.
+- [ ] §7: só o que ainda não está no código.
+- [ ] §8: uma linha por commit de código que mudou comportamento.
+- [ ] Base de dados .txt: versão, data e referência de commit.
+### Pendências
 1. Validar no celular: títulos, rodapé, "Now", cards compactos, cabeçalho encolhido e cabeçalho sticky sobre o body com padding. BLOQUEANTE de fechamento visual — precisa de print no aparelho.
-2. Adicionar build visível (SHA curto + versão de cache) no rodapé da mesa. Pedido do dono em 29/11/2026. Elimina a dúvida de cache de HTML de uma vez.
-3. Testar o arquivamento em um show real de ponta a ponta (feito em laboratório em 29/11; falta produção).
-4. Migrar o apoio para aparelho (muda o ID do documento e a Rule de delete).
-5. Unificar normalizar, esc e configuração do Firebase entre as duas telas, movendo para fila.js com bump de cache nas duas.
-6. Considerar um documento de índice de shows para eliminar a varredura de carregarShowsAnteriores.
-7. Teto em "Já rolaram" público (ex.: 10 + "ver mais").
-8. Afordância de expansão nos cards compactos da mesa (chevron, aria-expanded, acesso por teclado).
-9. Botão de sair na mesa (conforto; a sessão já é SESSION).
+2. Testar o arquivamento em um show real de ponta a ponta (feito em laboratório em 29/11; falta produção).
+3. Migrar o apoio para aparelho (muda o ID do documento e a Rule de delete).
+4. Unificar esc e configuração do Firebase entre as duas telas, movendo para fila.js com bump de cache nas duas. Correção: normalizar só existe em pedidos.html; a duplicação real é esc + config.
+5. Considerar um documento de índice de shows para eliminar a varredura de carregarShowsAnteriores.
+6. Afordância de expansão nos cards compactos da mesa (chevron, aria-expanded, acesso por teclado). Adiada de propósito: o controle tem que caber na coluna de 44 px sem brigar com a lixeira, e isso se decide com print do celular, não no escuro.
+7. Teto próprio em "Shows anteriores": a varredura de carregarShowsAnteriores continua lendo todos os concluídos de todos os shows.
 
 ## 8. Dívida técnica conhecida
 - normalizar, esc e a configuração do Firebase estão duplicados em pedidos.html e mesa.html.
@@ -186,6 +198,7 @@ NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, espaços colapsad
 - 342a70ff (29/11/2026): atualizarNomeUI repõe campoNome.value quando há nome salvo — fecha a regressão em que a pílula mostrava o nome e pedir() dizia "Digite seu nome primeiro".
 - 914df9c (29/11/2026): barra de posição (#pos-bar, atualizarBarraPosicao, data-card, .destacado, body.tem-pos); guarda dataset.html no histórico público; app.css?v=21 nas duas telas.
 - 4b6d794 (29/11/2026): título "Fila · show N"; "Show N · X concluída(s)"; arquivarEmLotes(operacoes); status 'encerrada' nos pendentes; limpeza de #lista-show e expandidos no novo show.
+- 9ac5f59 (29/11/2026): build visível no rodapé das duas telas; contador de pedidos lendo localStorage; lixeira oculta no card compacto. FALHA DE PROCESSO: app.css foi alterado e as duas telas continuaram em ?v=21, então o CSS novo podia vir do cache enquanto o build já anunciava v22. Corrigido no commit seguinte.
 - A mesa tem dois h1 (um em #tela-pin, um em #painel). Como hidden remove o nó da árvore de acessibilidade, apenas um está exposto em cada momento. Não é defeito.
 - songId é o índice do repertório: reordenar o repertorio.json desloca a referência de pedidos antigos.
 - Contraste do --danger (#DC2626 sobre #0f0f0f, perto de 4:1) em textos pequenos.
