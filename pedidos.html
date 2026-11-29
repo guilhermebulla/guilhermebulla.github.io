@@ -43,7 +43,8 @@
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
-  // Único dado manual: o SHA, que muda só quando este HTML muda.
+  // Único dado manual: o carimbo do deploy (AAAA-MM-DD HH:MM). NÃO é hash de commit:
+  // um arquivo não pode conter o hash do commit que o cria. Atualizar a cada commit que altere este HTML.
   // app.css e fila.js declaram a própria versão dentro de si — nunca editar aqui.
   document.addEventListener('DOMContentLoaded', () => {
     const cssVer = getComputedStyle(document.documentElement)
@@ -92,7 +93,9 @@
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     btnNomeOk.disabled = !campoNome.value.trim();
-    renderFilaPublica();
+    // O selo "VOCÊ" e o contador leem o nome SALVO, não o campo (29/11/2026).
+    // Re-renderizar a fila a cada tecla não mudava nada visível e travava a digitação.
+    atualizarContador();
   });
   campoNome.addEventListener('blur', () => { if (!formNome.hidden) confirmarNome(false); });
   formNome.addEventListener('submit', e => {
@@ -447,9 +450,18 @@
     if (!selecionada) return;
     toast('Enviando pedido…');
     try {
-      const doShow = await db.collection('pedidos')
+      const consultaShow = db.collection('pedidos')
         .where('show', '==', showAtual)
         .where('arquivado', '==', false).get();
+      const consultaMeus = db.collection('pedidos')
+        .where('aparelho', '==', APARELHO)
+        .where('status', '==', 'fila')
+        .where('show', '==', showAtual)
+        .where('arquivado', '==', false).get();
+      consultaMeus.catch(() => {});
+      // evita rejeição não tratada nos retornos antecipados      // As duas leituras saem juntas. Em sequência, o convidado pagava duas
+      // idas ao servidor antes do pedido sair.
+      const doShow = await consultaShow;
       const chaveMusica = normalizar(selecionada.musica) + '|' + normalizar(selecionada.artista);
       const chaveNome = normalizar(nome);
       const mesmaMusica = d => {
@@ -474,11 +486,7 @@
         }
         return;
       }
-      const meus = await db.collection('pedidos')
-        .where('aparelho', '==', APARELHO)
-        .where('status', '==', 'fila')
-        .where('show', '==', showAtual)
-        .where('arquivado', '==', false).get();
+      const meus = await consultaMeus;
       if (meus.size >= MAX_PEDIDOS_POR_PESSOA) {
         toast(`Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar.`, 'aviso');
         return;

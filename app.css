@@ -223,7 +223,23 @@ footer {
 .toast.mostrar {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
 }
+.toast .toast-acao {
+    display: inline-block;
+    width: auto;
+    min-height: 0;
+    margin-left: 12px;
+    padding: 3px 12px;
+    border: 1px solid var(--gold);
+    border-radius: 100px;
+    background: transparent;
+    color: var(--gold);
+    font-size: .8rem;
+    font-weight: 600;
+    transform: none;
+}
+.toast .toast-acao:hover { background: var(--gold-soft); transform: none; }
 .toast.erro { border-color: var(--danger); }
 .toast.aviso { border-color: var(--warn); }
 
@@ -447,7 +463,15 @@ h2 .contagem {
     margin-left: 10px;
     text-align: right;
 }
-.musica > .lado .pede { color: var(--text); font-size: .85rem; }
+.musica > .lado .pede {
+    display: block;
+    max-width: 28vw;
+    color: var(--text);
+    font-size: .85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 /* ===== BOTÃO DE APOIO (coração) na fila pública ===== */
 .apoio-btn {
@@ -527,6 +551,17 @@ input:disabled {
 .pedido.compacto .acoes { display: none; }
 .pedido.compacto > button.lixeira { display: none; }
 .pedido.compacto .q-info { padding-right: 0; }
+.pedido.compacto .chev {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 10px 4px 0 8px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+}
+.pedido.compacto[aria-expanded="true"] .chev { transform: rotate(-135deg); }
 /* ===== CABEÇALHO DO CONVIDADO: marca centrada, nome em linha própria ===== */
 .nome-slot {
     display: flex;
@@ -661,6 +696,34 @@ body.tem-pos .toast { bottom: 84px; }
 .btn-sair {
     margin-top: 8px;
 }
+/* ===== ZONA DE PERIGO: encerrar o show ===== */
+.zona-perigo {
+    margin-top: 32px;
+    padding: 16px;
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+    background: transparent;
+}
+.zona-titulo {
+    margin: 0 0 4px;
+    color: var(--danger);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+.zona-nota {
+    margin: 0 0 12px;
+    color: var(--text-muted);
+    font-size: .8rem;
+    line-height: 1.45;
+}
+.btn-perigo {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+.btn-perigo:hover { background: rgba(220, 38, 38, 0.12); }
 /* ===== FOCO VISÍVEL NO CARD DA MESA (navegação por teclado) ===== */
 .pedido[tabindex]:focus-visible {
     outline: 2px solid var(--gold);
@@ -677,4 +740,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v24; }
+:root { --build-app-css: v25; }

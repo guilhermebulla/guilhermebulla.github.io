@@ -44,7 +44,11 @@
     <h2>Shows anteriores</h2>
     <div id="shows-anteriores"></div>
     <div id="lista-show"></div>
-    <button id="btn-novo-show" class="btn-sec">Iniciar novo show</button>
+    <div class="zona-perigo">
+      <p class="zona-titulo">Encerrar o show</p>
+      <p class="zona-nota">Arquiva todos os pedidos e apoios do show atual e recomeça o rodízio do zero. Não há como desfazer pela interface.</p>
+      <button id="btn-novo-show" class="btn-perigo">Iniciar novo show</button>
+    </div>
     <button id="btn-sair" class="btn-sec btn-sair">Sair da mesa</button>
   </div>
   </main>
@@ -52,7 +56,8 @@
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
-  // Único dado manual: o SHA, que muda só quando este HTML muda.
+  // Único dado manual: o carimbo do deploy (AAAA-MM-DD HH:MM). NÃO é hash de commit:
+  // um arquivo não pode conter o hash do commit que o cria. Atualizar a cada commit que altere este HTML.
   // app.css e fila.js declaram a própria versão dentro de si — nunca editar aqui.
   document.addEventListener('DOMContentLoaded', () => {
     const cssVer = getComputedStyle(document.documentElement)
@@ -117,8 +122,15 @@
       auth.signOut();
       document.getElementById('erro-pin').textContent = 'Conta sem permissão.';
     } else if (painelAberto) {
-      // Logout: recarrega para encerrar os listeners e voltar à tela de entrada
-      location.reload();
+      // Sessão caiu. NÃO recarregar: os listeners continuam vivos e voltam a
+      // funcionar no re-login. Numa queda de rede, recarregar arrancava o músico
+      // da mesa em silêncio, no meio do show.
+      painelAberto = false;
+      document.getElementById('painel').hidden = true;
+      document.getElementById('tela-pin').hidden = false;
+      document.getElementById('senha').value = '';
+      document.getElementById('erro-pin').textContent =
+        'Sessão encerrada. Entre de novo para retomar a mesa — a fila continua no ar.';
     }
   });
   document.getElementById('btn-sair').addEventListener('click', () => {
@@ -137,6 +149,45 @@
   let showAtual = 1;
   let apoios = {};
   let apoiadores = {};
+  // ---- Aviso de pedido novo (bipe curto + vibração) ----
+  // Sem isso, a mesa só descobre pedido novo se o músico olhar a tela.
+  let idsConhecidos = null;
+  let audioCtx = null;
+  document.addEventListener('click', () => {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (err) { /* áudio indisponível: o aviso visual continua */ }
+  }, { passive: true });
+  function avisarNovosPedidos() {
+    const fila = todosPedidos.filter(p => p.status === 'fila' && p.show === showAtual);
+    const ids = new Set(fila.map(p => p.id));
+    const anteriores = idsConhecidos;
+    idsConhecidos = ids;
+    if (anteriores === null) return;   // primeira carga do show: não avisa o que já estava lá
+    if (!fila.some(p => !anteriores.has(p.id))) return;
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      [880, 1175].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t + i * 0.16);
+        g.gain.exponentialRampToValueAtTime(0.2, t + i * 0.16 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.16 + 0.13);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t + i * 0.16);
+        osc.stop(t + i * 0.16 + 0.15);
+      });
+    } catch (err) {
+      console.warn('Áudio do aviso indisponível:', err);
+    }
+  }
 
   function iniciarFila() {
     let pararPedidos = null;
@@ -146,6 +197,7 @@
         .where('show', '==', showAtual)
         .onSnapshot(snap => {
           todosPedidos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          avisarNovosPedidos();
           renderTudo();
         }, err => {
           document.getElementById('fila').innerHTML =
@@ -172,6 +224,7 @@
     }
     db.doc('show/atual').onSnapshot(doc => {
       showAtual = doc.exists ? doc.data().numero : 1;
+      idsConhecidos = null;   // troca de show: a primeira carga não deve bipar
       assinarPedidos();
       assinarApoios();
       renderTudo();
@@ -262,10 +315,13 @@
     document.getElementById('fila-titulo').innerHTML =
       `Fila <span class="contagem">· show ${showAtual}${itens.length ? ` · ${itens.length}` : ''}</span>`;
     if (!itens.length) {
-      alvo.innerHTML = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
+      const vazio = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
+      if (alvo.dataset.html === vazio) return;
+      alvo.dataset.html = vazio;
+      alvo.innerHTML = vazio;
       return;
     }
-    alvo.innerHTML = itens.map((p, i) => {
+    const html = itens.map((p, i) => {
       const compacto = i > 0 && !expandidos.has(p.id);
       const a11y = i > 0
         ? ` tabindex="0" aria-expanded="${!compacto}" aria-label="Pedido ${i + 1}: ${esc(p.title)}, de ${esc(p.requester)}. Enter para expandir ou recolher."`
@@ -285,11 +341,22 @@
             <button data-op="pulada" class="btn-sec">Pular</button>
           </div>
         </div>
+        ${compacto ? '<span class="chev" aria-hidden="true"></span>' : ''}
         <button class="lixeira" data-op="remover" aria-label="Remover da fila" title="Remover da fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>
       </div>
     `;
     }).join('');
-    if (alvo.dataset.html !== alvo.innerHTML) alvo.dataset.html = alvo.innerHTML;
+    if (alvo.dataset.html === html) return;
+    const focoEl = document.activeElement && document.activeElement.closest
+      ? document.activeElement.closest('.pedido')
+      : null;
+    const focoId = focoEl ? focoEl.dataset.id : null;
+    alvo.dataset.html = html;
+    alvo.innerHTML = html;
+    if (focoId) {
+      const novo = alvo.querySelector(`.pedido[data-id="${focoId}"]`);
+      if (novo) novo.focus();
+    }
   }
 
   let histMostrando = 10;
@@ -354,11 +421,15 @@
     const op = btn.dataset.op;
     travados.add(id);
     renderTudo();
-    setTimeout(() => {
+    // A trava sai quando a operação termina, não por relógio fixo: em rede lenta
+    // 600 ms liberavam o botão antes do commit e permitiam duplo envio.
+    const liberar = () => {
       operando = false;
       travados.delete(id);
       renderTudo();
-    }, 600);
+    };
+    const seguranca = setTimeout(liberar, 4000);
+    try {
     if (op === 'subir' || op === 'descer') {
       const i = filaAtual.findIndex(p => p.id === id);
       const j = op === 'subir' ? i - 1 : i + 1;
@@ -386,6 +457,9 @@
         toast('Não consegui remover o pedido. Tente de novo.', 'erro');
       }
     } else {
+      // Fotografia da fila antes do commit: é o que torna o desfazer real.
+      // Rules: update de pedidos exige apenas ehMusico(), sem validação de campos.
+      const antes = filaAtual.map(p => ({ id: p.id, status: p.status, ordem: p.ordem }));
       const batch = db.batch();
       batch.update(db.collection('pedidos').doc(id), {
         status: op === 'tocada' ? 'tocada' : 'pulada',
@@ -400,11 +474,37 @@
         .forEach(p => batch.update(db.collection('pedidos').doc(p.id), {
           ordem: firebase.firestore.FieldValue.delete()
         }));
-      try { await batch.commit(); }
+      try {
+        await batch.commit();
+        toast(op === 'tocada' ? 'Tocada registrada.' : 'Pedido pulado.', null, {
+          rotulo: 'Desfazer',
+          fazer: async () => {
+            const volta = db.batch();
+            antes.forEach(p => {
+              const dados = { status: p.status };
+              if (p.ordem != null) dados.ordem = p.ordem;
+              if (p.id === id) {
+                dados.finishedAt = firebase.firestore.FieldValue.delete();
+                dados.contouRodizio = firebase.firestore.FieldValue.delete();
+              }
+              volta.update(db.collection('pedidos').doc(p.id), dados);
+            });
+            try { await volta.commit(); toast('Ação desfeita.'); }
+            catch (err) {
+              console.error('Falha ao desfazer:', err);
+              toast('Não consegui desfazer. Use "Devolver à fila" no histórico.', 'erro');
+            }
+          }
+        });
+      }
       catch (err) {
         console.error('Falha ao concluir pedido:', err);
         toast('Não consegui atualizar a fila. Tente de novo.', 'erro');
       }
+      }
+    } finally {
+      clearTimeout(seguranca);
+      liberar();
     }
   });
 
@@ -454,13 +554,18 @@
       await batch.commit();
     }
   }
-  document.getElementById('btn-novo-show').addEventListener('click', async () => {
-    if (!confirm('Iniciar novo show? Todos os pedidos e apoios deste show serão encerrados e arquivados, e o rodízio recomeça do zero.')) return;
+  let arquivando = false;
+  async function encerrarShow() {
     const botao = document.getElementById('btn-novo-show');
+    if (arquivando) return;
+    arquivando = true;
     botao.disabled = true;
+    botao.textContent = 'Encerrando…';
     try {
       const pedidos = await db.collection('pedidos').where('show', '==', showAtual).get();
       const apoiosDoShow = await db.collectionGroup('apoios').where('show', '==', showAtual).get();
+      // O filtro arquivado !== true é o que torna a operação idempotente:
+      // repetir depois de uma falha parcial não duplica nem apaga nada.
       const operacoes = [
         ...apoiosDoShow.docs
           .filter(d => d.data().arquivado !== true)
@@ -495,6 +600,31 @@
       document.getElementById('lista-show').innerHTML = '';
       expandidos.clear();
       histMostrando = 10;
+      toast('Show ' + showAtual + ' encerrado. Aguardando o primeiro pedido do próximo.');
+    } catch (err) {
+      console.error('Falha ao iniciar show:', err);
+      // A parti daqui o estado pode estar parcialmente arquivado. Dizer isso é obrigatório:
+      // repetir é seguro e é o único caminho de saída pela interface.
+      toast('Falha ao encerrar o show. Parte dos pedidos pode estar arquivada. Toque em "Iniciar novo show" de novo — a operação é repetível e não duplica nada.', 'erro');
+    } finally {
+      arquivando = false;
+      botao.disabled = false;
+      botao.textContent = 'Iniciar novo show';
+    }
+  }
+  document.getElementById('btn-novo-show').addEventListener('click', () => {
+    if (arquivando) return;
+    const alvo = showAtual + 1;
+    if (!confirm('Encerrar o show ' + showAtual + '?\n\nTodos os pedidos e apoios deste show serão arquivados e o rodízio recomeça do zero no show ' + alvo + '. Não há como desfazer pela interface.')) return;
+    encerrarShow();
+  });
+      } catch (err) {
+        console.error('Falha ao gravar índice do show:', err);
+      }
+      await db.doc('show/atual').set({ numero: showAtual + 1 });
+      document.getElementById('lista-show').innerHTML = '';
+      expandidos.clear();
+      histMostrando = 10;
     } catch (err) {
       console.error('Falha ao iniciar show:', err);
       toast('Não consegui iniciar o novo show. Tente de novo.', 'erro');
@@ -504,12 +634,25 @@
   });
 
   let toastTimer = null;
-  function toast(msg, tipo) {
+  function toast(msg, tipo, acao) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.className = 'toast mostrar' + (tipo ? ' ' + tipo : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('mostrar'), tipo === 'erro' ? 6000 : 3000);
+    if (acao) {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'toast-acao';
+      botao.textContent = acao.rotulo;
+      botao.addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        t.classList.remove('mostrar');
+        acao.fazer();
+      });
+      t.appendChild(botao);
+    }
+    toastTimer = setTimeout(() => t.classList.remove('mostrar'),
+      acao ? 8000 : (tipo === 'erro' ? 6000 : 3000));
   }
   // ===== Cabeçalho encolhe ao rolar =====
   let cabecalhoEncolhido = false;
