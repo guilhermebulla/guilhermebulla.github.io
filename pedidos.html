@@ -91,6 +91,7 @@
   function atualizarNomeUI(editando) {
     const salvo = (localStorage.getItem('bullaNome') || '').trim();
     const pronto = !!salvo && !editando;
+    if (pronto) campoNome.value = salvo;
     formNome.hidden = pronto;
     btnNome.hidden = !pronto;
     btnNome.textContent = salvo;
