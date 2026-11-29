@@ -77,10 +77,10 @@
     btnNomeOk.disabled = !campoNome.value.trim();
     renderFilaPublica();
   });
-  campoNome.addEventListener('blur', () => { if (!formNome.hidden) confirmarNome(); });
+  campoNome.addEventListener('blur', () => { if (!formNome.hidden) confirmarNome(false); });
   formNome.addEventListener('submit', e => {
     e.preventDefault();
-    confirmarNome();
+    confirmarNome(true);
   });
   btnNome.addEventListener('click', () => {
     campoNome.value = '';
@@ -100,11 +100,15 @@
   }
 
 
-  function confirmarNome() {
+  function confirmarNome(explicito) {
     const valor = campoNome.value.trim();
     if (!valor) {
-      localStorage.removeItem('bullaNome');
-      atualizarNomeUI(true);
+      if (explicito) {
+        localStorage.removeItem('bullaNome');
+        atualizarNomeUI(true);
+      } else {
+        atualizarNomeUI(false);
+      }
     } else {
       localStorage.setItem('bullaNome', valor);
       atualizarNomeUI(false);
@@ -200,7 +204,7 @@
     const alvo = document.getElementById('fila-publica');
     document.getElementById('fila-count').textContent =
       itens.length ? `(${itens.length})` : '';
-    const meuNome = normalizar(document.getElementById('nome').value);
+    const meuNome = normalizar(localStorage.getItem('bullaNome') || '');
     if (filaComErro) {
       alvo.innerHTML = '<p class="sub">Fila indisponível agora. Atualize a página.</p>';
       return;

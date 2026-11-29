@@ -278,7 +278,12 @@
     const btn = e.target.closest('button[data-op]');
     if (btn && btn.dataset.op === 'apoiadores') {
       const nomes = apoiadores[btn.dataset.id] || [];
-      toast(nomes.length ? 'Apoiaram: ' + nomes.join(', ') : 'Nenhum apoio ainda.');
+      if (!nomes.length) { toast('Nenhum apoio ainda.'); return; }
+      const MAX_NOMES = 5;
+      const visiveis = nomes.slice(0, MAX_NOMES).join(', ');
+      toast(nomes.length > MAX_NOMES
+        ? `Apoiaram: ${visiveis} e mais ${nomes.length - MAX_NOMES}.`
+        : `Apoiaram: ${visiveis}.`);
       return;
     }
     if (!btn) {
@@ -379,14 +384,14 @@
     }
   }
   document.getElementById('btn-novo-show').addEventListener('click', async () => {
-    if (!confirm('Iniciar novo show? Os pedidos pendentes serão encerrados e o rodízio recomeça do zero.')) return;
+    if (!confirm('Iniciar novo show? Todos os pedidos e apoios deste show serão encerrados e arquivados, e o rodízio recomeça do zero.')) return;
     const botao = document.getElementById('btn-novo-show');
     botao.disabled = true;
     try {
       const pedidos = await db.collection('pedidos').where('show', '==', showAtual).get();
-      const apoios = await db.collectionGroup('apoios').where('show', '==', showAtual).get();
+      const apoiosDoShow = await db.collectionGroup('apoios').where('show', '==', showAtual).get();
       const refs = [
-        ...apoios.docs.filter(d => d.data().arquivado !== true).map(d => d.ref),
+        ...apoiosDoShow.docs.filter(d => d.data().arquivado !== true).map(d => d.ref),
         ...pedidos.docs.filter(d => d.data().arquivado !== true).map(d => d.ref)
       ];
       await arquivarEmLotes(refs);
