@@ -1,5 +1,5 @@
 BASE DE DADOS — GUILHERME BULLA (BULLAACOUSTIC)
-Atualização: 28/11/2026 (v4.8 — reescrita viva: app Pedidos ao vivo no estado do commit 2f4d935 e Rules 888b042; pendências para a próxima conversa; demais seções mantidas)
+Atualização: 29/11/2026 (v4.9 — reescrita viva: app Pedidos ao vivo no estado do commit 61bd77a e Rules 381b5d0; limite por aparelho, arquivamento no novo show e sanitização concluídos; pendências para a próxima conversa)
 1. IDENTIFICAÇÃO
 Nome: Guilherme Bulla | Projeto: BullaAcoustic
 Profissão: Cantor e violonista | Carreira: 28 anos (início aos 16)
@@ -53,7 +53,7 @@ Site: guilhermebulla.github.io | Twitch: twitch.tv/bullaacoustic
 YouTube: youtube.com/MrGuilhermeBulla (CANÔNICA; formato /user/ é artefato de sessão logada — nunca usar)
 Instagram: @guilhermebulla | WhatsApp: (51) 98444.0402
 E-mail: bullaacoustic@gmail.com | NF: MEI/CNPJ próprio
-12. ECOSSISTEMA GITHUB (atualizado 28/11/2026)
+12. ECOSSISTEMA GITHUB (atualizado 29/11/2026)
 - Site oficial: guilhermebulla.github.io (público) — portfolio + app pedidos ao vivo (pedidos.html + mesa.html + Firestore) + repertório navegável + conecte-se (QR impresso)
 - AoVivokê: github.com/guilhermebulla/karaoke (público) — kit local offline de karaokê
 - editor-repertorio: repo PRIVADO — encerrado e funcional, fora da mesa de trabalho
@@ -63,7 +63,7 @@ E-mail: bullaacoustic@gmail.com | NF: MEI/CNPJ próprio
 13.1 QR Code para shows: página /conecte-se ativa; 1º botão dela leva ao app de pedidos ao vivo (conveniência; função primordial segue sendo redes). QR impresso.
 - Pendência: porta-acrílico (formato L, A5 vertical, cristal) + teste in loco
 13.2 Favicon do ecossistema (25/11/2026): redesenhado e aplicado nas 5 páginas (index, repertorio, conecte-se, pedidos, mesa) — design "anel duplo" (alternativa C). Aprovado pelo dono após teste visual das 3 alternativas (A/B/C). Detalhe técnico no SITE.md.
-13.3 App Pedidos ao vivo (estado em 28/11/2026, código 2f4d935, Rules 888b042): em produção no site. Fila pública com "Já rolaram" ao fim da lista; painel do músico (mesa.html) com "Now" no primeiro card, histórico compacto, "Shows anteriores" (só leitura) e trava de 600 ms por card. Testes no celular feitos pelo dono em 28/11/2026: aprovados (fila, apoio, retirada de apoio, "Juntos somos mais"). Validado visualmente: cabeçalho sticky, selo "VOCÊ" (vertical, ao lado do número) e coração sem texto "apoiado" (estado no aria-pressed). Login do músico por e-mail e senha (Firebase Auth). Rodízio por show. Leitura pública restrita por campo arquivado (Rules). PENDENTE: arquivamento no novo show e confirmação do índice de pedidos. Detalhe técnico no SITE.md.
+13.3 App Pedidos ao vivo (estado em 29/11/2026, código 61bd77a, Rules 381b5d0): em produção no site. Fila pública com "Já rolaram" ao fim da lista; painel do músico (mesa.html) com "Now" no primeiro card, cards compactos da linha 2 em diante que expandem ao toque, "♥ N" abrindo a lista de quem apoiou, "Shows anteriores" (só leitura) e trava de 600 ms por card. Testes no celular feitos pelo dono em 28/11/2026: aprovados (fila, apoio, retirada de apoio, "Juntos somos mais"). Validado visualmente: cabeçalho sticky que encolhe ao rolar, nome do convidado em pílula no cabeçalho (o chip "Pedindo como" foi removido), selo "VOCÊ" vertical e coração sem texto "apoiado" (estado no aria-pressed). Login do músico por e-mail e senha (Firebase Auth). Rodízio por show. Leitura pública restrita por campo arquivado (Rules). O "Iniciar novo show" agora arquiva pedidos e apoios do show encerrado antes de avançar, em lotes de até 450 operações. Limite de 3 pendentes passou a ser por APARELHO (UUID em localStorage), não mais por nome. Sanitização concluída em app.css e nos dois HTMLs. PENDENTE: criar e confirmar o índice de aparelho, confirmar os índices de leitura e testar o arquivamento e os "Shows anteriores" com dois shows reais. Detalhe técnico no SITE.md.
 14. PENDÊNCIAS
 1. Porta-acrílico do QR Code (formato L, A5 vertical, cristal)
 2. Definir meta de faturamento mensal com shows
@@ -73,15 +73,15 @@ E-mail: bullaacoustic@gmail.com | NF: MEI/CNPJ próprio
 6. Reprocessar as pendências antigas 6-10 do v3.0 (prints SSL, toggle de busca, separador, patch debug-2) — estado não verificado nesta revisão; fechar ou cancelar
 7. Unificação de tokens do conecte-se.css com base.css — fase futura, com teste visual (exceção documentada no SITE.md; não fazer sem teste)
 8. App Pedidos — pendências atuais (detalhe no SITE.md, seção 7):
-   8.1 Arquivamento no "Iniciar novo show" (mesa.html), que fecha o item 1 de privacidade. Aprovado; não implementado.
-   8.2 Confirmar na aba Manual o índice de pedidos (show ASC + arquivado ASC, coleção).
+   8.1 BLOQUEANTE: criar e confirmar na aba Manual o índice de aparelho (aparelho + status + show + arquivado). Sem ele, pedido novo falha.
+   8.2 Confirmar os índices de leitura: pedidos (show + arquivado) e apoios (show + arquivado).
    8.3 Testar "Shows anteriores" com dois shows reais.
-   8.4 Validação visual no celular: títulos, rodapé e rótulo "Now".
+   8.4 Validar no celular: títulos, rodapé, "Now", cards compactos e cabeçalho encolhido.
    8.5 Confirmar propagação da restrição de localhost na Browser key (console).
-   8.6 Aprovado pelo dono, não implementado: a) lista de apoiadores ao tocar em ♥ N na mesa; b) cards compactos da linha 2 em diante, expandem ao toque; c) cabeçalho que encolhe ao rolar (comportamento a confirmar); d) nome de quem pede no cabeçalho, clicável para trocar, no lugar do chip.
-   8.7 Identificador de aparelho (aprovado): exige campo nas Rules e UUID no navegador. Não implementado.
+   8.6 Testar o arquivamento de ponta a ponta: iniciar um show e conferir que pedidos e apoios do anterior ficaram com arquivado true.
+   8.7 Migrar o apoio para aparelho: muda o ID do documento e a Rule de delete. Não implementado.
    8.8 Decisões aceitas que podem ser revistas: Devolver não confere o limite de 3 pendentes; ordem manual (▲▼) vence o rodízio até a próxima conclusão de pedido.
-   8.9 Opcional, não aprovado: aviso de falha pós-toque na mesa; mensagem específica para permission-denied de apoio; ocultar "· pulada" na fila pública.
+   8.9 Opcional, não aprovado: mensagem específica para permission-denied de apoio; ocultar "· pulada" na fila pública; documento de índice de shows para eliminar a varredura de carregarShowsAnteriores.
 9. Tolerância a erro de digitação na busca: fora por enquanto.
 15. DECISÕES REGISTRADAS (26/11/2026 a 28/11/2026)
 - Login da mesa por e-mail e senha (Firebase Auth) no lugar do PIN. Não reabrir o PIN.
@@ -117,4 +117,17 @@ E-mail: bullaacoustic@gmail.com | NF: MEI/CNPJ próprio
 - Dados de teste de pedidos e apoios apagados manualmente no Firestore (28/11/2026). Sem migração.
 - Rules do Firestore publicadas no repo (888b042) são a verdade do console. Não exigir conferência no console (27/11/2026).
 - Identificador de aparelho: aprovada a recomendação (aparelho para limite e apoio; nome para exibição). Não implementado (28/11/2026).
+- Arquivamento no "Iniciar novo show": pedidos e apoios do show encerrado recebem arquivado true, em lotes de até 450 operações, antes de show/atual avançar (28/11/2026). Implementado em 12c6a88.
+- Limite de 3 pendentes passou a ser por APARELHO (UUID em localStorage.bullaAparelho), não mais por nome (28/11/2026). Contador e limite usam a mesma chave. Consequência aceita: dois celulares somam 6 pedidos e aba anônima zera o limite. Pedidos anteriores a 28/11 não têm o campo e não entram na contagem.
+- Campo aparelho nas Rules: opcional, string de 8 a 64 caracteres, validado por aparelhoOk() (28/11/2026). Rules publicadas no commit 381b5d0.
+- Nome do convidado no cabeçalho, em pílula clicável: ao tocar, vira campo no próprio lugar, vazio, com botão ✓ embutido. Blur e Enter continuam confirmando. O chip "Pedindo como" foi removido e não volta (28/11/2026).
+- Cabeçalho sticky encolhe ao rolar (scrollY > 40): logo menor, tagline oculta, bloco de nome visível (28/11/2026).
+- Cards compactos da linha 2 em diante na mesa, expandem ao toque; Tocada e Pular só aparecem expandidos (28/11/2026).
+- "♥ N" na mesa é botão e abre a lista de quem apoiou em toast (28/11/2026).
+- Fila pública re-renderiza sem trocar nós idênticos e restaura o foco do teclado (28/11/2026): evita perder o toque no coração durante atualização de outra pessoa.
+- Sanitização concluída (28/11/2026, SHA 44efc3d): chip órfão, .hist .hora duplicada, .pedido .acoes button morta, transition duplicado, sombreamento de apoios e escrita repetida do apoio.
+- main em pedidos.html passou a envolver só o conteúdo, com cabeçalho e toast fora (61bd77a).
+- Mesa com dois h1 não é defeito: hidden remove o nó da árvore de acessibilidade, então só um está exposto por vez. Item encerrado.
+
+Versão 4.9. Estado técnico de referência: commit 61bd77a, Rules 381b5d0. Documento técnico correspondente: SITE.md.
 FIM DO DOCUMENTO
