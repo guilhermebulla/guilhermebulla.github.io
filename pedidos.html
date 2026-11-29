@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=21">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
@@ -28,6 +28,7 @@
     </div>
   </header>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <button type="button" id="pos-bar" class="pos-bar" hidden></button>
   <main>
   <p id="contador-pedidos" class="contador-pedidos" aria-live="polite"></p>
   <input id="busca" placeholder="Buscar música ou artista…" autocomplete="off" aria-label="Buscar música ou artista">
@@ -72,6 +73,7 @@
   const MAX_PEDIDOS_POR_PESSOA = 3;
   let filaPublica = [];
   let aguardandoPosicao = null;
+  let barraId = null;
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     btnNomeOk.disabled = !campoNome.value.trim();
@@ -208,6 +210,7 @@
     const meuNome = normalizar(localStorage.getItem('bullaNome') || '');
     if (filaComErro) {
       alvo.innerHTML = '<p class="sub">Fila indisponível agora. Atualize a página.</p>';
+      atualizarBarraPosicao([]);
       return;
     }
     const html = itens.length
@@ -215,7 +218,7 @@
           const eu = !!meuNome && (p.requesterKey || '') === meuNome;
           const apoiadores = apoiosPorPedido[p.id] || [];
           const jaApoiei = !!meuNome && apoiadores.includes(meuNome);
-          return `<div class="musica${eu ? ' eu' : ''}">` +
+          return `<div class="musica${eu ? ' eu' : ''}" data-card="${p.id}">` +
           `<div class="col-num"><span class="num">${i + 1}</span>${eu ? '<div class="me-tag">VOCÊ</div>' : ''}</div>` +
           `<div class="info"><strong>${esc(p.title)}</strong>` +
           `<span>${esc(p.artist)}</span></div>` +
@@ -227,18 +230,46 @@
     const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pid : null;
     if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
     if (foco) { const botao = alvo.querySelector(`[data-pid="${foco}"]`); if (botao) botao.focus(); }
+    atualizarBarraPosicao(itens);
     renderHistPublico();
   }
+  function atualizarBarraPosicao(itens) {
+    const barra = document.getElementById('pos-bar');
+    const meus = itens
+      .map((p, i) => ({ p, pos: i + 1 }))
+      .filter(x => (x.p.aparelho || '') === APARELHO);
+    if (!meus.length) {
+      barra.hidden = true;
+      barra.innerHTML = '';
+      barraId = null;
+      document.body.classList.remove('tem-pos');
+      return;
+    }
+    const melhor = meus[0];
+    const extra = meus.length > 1 ? meus.length - 1 : 0;
+    barraId = melhor.p.id;
+    barra.innerHTML =
+      `<span class="pos-num">${melhor.pos}º</span>` +
+      `<span class="pos-titulo">${esc(melhor.p.title)}</span>` +
+      (extra ? `<span class="pos-mais">+${extra}</span>` : '') +
+      `<span class="pos-ver">Ver</span>`;
+    barra.setAttribute('aria-label',
+      `Ir para o seu pedido: ${melhor.p.title}, ${melhor.pos}º na fila` +
+      (extra ? `, e mais ${extra}` : ''));
+    barra.hidden = false;
+    document.body.classList.add('tem-pos');
+  }  
   function renderHistPublico() {
     const alvo = document.getElementById('historico-publico');
     const hist = todosPedidos
       .filter(p => (p.status === 'tocada' || p.status === 'pulada') && p.show === showAtual)
       .sort((a, b) => (b.finishedAt?.seconds || 0) - (a.finishedAt?.seconds || 0));
     if (!hist.length) {
-      alvo.innerHTML = '<p class="vazio">Nada tocado ainda neste show.</p>';
+      const vazio = '<p class="vazio">Nada tocado ainda neste show.</p>';
+      if (alvo.dataset.html !== vazio) { alvo.innerHTML = vazio; alvo.dataset.html = vazio; }
       return;
     }
-    alvo.innerHTML = hist.map(p => {
+    const html = hist.map(p => {
       const seg = p.finishedAt?.seconds;
       const hora = seg
         ? new Date(seg * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -249,6 +280,7 @@
         `<div class="hist-lado">${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}</div>` +
         `</div>`;
     }).join('');
+    if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
   }
 
     let catalogo = [];
@@ -329,6 +361,14 @@
       })
       .finally(() => apoiando.delete(pid));
   });
+  document.getElementById('pos-bar').addEventListener('click', () => {
+    if (!barraId) return;
+    const card = document.querySelector(`#fila-publica [data-card="${barraId}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('destacado');
+    setTimeout(() => card.classList.remove('destacado'), 1600);
+  });  
 
   function dadosApoio(nomeApoiador, chave) {
     return {

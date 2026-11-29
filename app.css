@@ -586,3 +586,64 @@ input:disabled {
     overflow: hidden;
 }
 .app-header.encolhido .nome-slot { margin-top: 4px; }
+/* ===== BARRA DE POSIÇÃO DO CONVIDADO (pedidos.html) ===== */
+.pos-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(640px, 100%);
+    min-height: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--gold);
+    border-radius: 0;
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-size: .9rem;
+    font-weight: 500;
+    text-align: left;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, .5);
+}
+.pos-bar[hidden] { display: none; }
+.pos-bar:hover, .pos-bar:active {
+    background: var(--bg-elevated);
+    transform: translateX(-50%);
+}
+.pos-bar .pos-num {
+    flex: none;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 1rem;
+}
+.pos-bar .pos-titulo {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+}
+.pos-bar .pos-mais {
+    flex: none;
+    color: var(--text-muted);
+    font-size: .8rem;
+}
+.pos-bar .pos-ver {
+    flex: none;
+    color: var(--gold);
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+body.tem-pos { padding-bottom: 92px; }
+body.tem-pos .toast { bottom: 84px; }
+.musica.destacado {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold-soft);
+}
