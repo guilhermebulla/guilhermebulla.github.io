@@ -1,6 +1,6 @@
 # SITE.md — estado técnico do repositório BullaAcoustic
 
-Base: commit 865a87b · 30/11/2026 01:50 UTC · Rules publicadas 381b5d0
+Base: commit 6c1b692 · 30/11/2026 11:15 UTC · Rules publicadas 381b5d0
 Repo: guilhermebulla/guilhermebulla.github.io (main = site publicado)
 Este arquivo descreve só o código. Negócio, carreira e posicionamento: base 5.2.
 Se o código divergir daqui, o código vence. Corrija este arquivo.
@@ -13,6 +13,11 @@ Redação: Simplified Technical English. Termos técnicos ficam literais.
 - Grave o ANTES literal e o DEPOIS. Altere só o que foi pedido.
 - Conte ocorrências de let, function, id e listener antes de propor.
   Duplicata de let no mesmo escopo é SyntaxError e derruba o script.
+- Ao entregar um DEPOIS, confira cada variável referenciada contra o escopo real
+  da função. Um identificador inexistente só estoura quando o caminho é
+  percorrido: `a && !b` esconde o erro até o primeiro caso em que `a` é true.
+  Em 30/11, `!editing` no lugar de `!editando` derrubou a tela inteira para todo
+  convidado com nome salvo, e passou no teste em aba anônima.
 - Erro em produção: peça a saída do F12. Print antigo não prova o estado atual.
 - O dono faz os commits. A IA não escreve no repo.
 - Chave de API, senha e UID nunca saem de print. Confira por Ctrl+F.
@@ -37,7 +42,7 @@ Fonte: base.css. Não invente hex nem fontes.
 ## 3. Cache e versão
 - app.css e fila.js carregam SEM parâmetro de versão. Não reintroduza ?v=N.
 - Cada arquivo declara a própria versão: --build-app-css no app.css
-  (atual v26) e BullaFila.versao no fila.js (atual v7, declarado; não lido).
+  (atual v27) e BullaFila.versao no fila.js (atual v7, declarado; não lido).
 - Não existe bust para .html. O Pages serve HTML com cache curto e o navegador
   guarda por cima.
 - Hard refresh (Ctrl+Shift+R) é obrigatório depois de deploy e antes de show.
@@ -86,6 +91,7 @@ show (int ≥ 1), arquivado = false. aparelho é opcional (string 8-64).
   Identifica o aparelho, não a pessoa. Pedidos anteriores a 28/11/2026 não têm.
 - Devolver à fila: volta a status fila, apaga ordem e finishedAt, recebe novo
   createdAt, mantém apoios e aparelho. Não confere o limite de 3.
+- Identidade do convidado no cliente = aparelho + requesterKey. Ver §9.
 
 ## 7. Subcoleção pedidos/{id}/apoios/{chave}
 Campos: requester, requesterKey, show, createdAt, arquivado.
@@ -101,9 +107,9 @@ O ID é o nome normalizado. Um apoio por nome por pedido.
 
 ## 8. Normalização (normalizar, fila.js)
 NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, colapsa espaços.
-Usada em busca, selo "VOCÊ", duplicidade, requesterKey, ID do apoio e filtro
-da fila da mesa.
-O limite NÃO usa normalização: ele conta por aparelho.
+Usada em busca, selo "VOCÊ", duplicidade, requesterKey, ID do apoio, filtro
+da fila da mesa e na identidade do convidado (chaveNomeAtual).
+O limite conta por aparelho + nome. Ver §9.
 
 ## 9. pedidos.html (convidado)
 - Ordem do DOM: header.app-header → #toast → #pos-bar → main → footer.
@@ -112,49 +118,71 @@ O limite NÃO usa normalização: ele conta por aparelho.
 - Cabeçalho: h1 logo, tagline, bloco .nome-slot. Encolhe quando
   window.scrollY > 40: logo 1.05rem, tagline oculta, nome visível.
   Uma guarda de estado evita trabalho a cada pixel.
-- Nome: um elemento visível por vez.
-  Sem nome salvo: #form-nome (input #nome + ✓ #btn-nome-ok), vazio, ✓ off.
-  Com nome salvo: #btn-nome, pílula dourada.
-  Tocar na pílula: volta o formulário, limpa o campo, foca, desliga o ✓.
-  ✓ ou Enter: confirmarNome(true) grava ou remove o nome.
-  Blur: confirmarNome(false) nunca apaga. Campo vazio cancela a edição.
-  Digitar chama só atualizarContador(). Não re-renderiza a fila.
-- Contador: "Seus pedidos na fila: X de 3", por p.aparelho === APARELHO.
-  Quando X > 3 (devolução não confere o limite): "X — acima do limite de 3".
-  Classe .cheio em warn.
-- Limite: 3 pendentes por aparelho, por show, validado no navegador.
-- limiteAtingido: flag global, recalculada em atualizarContador(). Quando true,
-  a busca mostra aviso fixo e o clique no resultado mostra toast. O convidado
-  não escolhe música que não vai poder pedir.
+- Nome: três estados, um visível por vez.
+  - Sem nome salvo: #form-nome visível (input #nome com placeholder
+    "Informe seu nome para pedir" + ✓ #btn-nome-ok). ✓ desabilitado.
+  - Com nome salvo: #btn-nome (pílula dourada) e #btn-nome-limpar (×) visíveis,
+    form oculto.
+  - Editando: só o form, campo vazio, ✓ desabilitado.
+  - Tocar na pílula abre a edição. Tocar no × APAGA o nome e volta ao estado
+    inicial — é o único caminho de remoção, porque o ✓ só acende com texto.
+  - Confirmar: ✓/Enter chama confirmarNome(true). Blur e pointerdown fora do
+    form chamam confirmarNome(false), que nunca apaga: campo vazio cancela e
+    devolve a pílula.
+  - O pointerdown no documento existe porque no iOS tocar em área inerte não
+    dispara blur. Um toque fora do #form-nome confirma ou cancela, sempre.
+  - Digitar chama só atualizarContador(). Não re-renderiza a fila.
+- Busca oculta sem nome: atualizarNomeUI aplica hidden em #busca e em
+  #resultado-status e limpa #resultado. Um campo inerte pedindo nome, num lugar
+  onde não se digita nome, é ruído. A instrução vive no placeholder do #nome.
+- Identidade: chaveNomeAtual() devolve normalizar(localStorage.bullaNome).
+  meusNaFila() conta filaPublica com aparelho === APARELHO E
+  requesterKey === chave. Contador, barra de posição e limite usam a MESMA
+  função, então não divergem.
+- Contador: "Seus pedidos na fila: X de 3". Quando X > 3 (devolução não confere
+  o limite): "X — acima do limite de 3". Classe .cheio em warn.
+- Limite: 3 pendentes por aparelho + nome, por show, validado no navegador.
+  Trocar o nome reinicia a contagem: os pedidos anteriores continuam na fila
+  com o nome antigo e saem do contador e da barra. Aceito — o limite é
+  dissuasão, não cadeado.
+- noLimite() recalcula na hora. A flag global limiteAtingido foi removida:
+  abria janela entre o snapshot que trazia o 4º pedido e a atualização do
+  contador, e o convidado conseguia pesquisar acima do limite.
 - Busca: todos os termos precisam bater, máximo 20 resultados, ignora acento
   e caixa. Anúncio por #resultado-status (aria-live polite).
+- Ajuda da ordem: botão "?" (#btn-ajuda-fila, .info-btn) dentro do h2 de
+  "Fila agora", com aria-expanded e aria-controls. Abre #ajuda-fila no fluxo,
+  não flutuando — um popover sobre o card 1 cobriria a fila no celular.
+  Fecha ao tocar fora. Sem timer: cronômetro pune quem lê devagar.
 - Ordem de checagem ao escolher música:
   1. Mesma música do mesmo nome no show: "Você já pediu esta música".
      Bloqueia mesmo depois de tocada ou pulada.
   2. Mesma música pendente de outra pessoa: vira apoio, com "Juntos somos
      mais!" e a posição quando conhecida.
-  3. Limite de 3 do aparelho: aviso.
+  3. Limite do aparelho + nome: aviso.
   4. Grava o pedido com aparelho.
 - pedir() dispara consultaShow e consultaMeus em paralelo e só depois awaited.
-  consultaMeus.catch(() => {}) evita rejeição não tratada.
+  consultaMeus.catch(() => {}) evita rejeição não tratada. A consulta ao
+  Firestore filtra por aparelho; o filtro por requesterKey é em memória, para
+  não exigir índice novo.
 - Apoio (coração): exige nome. Clicar registra; clicar de novo retira.
-  Estado em aria-pressed. O aria-label e o title mudam com o estado:
+  Estado em aria-pressed. aria-label e title mudam com o estado:
   "Apoiar <música>: N apoio(s)" ou "Retirar seu apoio de <música>: N apoio(s)".
   Não conta no limite.
 - Fila pública: show atual, status fila, arquivado false.
-  Card div.musica com data-card=id. Selo "VOCÊ" por requesterKey.
+  Card div.musica com data-card=id. Selo "VOCÊ" por requesterKey — só o nome,
+  de propósito: pedidos antigos sem aparelho perderiam o selo.
 - .musica > .lado .pede usa max-width 28vw com ellipsis.
 - Guarda de re-render: compara o HTML com dataset.html antes de escrever.
   Foco restaurado por data-pid.
 - Barra de posição (#pos-bar): fixa no rodapé, só quando há pedido do próprio
-  aparelho na fila. Mostra "Nº · título · +K · Ver". Tocar rola até o card e
-  aplica .destacado por 1,6 s. body.tem-pos reserva padding e sobe o toast.
+  aparelho + nome na fila. Mostra "Nº · título · +K · Ver". Tocar rola até o
+  card e aplica .destacado por 1,6 s. body.tem-pos reserva padding e sobe o
+  toast.
 - "Já rolaram": tocadas e puladas do show atual, reaproveitando os dados
   assinados. Teto de 10 com "Ver mais N de M", 10 em 10, no cliente.
 - Erros: falha de apoio mostra toast; falha da fila mostra aviso no lugar da
   lista e esconde a barra de posição.
-- Texto da ordem: "Quem já teve mais pedidos concluídos neste show fica para
-  depois. Apoios desempatam. O músico pode ajustar a ordem."
 
 ## 10. mesa.html (músico)
 - Login e-mail/senha, persistência SESSION. Só o UID do músico entra.
@@ -180,6 +208,8 @@ O limite NÃO usa normalização: ele conta por aparelho.
   Filtra o DOM, não o array: filaAtual preserva os índices do ▲▼.
   .pedido[hidden] { display: none } no app.css é obrigatório — .pedido tem
   display:flex e vence o [hidden] da UA.
+  O card 1 (.agora) nunca é escondido, mesmo quando não casa: o músico precisa
+  ver o que está tocando enquanto procura outra pessoa.
   O filtro é limpo no "Iniciar novo show".
 - Card 1: rótulo "Now" no lugar do ▲, destaque dourado, tipografia maior.
 - Cards compactos: da linha 2 em diante nascem com .compacto, sem
@@ -241,6 +271,8 @@ O limite NÃO usa normalização: ele conta por aparelho.
 - Índices confirmados em console (29/11/2026) e exercitados em produção:
   pedidos (aparelho + status + show + arquivado), pedidos (show + arquivado),
   apoios coleção-grupo (show + arquivado). Não criar índice.
+  O filtro por requesterKey em pedir() é em memória justamente para não exigir
+  índice novo.
 - Browser key: restrita a guilhermebulla.github.io/*. Restrição de API: 4 APIs.
 - Domínios autorizados: localhost, bulla-pedidos.firebaseapp.com,
   bulla-pedidos.web.app, guilhermebulla.github.io.
@@ -256,39 +288,82 @@ O limite NÃO usa normalização: ele conta por aparelho.
 - Apoio: só em pedido pendente. Um por nome normalizado por pedido por show.
   Toggle. Não conta no limite. Desempata só dentro do mesmo nível de rodízio.
   A ordem manual vence sempre.
-- Limite de 3 pendentes por aparelho, por show, no navegador. Devolver não
-  confere o limite.
+- Identidade do convidado = aparelho + nome. Contador, barra de posição e
+  limite usam a mesma regra e por isso não divergem. Devolver não confere o
+  limite.
+- Trocar o nome reinicia a contagem do aparelho. Aceito como dissuasão.
+- Selo "VOCÊ" continua por nome, não por aparelho.
 - Login só e-mail/senha. Sem PIN, sem Google, sem GitHub, sem anônimo.
 - "Já rolaram" público, com nomes. Coração sem texto, estado em aria-pressed.
 - Rótulo "Now" no card 1. "Próxima" foi testado e revertido.
 - Cards compactos com chevron da linha 2. Shows anteriores só leitura.
-- Nome em pílula clicável. Blur vazio cancela e preserva.
-- Barra de posição por aparelho no rodapé do convidado.
+- Nome em pílula clicável, com × de apagar ao lado. Blur e pointerdown vazios
+  cancelam e preservam.
+- Busca oculta enquanto não houver nome confirmado.
+- Limite recalculado a cada leitura (noLimite). Sem flag global.
+- Explicação da ordem em painel "?" sob demanda, no fluxo, sem timer.
+- Barra de posição por aparelho + nome no rodapé do convidado.
 - Arquivamento grava 'encerrada' nos pendentes e é idempotente.
 - Sem ?v=N. Versão declarada dentro de cada arquivo.
-- Travas liberadas no finally, com rede de 4 s. Duas travas independentes:
-  fila e histórico.
+- Travas liberadas no finally, com rede de 4 s. Duas travas independentes.
 - Desfazer em Tocada e Pular, por restauração real, com janela de 8 s.
 - Sessão caída não recarrega a página.
 - Rodapé sem dado manual: document.lastModified + versões lidas do CSS e do JS.
-- Filtro da mesa esconde cards sem renumerar. Limpo a cada novo show.
-- Busca do convidado bloqueia a escolha quando o limite de 3 está atingido.
+- Filtro da mesa esconde cards sem renumerar e nunca esconde o card "Now".
+  Limpo a cada novo show.
+- Busca do convidado bloqueia a escolha quando o limite aparelho + nome está
+  atingido. Consequência aceita: quem está no limite não cai no fluxo de apoio
+  pela busca; o coração na fila pública continua livre.
 - Cancelar o próprio pedido está fora: delete não carrega payload e a Rule não
   distingue o dono. Exigiria login anônimo.
 
 ## 13. Pendências (ordem de trabalho)
-1. Print de celular da versão atual: títulos, rodapé com data automática, "Now",
-   cards compactos com chevron, filtro da fila, cabeçalho encolhido e sticky
-   sobre o body com padding. Bloqueante de fechamento visual.
-2. Testar o arquivamento em show real, incluindo o índice em show/{numero} e a
+1. CORREÇÃO P0: em atualizarNomeUI, trocar `!editing` por `!editando`.
+   Hoje todo convidado com nome salvo recebe ReferenceError e a tela fica sem
+   fila, sem busca e sem listeners. Testar com nome salvo, não em aba anônima.
+2. Retomar o roteiro de validação no item 1.9 (ver §13.5).
+3. Testar o arquivamento em show real, incluindo o índice em show/{numero} e a
    repetição após falha. Só existe teste de laboratório.
-3. Migração do apoio para aparelho: NÃO FAZER. O delete do Firestore não carrega
+4. Migração do apoio para aparelho: NÃO FAZER. O delete do Firestore não carrega
    payload; com o ID sendo o aparelho, a Rule não consegue provar o dono e o
    toggle do convidado morre. Só faria sentido com login anônimo. Manter o nome
    como ID e o risco aceito.
-4. Três confirm() nativos (remover, sair da mesa, novo show). Bloqueiam a
+5. Três confirm() nativos (remover, sair da mesa, novo show). Bloqueiam a
    thread, não são estilizáveis e no iOS exibem o domínio. Melhoria não
    aprovada.
+6. Botão "?" está dentro do h2 de "Fila agora". Funciona, mas o leitor de tela
+   anuncia o título com um botão embutido. Mover para fora do h2 é melhoria
+   pendente, não aprovada.
+7. resultandoStatus pode reaparecer com texto antigo logo após o nome ser
+   trocado. Cosmético.
+
+## 13.5 Roteiro de validação visual — retomada em 1.9
+Fase 0 (build) e 1.1–1.8 concluídas em 30/11/2026, na versão 6c1b692.
+Achados dessas fases já corrigidos: busca oculta sem nome, × de apagar,
+pointerdown para o blur no iOS, contador e barra por aparelho + nome,
+limite recalculado na hora, painel "?".
+
+Retomar em:
+- 1.9 Busca: "djavan sina" exige os dois termos; "zzz" mostra Nada encontrado;
+  1 caractere não mostra nada.
+- 1.10 Card da fila pública: número, título, artista, nome à direita, coração
+  abaixo. Nome longo corta com "…" sem empurrar o título.
+- 1.11 Selo "VOCÊ": fundo dourado suave, borda esquerda dourada, selo vertical
+  ao lado do número. Só no card do próprio nome.
+- 1.12 Coração: alterna estado, toast correto, não desloca o layout.
+- 1.13 Barra de posição: "Nº · título · Ver", "+K" com mais de um pedido,
+  conteúdo não fica sob a barra (body.tem-pos), toast sobe para 84 px.
+- 1.14 Tocar em "Ver": rola até o card e destaca por 1,6 s.
+- 1.15 Toast com barra ativa: não fica atrás da barra.
+- 1.16 "Já rolaram": "Ver mais N de M" com 11+ concluídas, soma 10 por toque.
+- Fase 2 (mesa): 2.1 login até 2.18 sessão caída.
+- Fase 3 (dois aparelhos): pedido cruzado, bipe, tocada refletindo no convidado,
+  "Juntos somos mais!".
+- Fase 4 (laboratório): "Iniciar novo show" com fila e concluídas; conferir
+  índice em Shows anteriores e que o filtro da mesa foi limpo.
+
+Regra: print sem a linha do rodapé visível não prova versão e não vale como
+evidência.
 
 ## 14. Dívida técnica
 - A mesa tem dois h1 (um em #tela-pin, um em #painel). hidden remove o nó da
@@ -306,6 +381,9 @@ O limite NÃO usa normalização: ele conta por aparelho.
 - devolvendo é declarado depois de renderHist, que o referencia. Funciona
   porque renderHist só roda em callback assíncrono. Frágil na leitura.
 - O display do rodapé omite o ano e não trata data inválida.
+- latência de propagação: o contador do convidado só muda quando o snapshot
+  chega, então responder a uma ação da mesa pode levar alguns segundos em rede
+  ruim. Não é defeito; não corrigir com otimização especulativa.
 - app.css sem newline no fim. Espaços à direita em atualizarBarraPosicao() e no
   listener de #pos-bar.
 
