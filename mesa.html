@@ -393,8 +393,13 @@
     const q = BullaFila.normalizar(filtroFila);
     alvo.querySelectorAll('.pedido').forEach(card => {
       if (!q) { card.hidden = false; return; }
-      const info = card.querySelector('.q-info');
-      card.hidden = !BullaFila.normalizar(info ? info.textContent : '').includes(q);
+      // Filtra pelo dado, não pelo DOM: .q-info contém os botões Tocada/Pular e o
+      // "♥ N", então textContent faria "pular" casar com a fila inteira.
+      const p = filaAtual.find(x => x.id === card.dataset.id);
+      const texto = p
+        ? BullaFila.normalizar(p.title + ' ' + p.artist + ' ' + p.requester)
+        : '';
+      card.hidden = !texto.includes(q);
     });
   }
   document.getElementById('busca-fila').addEventListener('input', e => {
@@ -652,6 +657,10 @@
       document.getElementById('lista-show').innerHTML = '';
       expandidos.clear();
       histMostrando = 10;
+      // O filtro não sobrevive ao show: sem isso, o primeiro pedido do novo show
+      // podia nascer escondido por um filtro do show anterior.
+      filtroFila = '';
+      document.getElementById('busca-fila').value = '';
       toast('Show ' + showAtual + ' encerrado. Aguardando o primeiro pedido do próximo.');
     } catch (err) {
       console.error('Falha ao iniciar show:', err);

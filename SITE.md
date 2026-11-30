@@ -1,6 +1,6 @@
 # SITE.md — estado técnico do repositório BullaAcoustic
 
-Base: commit ff62bef · 30/11/2026 · Rules publicadas 381b5d0
+Base: commit c08b2b3 · 30/11/2026 01:41 UTC · Rules publicadas 381b5d0
 Repo: guilhermebulla/guilhermebulla.github.io (main = site publicado)
 Este arquivo descreve só o código. Negócio, carreira e posicionamento: base 5.2.
 Se o código divergir daqui, o código vence. Corrija este arquivo.
@@ -37,12 +37,14 @@ Fonte: base.css. Não invente hex nem fontes.
 ## 3. Cache e versão
 - app.css e fila.js carregam SEM parâmetro de versão. Não reintroduza ?v=N.
 - Cada arquivo declara a própria versão: --build-app-css no app.css
-  (atual v25) e BullaFila.versao no fila.js (atual v7, declarado; não lido).
+  (atual v26) e BullaFila.versao no fila.js (atual v7, declarado; não lido).
 - Não existe bust para .html. O Pages serve HTML com cache curto e o navegador
   guarda por cima.
 - Hard refresh (Ctrl+Shift+R) é obrigatório depois de deploy e antes de show.
-- Estado atual verificado nos dois HTMLs: o rodapé usa carimbo manual
-  ('build 2026-11-29 23:45'). A troca por document.lastModified é a pendência 1.
+- Rodapé das duas telas: lê document.lastModified, --build-app-css e
+  BullaFila.versao. Formato: "html DD/MM, HH:MM · app.css vN · fila.js vN".
+  Nenhum dado manual. Data velha significa HTML do cache.
+  O display omite o ano: cache de dezembro é indistinguível de janeiro.
 
 ## 4. Arquivos
 - index.html + index.css + script.js (módulos init*).
@@ -94,10 +96,13 @@ O ID é o nome normalizado. Um apoio por nome por pedido.
 - Delete: pelo músico, ou pelo convidado com pedido em fila.
 - Leitura: collectionGroup('apoios') com show e arquivado == false, nas duas
   telas.
+- Consequência do ID ser o nome: quem souber o nome de outra pessoa pode retirar
+  aquele apoio. Risco aceito. Migrar para aparelho quebra o toggle — ver §13.3.
 
 ## 8. Normalização (normalizar, fila.js)
 NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, colapsa espaços.
-Usada em busca, selo "VOCÊ", duplicidade, requesterKey e ID do apoio.
+Usada em busca, selo "VOCÊ", duplicidade, requesterKey, ID do apoio e filtro
+da fila da mesa.
 O limite NÃO usa normalização: ele conta por aparelho.
 
 ## 9. pedidos.html (convidado)
@@ -114,9 +119,13 @@ O limite NÃO usa normalização: ele conta por aparelho.
   ✓ ou Enter: confirmarNome(true) grava ou remove o nome.
   Blur: confirmarNome(false) nunca apaga. Campo vazio cancela a edição.
   Digitar chama só atualizarContador(). Não re-renderiza a fila.
-- Contador "Seus pedidos na fila: X de 3", por p.aparelho === APARELHO.
-  Classe .cheio em warn no limite.
+- Contador: "Seus pedidos na fila: X de 3", por p.aparelho === APARELHO.
+  Quando X > 3 (devolução não confere o limite): "X — acima do limite de 3".
+  Classe .cheio em warn.
 - Limite: 3 pendentes por aparelho, por show, validado no navegador.
+- limiteAtingido: flag global, recalculada em atualizarContador(). Quando true,
+  a busca mostra aviso fixo e o clique no resultado mostra toast. O convidado
+  não escolhe música que não vai poder pedir.
 - Busca: todos os termos precisam bater, máximo 20 resultados, ignora acento
   e caixa. Anúncio por #resultado-status (aria-live polite).
 - Ordem de checagem ao escolher música:
@@ -129,7 +138,9 @@ O limite NÃO usa normalização: ele conta por aparelho.
 - pedir() dispara consultaShow e consultaMeus em paralelo e só depois awaited.
   consultaMeus.catch(() => {}) evita rejeição não tratada.
 - Apoio (coração): exige nome. Clicar registra; clicar de novo retira.
-  Sem texto "apoiado", estado em aria-pressed. Não conta no limite.
+  Estado em aria-pressed. O aria-label e o title mudam com o estado:
+  "Apoiar <música>: N apoio(s)" ou "Retirar seu apoio de <música>: N apoio(s)".
+  Não conta no limite.
 - Fila pública: show atual, status fila, arquivado false.
   Card div.musica com data-card=id. Selo "VOCÊ" por requesterKey.
 - .musica > .lado .pede usa max-width 28vw com ellipsis.
@@ -160,22 +171,35 @@ O limite NÃO usa normalização: ele conta por aparelho.
   idsConhecidos. Na primeira carga do show não bipa (idsConhecidos = null na
   troca de show). Vibra com navigator.vibrate([120,60,120]) e emite dois bipes
   (880 e 1175 Hz), mas só se audioCtx.state === 'running'.
-- Título da fila: "Fila · show N", mais " · X" quando há pedidos.
+- Título da fila: "Fila · show N", mais " · X" quando há pedidos. O X é o total,
+  não o número de cards visíveis com filtro ativo.
+- Filtro da fila (#busca-fila): aplicaFiltroFila() marca card.hidden. Filtra
+  pelo dado (title + artist + requester de filaAtual), nunca por textContent —
+  .q-info contém os botões Tocada/Pular e o "♥ N".
+  Não renumera: um card filtrado mantém o número real da fila.
+  Filtra o DOM, não o array: filaAtual preserva os índices do ▲▼.
+  .pedido[hidden] { display: none } no app.css é obrigatório — .pedido tem
+  display:flex e vence o [hidden] da UA.
+  O filtro é limpo no "Iniciar novo show".
 - Card 1: rótulo "Now" no lugar do ▲, destaque dourado, tipografia maior.
 - Cards compactos: da linha 2 em diante nascem com .compacto, sem
   Tocada/Pular e sem lixeira. Tocar expande e recolhe. Estado em expandidos
   (Set), limpo no novo show. Chevron em .chev gira por [aria-expanded="true"].
 - Teclado: Enter/Espaço expande e recolhe, com foco devolvido por data-id.
 - Guarda de re-render em render(): compara com alvo.dataset.html e salva o
-  .pedido focado antes de escrever.
+  .pedido focado antes de escrever. aplicarFiltroFila() roda ao fim.
 - "♥ N" é botão .ver-apoios. Toast com até 5 nomes, "e mais N" ou
   "Nenhum apoio ainda.". Nomes vêm de apoiadores; apoios é a contagem.
 - ▲▼ grava ordem em batch. Lixeira remove com confirmação e apaga os apoios do
   pedido (variável local apoiosDoPedido).
-- Trava da fila: .travado no card, liberada no finally, com rede de 4 s.
-  Não volte a 600 ms fixos.
-- Devolver à fila: hoje usa .ocupado e setTimeout fixo de 600 ms. Fora do
-  padrão acima. Pendência 4.
+- Travas: dois estados separados. operandoFila cobre ▲▼, Tocada, Pular e
+  Remover; operandoHist cobre Devolver. Liberadas no finally, com rede de 4 s.
+  Não volte a 600 ms fixos, e não volte a um operando único — um bloqueava
+  o outro.
+- Devolver à fila: o estado "ocupado" vive no Set devolvendo, não no nó do
+  botão. O botão nasce com .ocupado e disabled quando o id está no Set.
+  renderHist relê o Set. Sem isso, um renderTudo no meio da operação recriava
+  o botão e o feedback sumia.
 - Concluir (Tocada ou Pular): grava status, show, contouRodizio e finishedAt,
   apaga ordem do concluído e zera a ordem manual dos demais pendentes.
 - Desfazer: toast de 8 s, botão "Desfazer". Restaura status e ordem de todos os
@@ -194,7 +218,7 @@ O limite NÃO usa normalização: ele conta por aparelho.
   recebem só { arquivado: true }.
   O filtro arquivado !== true torna a operação idempotente.
   Só depois dos lotes grava show/{numero} e avança show/atual. Depois limpa
-  #lista-show, expandidos e reseta histMostrando.
+  #lista-show, expandidos, reseta histMostrando e limpa filtroFila + #busca-fila.
   Falha: toast que declara a parcialidade e manda repetir. Repetir é seguro.
 - Shows anteriores: lê o índice em show/{numero}
   ({ numero, concluidas, pedidos, encerradoEm }), decrescente, rótulo
@@ -242,28 +266,29 @@ O limite NÃO usa normalização: ele conta por aparelho.
 - Barra de posição por aparelho no rodapé do convidado.
 - Arquivamento grava 'encerrada' nos pendentes e é idempotente.
 - Sem ?v=N. Versão declarada dentro de cada arquivo.
-- Travas liberadas no finally, com rede de 4 s.
+- Travas liberadas no finally, com rede de 4 s. Duas travas independentes:
+  fila e histórico.
 - Desfazer em Tocada e Pular, por restauração real, com janela de 8 s.
 - Sessão caída não recarrega a página.
+- Rodapé sem dado manual: document.lastModified + versões lidas do CSS e do JS.
+- Filtro da mesa esconde cards sem renumerar. Limpo a cada novo show.
+- Busca do convidado bloqueia a escolha quando o limite de 3 está atingido.
 - Cancelar o próprio pedido está fora: delete não carrega payload e a Rule não
   distingue o dono. Exigiria login anônimo.
 
 ## 13. Pendências (ordem de trabalho)
-1. Trocar o carimbo manual do rodapé por document.lastModified nas duas telas.
-   Bloco pronto. Última correção de código conhecida.
-2. Print de celular da versão atual: títulos, rodapé, "Now", cards compactos
-   com chevron, cabeçalho encolhido e sticky sobre o body com padding.
-   Bloqueante de fechamento visual.
-3. Testar o arquivamento em show real, incluindo o índice em show/{numero} e a
+1. Print de celular da versão atual: títulos, rodapé com data automática, "Now",
+   cards compactos com chevron, filtro da fila, cabeçalho encolhido e sticky
+   sobre o body com padding. Bloqueante de fechamento visual.
+2. Testar o arquivamento em show real, incluindo o índice em show/{numero} e a
    repetição após falha. Só existe teste de laboratório.
-4. Trava do "Devolver à fila" no finally, com rede de 4 s.
-5. Separar operando da fila e do histórico. O liberar() da fila hoje anula a
-   trava da devolução.
-6. Bloquear resultados da busca ao atingir 3 pendentes.
-7. aria-label do coração por estado.
-8. Contador não deve exibir valor acima de 3.
-9. Migrar o apoio para aparelho. NÃO FAZER ANTES DE SHOW: exige Rule nova e
-   quebra clientes com HTML em cache.
+3. Migração do apoio para aparelho: NÃO FAZER. O delete do Firestore não carrega
+   payload; com o ID sendo o aparelho, a Rule não consegue provar o dono e o
+   toggle do convidado morre. Só faria sentido com login anônimo. Manter o nome
+   como ID e o risco aceito.
+4. Três confirm() nativos (remover, sair da mesa, novo show). Bloqueiam a
+   thread, não são estilizáveis e no iOS exibem o domínio. Melhoria não
+   aprovada.
 
 ## 14. Dívida técnica
 - A mesa tem dois h1 (um em #tela-pin, um em #painel). hidden remove o nó da
@@ -271,13 +296,16 @@ O limite NÃO usa normalização: ele conta por aparelho.
 - songId é o índice do repertorio.json: reordenar o arquivo desloca a
   referência de pedidos antigos.
 - Contraste do --danger (~4:1 sobre #0f0f0f) em texto de 0.8rem, agravado em
-  .zona-perigo e .zona-titulo.
-- Três confirm() nativos (remover, sair, novo show). Bloqueiam a thread, não
-  são estilizáveis e no iOS exibem o domínio.
-- "Já rolaram" e "Shows anteriores" ocupam altura mesmo vazios na mesa.
-- Sem filtro ou busca na fila da mesa.
+  .zona-perigo e .zona-titulo. Atende WCAG AA para texto normal por margem
+  estreita; não atende AAA.
+- "Já rolaram" e "Shows anteriores" ocupam altura mesmo vazios na mesa
+  (.vazio com padding 24px).
 - Sem persistência offline do Firestore na mesa.
-- Devolver à fila com 32 px, abaixo do mínimo de toque de 44 px.
+- Devolver à fila com 32 px de altura. Atende o mínimo AA de 24 px e fica
+  abaixo dos 44 px de conforto de toque. Aceito pelo dono em 28/11/2026.
+- devolvendo é declarado depois de renderHist, que o referencia. Funciona
+  porque renderHist só roda em callback assíncrono. Frágil na leitura.
+- O display do rodapé omite o ano e não trata data inválida.
 - app.css sem newline no fim. Espaços à direita em atualizarBarraPosicao() e no
   listener de #pos-bar.
 
