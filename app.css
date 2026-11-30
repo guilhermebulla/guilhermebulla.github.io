@@ -326,17 +326,32 @@ h2 .contagem {
 .pedido.agora {
     border-color: var(--gold);
     background: var(--gold-soft);
+    /* Recorte da fita: mesmo mecanismo do .musica.eu do convidado. */
+    overflow: hidden;
 }
+/* Fita diagonal no canto superior esquerdo, nos mesmos moldes do selo VOCÊ.
+   Fora do fluxo: como item de coluna, ela empurrava o número para baixo do
+   centro do card. O texto continua no DOM — leitor de tela lê. */
 .agora-tag {
-    display: block;
-    margin: 0 0 2px;
+    position: absolute;
+    top: 11px;
+    left: -40px;
+    width: 112px;
+    padding: 3px 0;
+    background: var(--gold);
+    border: 0;
+    border-radius: 0;
+    color: #0f0f0f;
     font-size: .55rem;
     font-weight: 700;
     letter-spacing: .6px;
-    line-height: 1;
-    text-transform: uppercase;
-    color: var(--gold);
+    line-height: 1.2;
     text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-45deg);
+    transform-origin: center;
+    pointer-events: none;
 }
 .pedido.agora .q-info > strong { font-size: 1.15rem; }
 .pedido.agora .q-info > span { font-size: .95rem; }
@@ -386,6 +401,15 @@ h2 .contagem {
     transform: none;
 }
 .pedido .q-col .ord:disabled { opacity: .3; cursor: default; }
+/* O card "Now" não tem ▲. Sem reservar o bloco dele, a coluna [nº][▼] fica
+   assimétrica e o número sobe acima do eixo do card. Bloco vazio devolve a
+   simetria com o ▼, e o número volta ao centro — mesmo eixo dos cards 2+. */
+.pedido.agora .q-col::before {
+    content: '';
+    width: 44px;
+    height: 44px;
+    flex: none;
+}
 .pedido .q-info {
     flex: 1;
     min-width: 0;
@@ -448,6 +472,16 @@ h2 .contagem {
     margin: 28px 0 12px;
 }
 .fila-topo h2 { margin: 0; }
+/* O show é âncora de versão do show, não da fila: fica na borda direita,
+   longe do número de pedidos. margin-left:auto empurra sem depender de spacer. */
+.fila-show {
+    margin-left: auto;
+    font-family: 'Inter', sans-serif;
+    font-size: .85rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
 .lupa-btn svg { width: 12px; height: 12px; }
 .lupa-btn.ativo {
     border-color: var(--gold);
@@ -593,27 +627,55 @@ input:disabled {
 }
 /* ===== BOTÃO "♥ N" NA MESA: ver quem apoiou ===== */
 .pedido .ver-apoios {
-    width: auto;
+    width: 44px;
     min-height: 44px;
-    padding: 6px 10px;
+    padding: 0;
     margin: 0;
-    font-size: .85rem;
+    font-size: .8rem;
     background: transparent;
     color: var(--gold);
     border: 1px solid var(--gold);
     transform: none;
 }
 .pedido .ver-apoios:hover { background: var(--gold-soft); transform: none; }
+/* ===== COLUNA DA DIREITA DO CARD: apoios em cima, expandir embaixo ===== */
+/* A divisória separa o fim dos botões de ação (Pular, Tocada, lixeira) da zona
+   de navegação. O expandir fica sempre no mesmo ponto, nos dois estados — o
+   canto que antes era da lixeira agora é território fixo de quem expande. */
+.pedido .card-lado {
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-left: 6px;
+    padding-left: 6px;
+    border-left: 1px solid var(--border);
+}
+/* Recolhido: sem divisória e com o expandir centrado — o card é baixo demais
+   para sustentar uma linha vertical. */
+.pedido.compacto .card-lado {
+    justify-content: center;
+    border-left: 0;
+}
+/* O "Now" não recolhe: a coluna fica só com o coração, e sem divisória. */
+.pedido.agora .card-lado { border-left: 0; }
 /* Card compacto: o coração é leitura, não alvo. Sem caixa de 44px, ele deixa de
    ditar a altura do card recolhido. */
+/* Espelha o span.apoio-count do convidado em escala de card recolhido: borda
+   neutra, coração dourado, leitura e não alvo. Raio 8 em vez de 100px para
+   pertencer à mesma família visual do card da fila pública. */
 .pedido .apoio-mini {
     display: inline-block;
-    padding: 0 6px;
+    padding: 1px 6px;
     border: 1px solid var(--border);
-    border-radius: 100px;
+    border-radius: 8px;
     color: var(--gold);
     font-size: .75rem;
-    line-height: 1.6;
+    line-height: 1.5;
+    text-align: center;
     white-space: nowrap;
 }
 /* ===== MESA: CARD COMPACTO A PARTIR DA LINHA 2 ===== */
@@ -646,7 +708,7 @@ input:disabled {
     height: 44px;
     min-height: 44px;
     padding: 0;
-    margin: 0 0 0 4px;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -962,4 +1024,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v31; }
+:root { --build-app-css: v32; }

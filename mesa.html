@@ -39,6 +39,7 @@
     <div class="fila-topo">
       <h2 id="fila-titulo">Fila</h2>
       <button type="button" id="btn-busca-fila" class="info-btn lupa-btn" aria-label="Filtrar a fila" aria-expanded="false" aria-controls="busca-fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></button>
+      <span id="fila-show" class="fila-show"></span>
     </div>
     <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila" hidden>
     <div id="fila" class="fila"></div>
@@ -342,8 +343,11 @@
   function render(itens) {
     filaAtual = itens;
     const alvo = document.getElementById('fila');
+    // A linha carrega só o que é da fila: nome, contagem e o filtro. O número do
+    // show é âncora do show, não da fila, e vive na borda direita (P1/P7).
     document.getElementById('fila-titulo').innerHTML =
-      `Fila <span class="contagem">· show ${showAtual}${itens.length ? ` · ${itens.length}` : ''}</span>`;
+      `Fila${itens.length ? ` <span class="contagem">· ${itens.length}</span>` : ''}`;
+    document.getElementById('fila-show').textContent = 'show ' + showAtual;
     if (!itens.length) {
       const vazio = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
       if (alvo.dataset.html === vazio) return;
@@ -355,12 +359,16 @@
     const html = itens.map((p, i) => {
       const compacto = i > 0 && !expandidos.has(p.id);
       const nApoios = apoios[p.id] || 0;
-      // No card recolhido o coração é leitura: sem caixa de 44px ele deixa de
-      // definir a altura do card. Botão de verdade só no expandido.
-      const coracao = compacto
-        ? `<span class="apoio-mini" title="${nApoios} apoio(s)" aria-label="${nApoios} apoio(s)">♥ ${nApoios}</span>`
-        : `<button type="button" class="ver-apoios" data-op="apoiadores" data-id="${p.id}" aria-label="Ver quem apoiou esta música (${nApoios})">♥ ${nApoios}</button>`;
-      // O card "Now" não recolhe: não tem chevron.
+      // Recolhido: o coração é leitura, inline na linha de metadados. U+FE0E
+      // força a apresentação em texto — sem ele o iOS usa a variante emoji
+      // (vermelha, tamanho próprio, imune ao CSS). Mesma solução do apoio-count.
+      const coracaoMini = compacto
+        ? ` · <span class="apoio-mini" title="${nApoios} apoio(s)" aria-label="${nApoios} apoio(s)">\u2665\uFE0E ${nApoios}</span>`
+        : '';
+      // Expandido: o coração sai da linha e sobe para o topo da coluna da direita.
+      const coracaoRail = compacto ? '' :
+        `<button type="button" class="ver-apoios" data-op="apoiadores" data-id="${p.id}" aria-label="Ver quem apoiou esta música (${nApoios})">\u2665\uFE0E ${nApoios}</button>`;
+      // O card "Now" não recolhe: a coluna da direita fica só com o coração.
       const expandir = i === 0 ? '' :
         `<button type="button" class="chev-btn" data-op="toggle" aria-expanded="${!compacto}" aria-label="${compacto ? 'Expandir' : 'Recolher'} o pedido ${i + 1}"><span class="chev" aria-hidden="true"></span></button>`;
       return `
@@ -372,14 +380,17 @@
         </div>
         <div class="q-info">
           <strong>${esc(p.title)}</strong>
-          <span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b> · ${coracao}</span>
+          <span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b>${coracaoMini}</span>
           <div class="acoes">
             <button data-op="pulada" class="btn-sec">Pular</button>
             <button data-op="tocada">Tocada</button>
             <button class="lixeira" data-op="remover" aria-label="Remover da fila" title="Remover da fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>
           </div>
         </div>
-        ${expandir}
+        <div class="card-lado">
+          ${coracaoRail}
+          ${expandir}
+        </div>
       </div>
     `;
     }).join('');
