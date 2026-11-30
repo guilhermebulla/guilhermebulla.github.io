@@ -24,9 +24,10 @@ body {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(15, 15, 15, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    /* Sem backdrop-filter em elemento sticky: no Safari iOS o filtro cria camada
+       de composição própria e o cabeçalho é pintado fora do lugar quando o
+       teclado abre. Fundo quase opaco cumpre o mesmo papel visual. */
+    background: rgba(15, 15, 15, 0.97);
 }
 .app-header .hero-tag { display: none; }
 .app-header .logo { font-size: 1.4rem; }
@@ -244,18 +245,29 @@ footer {
 .toast.aviso { border-color: var(--warn); }
 
 /* ===== SELO "É VOCÊ" (porta do karaoke) ===== */
-.me-tag {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    background: var(--gold-soft);
-    border: 1px solid var(--gold);
-    border-radius: 50px;
-    color: var(--gold);
-    font-size: .6rem;
-    font-weight: 600;
-    letter-spacing: .5px;
-    padding: 8px 3px;
+/* Fita diagonal no canto superior esquerdo. O texto "VOCÊ" continua no DOM —
+   leitor de tela lê a marcação. O recorte é o overflow:hidden do card, não um
+   pseudo-elemento: só o triângulo do canto fica visível. */
+.musica.eu .me-tag {
+    position: absolute;
+    top: 11px;
+    left: -40px;
+    width: 112px;
+    padding: 3px 0;
+    background: var(--gold);
+    border: 0;
+    border-radius: 0;
+    color: #0f0f0f;
+    font-size: .55rem;
+    font-weight: 700;
+    letter-spacing: .6px;
+    line-height: 1.2;
+    text-align: center;
     white-space: nowrap;
+    writing-mode: horizontal-tb;
+    transform: rotate(-45deg);
+    transform-origin: center;
+    pointer-events: none;
 }
 
 /* ===== CONTADOR DAS SEÇÕES ===== */
@@ -449,6 +461,8 @@ h2 .contagem {
 
 /* ===== PEDIDO DO PRÓPRIO CONVIDADO NA FILA PÚBLICA (pedidos.html) ===== */
 .musica.eu {
+    position: relative;
+    overflow: hidden;
     background: var(--gold-soft);
     border-left: 3px solid var(--gold);
 }
@@ -497,6 +511,26 @@ h2 .contagem {
 .apoio-btn[aria-pressed="true"] {
     background: var(--gold);
     color: #0f0f0f;
+}
+
+/* ===== FILA PÚBLICA: colunas no eixo vertical do card ===== */
+/* .pedido (mesa) fica em flex-start: a coluna ▲/nº/▼ tem empilhamento próprio. */
+#fila-publica .musica { align-items: center; }
+
+/* Coração do próprio pedido: leitura, não ação. Mesmo tamanho do .apoio-btn
+   para o card não mudar de altura entre o seu pedido e o dos outros. */
+.apoio-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 12px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: .9rem;
 }
 
 /* ===== CAMPO DESABILITADO (busca sem nome) ===== */
@@ -665,7 +699,29 @@ input:disabled {
     margin: 0;
     overflow: hidden;
 }
-.app-header.encolhido .nome-slot { margin-top: 4px; }
+/* Encolhido: o nome sai da faixa central, vai para o canto superior esquerdo,
+   encolhe e corta com "…". O × desaparece — apagar nome com o cabeçalho
+   comprimido é toque acidental à espera de acontecer. Volta ao rolar para cima. */
+.app-header.encolhido .nome-slot {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    margin-top: 0;
+    max-width: 42vw;
+    justify-content: flex-start;
+}
+.app-header.encolhido .nome-slot .topo-nome {
+    display: block;
+    max-width: 42vw;
+    min-height: 36px;
+    padding: 4px 12px;
+    overflow: hidden;
+    font-size: .75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.app-header.encolhido .nome-slot .topo-nome[hidden] { display: none; }
+.app-header.encolhido .nome-slot .nome-limpar { display: none; }
 /* ===== BARRA DE POSIÇÃO DO CONVIDADO (pedidos.html) ===== */
 .pos-bar {
     position: fixed;

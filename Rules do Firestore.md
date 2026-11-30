@@ -25,10 +25,10 @@ service cloud.firestore {
         && request.resource.data.status == 'fila'
         && request.resource.data.createdAt is timestamp
         && request.resource.data.songId is int && request.resource.data.songId >= 0
-        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 100
-        && request.resource.data.artist is string && request.resource.data.artist.size() >= 1 && request.resource.data.artist.size() <= 80
-        && request.resource.data.requester is string && request.resource.data.requester.size() >= 1 && request.resource.data.requester.size() <= 40
-        && request.resource.data.requesterKey is string && request.resource.data.requesterKey.size() >= 1 && request.resource.data.requesterKey.size() <= 40
+        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 100 && request.resource.data.title.matches('[^<>]*')
+        && request.resource.data.artist is string && request.resource.data.artist.size() >= 1 && request.resource.data.artist.size() <= 80 && request.resource.data.artist.matches('[^<>]*')
+        && request.resource.data.requester is string && request.resource.data.requester.size() >= 1 && request.resource.data.requester.size() <= 40 && request.resource.data.requester.matches('[^<>]*')
+        && request.resource.data.requesterKey is string && request.resource.data.requesterKey.size() >= 1 && request.resource.data.requesterKey.size() <= 40 && request.resource.data.requesterKey.matches('[^<>]*')
         && request.resource.data.show is int && request.resource.data.show >= 1;
 
       allow update, delete: if ehMusico();
@@ -42,8 +42,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['requester','requesterKey','show','createdAt','arquivado'])
         && request.resource.data.arquivado == false
         && request.resource.data.createdAt is timestamp
-        && request.resource.data.requester is string && request.resource.data.requester.size() >= 1 && request.resource.data.requester.size() <= 40
-        && request.resource.data.requesterKey is string && request.resource.data.requesterKey.size() >= 1 && request.resource.data.requesterKey.size() <= 40
+        && request.resource.data.requester is string && request.resource.data.requester.size() >= 1 && request.resource.data.requester.size() <= 40 && request.resource.data.requester.matches('[^<>]*')
+        && request.resource.data.requesterKey is string && request.resource.data.requesterKey.size() >= 1 && request.resource.data.requesterKey.size() <= 40 && request.resource.data.requesterKey.matches('[^<>]*')
         && request.resource.data.requesterKey == nome
         && request.resource.data.show is int && request.resource.data.show >= 1
         && get(/databases/$(database)/documents/pedidos/$(pedido)).data.status == 'fila'

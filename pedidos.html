@@ -161,6 +161,7 @@
     if (!pronto) {
       busca.value = '';
       document.getElementById('resultado').innerHTML = '';
+      resultadoStatus.textContent = '';
     }
   }
 
@@ -301,12 +302,18 @@
           const eu = !!meuNome && (p.requesterKey || '') === meuNome;
           const apoiadores = apoiosPorPedido[p.id] || [];
           const jaApoiei = !!meuNome && apoiadores.includes(meuNome);
+          // No próprio card o coração é leitura, não ação: apoiar a si mesmo é o
+          // único caminho de subir na fila sem cortesia. A contagem continua
+          // visível — o pedido recebe apoio dos outros e o autor vê isso.
+          const coracao = eu
+            ? `<span class="apoio-count" title="Apoios ao seu pedido">♥ ${apoiadores.length}</span>`
+            : `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="${jaApoiei ? 'Retirar seu apoio de ' : 'Apoiar '}${esc(p.title)}: ${apoiadores.length} apoio(s)" title="${jaApoiei ? 'Retirar seu apoio' : 'Apoiar esta música'}">♥ ${apoiadores.length}</button>`;
           return `<div class="musica${eu ? ' eu' : ''}" data-card="${p.id}">` +
           `<div class="col-num"><span class="num">${i + 1}</span>${eu ? '<div class="me-tag">VOCÊ</div>' : ''}</div>` +
           `<div class="info"><strong>${esc(p.title)}</strong>` +
           `<span>${esc(p.artist)}</span></div>` +
           `<div class="lado"><span class="pede">${esc(p.requester)}</span>` +
-          `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="${jaApoiei ? 'Retirar seu apoio de ' : 'Apoiar '}${esc(p.title)}: ${apoiadores.length} apoio(s)" title="${jaApoiei ? 'Retirar seu apoio' : 'Apoiar esta música'}">♥ ${apoiadores.length}</button></div>` +
+          coracao + `</div>` +
           `</div>`;
         }).join('')
       : '<p class="sub">Nenhum pedido na fila. Seja o primeiro!</p>';
@@ -390,16 +397,23 @@
     const alvo = document.getElementById('resultado');
     const statusBusca = document.getElementById('resultado-status');
     selecionada = null;
-    // Recalcula na hora: a flag global abria janela entre o snapshot que trouxe
-    // o 4º pedido e a atualização do contador — foi o que você viu no print 3.
+    // Canal único: #resultado-status (aria-live) fala, #resultado só carrega
+    // botão clicável. Antes, "sem resultado" gastava três linhas para dizer um
+    // fato, e a contagem de achados aparecia duas vezes na mesma tela.
     if (noLimite()) {
-      alvo.innerHTML = `<p class="sub">Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar para pedir outra música.</p>`;
-      statusBusca.textContent = 'Limite de pedidos atingido';
+      statusBusca.textContent = `Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar para pedir outra música.`;
+      alvo.innerHTML = '';
       return;
     }
-    if (q.length < 2) { alvo.innerHTML = ''; statusBusca.textContent = ''; return; }
+    if (!q) { statusBusca.textContent = ''; alvo.innerHTML = ''; return; }
+    if (q.length < 2) {
+      statusBusca.textContent = 'Digite ao menos 2 letras.';
+      alvo.innerHTML = '';
+      return;
+    }
     if (!catalogo.length) {
-      alvo.innerHTML = '<p class="sub">Repertório ainda carregando. Verifique a conexão.</p>';
+      statusBusca.textContent = 'Repertório ainda carregando. Verifique a conexão.';
+      alvo.innerHTML = '';
       return;
     }
     // Busca por palavras: TODOS os termos precisam bater (ex.: "djavan sina")
@@ -412,19 +426,17 @@
       });
     const achados = todos.slice(0, 20);
     if (!achados.length) {
-      statusBusca.textContent = 'Nenhum resultado';
-      alvo.innerHTML = '<p class="sub"><strong>Nada encontrado</strong><br>Tente outro trecho do nome ou do artista.</p>';
+      statusBusca.textContent = 'Nada encontrado. Tente outro trecho do nome ou do artista.';
+      alvo.innerHTML = '';
       return;
     }
-    let html = achados.map(m =>
+    statusBusca.textContent = todos.length > achados.length
+      ? `${todos.length} resultado(s) · os 20 primeiros`
+      : `${todos.length} resultado(s)`;
+    alvo.innerHTML = achados.map(m =>
       `<button type="button" class="musica musica-btn" data-idx="${m.idx}"><strong>${esc(m.musica)}</strong>` +
       `<span>${esc(m.artista)} · ${esc((m.estilo || []).join(', '))}</span></button>`
     ).join('');
-    if (todos.length > achados.length) {
-      html += `<p class="sub">Mais ${todos.length - achados.length} resultado(s). Refine a busca.</p>`;
-    }
-    statusBusca.textContent = `${todos.length} resultado(s)`;
-    alvo.innerHTML = html;
   });
 
   let pedindo = false;
@@ -518,6 +530,11 @@
   }
 
   async function alternarApoio(pedidoId, nomeApoiador) {
+    const alvoPedido = todosPedidos.find(p => p.id === pedidoId);
+    if (alvoPedido && normalizar(alvoPedido.requesterKey || '') === normalizar(nomeApoiador)) {
+      toast('Você não pode apoiar o próprio pedido.', 'aviso');
+      return null;
+    }
     try {
       const chave = normalizar(nomeApoiador);
       const ref = db.collection('pedidos').doc(pedidoId).collection('apoios').doc(chave);
@@ -595,9 +612,10 @@
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       toast(`Pedido enviado: "${selecionada.musica}". Acompanhe a posição na fila.`);
-      aguardandoPosicao = ref.id;      
+      aguardandoPosicao = ref.id;
       document.getElementById('busca').value = '';
       document.getElementById('resultado').innerHTML = '';
+      document.getElementById('resultado-status').textContent = '';
       selecionada = null;
     } catch (err) {
       console.error('Falha ao enviar pedido:', err);
