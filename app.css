@@ -519,7 +519,7 @@ h2 .contagem {
 
 /* Coração do próprio pedido: leitura, não ação. Mesmo tamanho do .apoio-btn
    para o card não mudar de altura entre o seu pedido e o dos outros. */
-.apoio-count {
+span.apoio-count {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -878,4 +878,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v27; }
+:root { --build-app-css: v28; }
