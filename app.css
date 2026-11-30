@@ -415,6 +415,14 @@ h2 .contagem {
     opacity: .6;
     pointer-events: none;
 }
+/* ===== FILTRO DA FILA DA MESA ===== */
+/* hidden sozinho não funciona aqui: .pedido tem display:flex e vence a UA. */
+.busca-fila {
+    margin: 0 0 8px;
+    padding: 10px 14px;
+    font-size: .9rem;
+}
+.pedido[hidden] { display: none; }
 
 /* ===== CONTADOR DE PEDIDOS DO CONVIDADO (pedidos.html) ===== */
 .contador-pedidos {
@@ -740,4 +748,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v25; }
+:root { --build-app-css: v26; }

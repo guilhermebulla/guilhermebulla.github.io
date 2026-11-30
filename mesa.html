@@ -37,6 +37,7 @@
       <p class="tagline">Mesa do músico — fila ao vivo</p>
     </header>
     <h2 id="fila-titulo">Fila</h2>
+    <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila">
     <div id="fila" class="fila"></div>
 
     <h2>Já rolaram</h2>
@@ -382,8 +383,24 @@
       const novo = alvo.querySelector(`.pedido[data-id="${focoId}"]`);
       if (novo) novo.focus();
     }
+    aplicarFiltroFila();
   }
-
+  // ---- Filtro visual da fila: esconde cards, sem tocar em ordem nem numeração ----
+  // Filtra o DOM, não o array: filaAtual precisa manter os índices reais do ▲▼.
+  let filtroFila = '';
+  function aplicarFiltroFila() {
+    const alvo = document.getElementById('fila');
+    const q = BullaFila.normalizar(filtroFila);
+    alvo.querySelectorAll('.pedido').forEach(card => {
+      if (!q) { card.hidden = false; return; }
+      const info = card.querySelector('.q-info');
+      card.hidden = !BullaFila.normalizar(info ? info.textContent : '').includes(q);
+    });
+  }
+  document.getElementById('busca-fila').addEventListener('input', e => {
+    filtroFila = e.target.value;
+    aplicarFiltroFila();
+  });
   let histMostrando = 10;
   let histAtual = [];
   function renderHist(itens) {
@@ -408,7 +425,7 @@
         </div>
         <div class="hist-lado">
           ${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}
-          <button data-op="devolver" data-id="${p.id}" class="btn-sec">Devolver à fila</button>
+          <button data-op="devolver" data-id="${p.id}" class="btn-sec${devolvendo.has(p.id) ? ' ocupado' : ''}"${devolvendo.has(p.id) ? ' disabled' : ''}>Devolver à fila</button>
         </div>
       </div>`;
     }).join('') + (itens.length > visiveis.length
@@ -417,9 +434,11 @@
     if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
   }
 
-  let operando = false;
+  let operandoFila = false;
+  let operandoHist = false;
   const travados = new Set();
   const expandidos = new Set();
+  const devolvendo = new Set();
   document.getElementById('fila').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-op]');
     if (btn && btn.dataset.op === 'apoiadores') {
@@ -440,8 +459,8 @@
       renderTudo();
       return;
     }
-    if (btn.disabled || operando) return;
-    operando = true;
+    if (btn.disabled || operandoFila) return;
+    operandoFila = true;
     const id = btn.closest('.pedido').dataset.id;
     const op = btn.dataset.op;
     travados.add(id);
@@ -449,7 +468,7 @@
     // A trava sai quando a operação termina, não por relógio fixo: em rede lenta
     // 600 ms liberavam o botão antes do commit e permitiam duplo envio.
     const liberar = () => {
-      operando = false;
+      operandoFila = false;
       travados.delete(id);
       renderTudo();
     };
@@ -540,17 +559,21 @@
       return;
     }
     const btn = e.target.closest('button[data-op="devolver"]');
-    if (!btn || operando) return;
-    operando = true;
-    btn.classList.add('ocupado');
-    btn.disabled = true;
+    if (!btn || operandoHist) return;
+    const idDevolver = btn.dataset.id;
+    if (devolvendo.has(idDevolver)) return;
+    operandoHist = true;
+    devolvendo.add(idDevolver);
+    // O .ocupado vem do Set, não do nó: um renderTudo no meio da operação
+    // recria o botão e o feedback sumiria se a classe vivesse só no elemento.
+    renderHist(histAtual);
     const liberarDevolver = () => {
-      operando = false;
-      btn.classList.remove('ocupado');
-      btn.disabled = false;
+      operandoHist = false;
+      devolvendo.delete(idDevolver);
+      renderHist(histAtual);
     };
     const segurancaDevolver = setTimeout(liberarDevolver, 4000);
-    db.collection('pedidos').doc(btn.dataset.id).update({
+    db.collection('pedidos').doc(idDevolver).update({
       status: 'fila',
       ordem: firebase.firestore.FieldValue.delete(),
       finishedAt: firebase.firestore.FieldValue.delete(),

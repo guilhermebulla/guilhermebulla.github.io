@@ -94,6 +94,7 @@
   let filaPublica = [];
   let aguardandoPosicao = null;
   let barraId = null;
+  let limiteAtingido = false;
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     btnNomeOk.disabled = !campoNome.value.trim();
@@ -151,10 +152,19 @@
   function atualizarContador() {
     const el = document.getElementById('contador-pedidos');
     const chave = normalizar(localStorage.getItem('bullaNome') || '');
-    if (!chave) { el.textContent = ''; el.classList.remove('cheio'); return; }
+    if (!chave) {
+      el.textContent = '';
+      el.classList.remove('cheio');
+      limiteAtingido = false;
+      return;
+    }
     const meus = filaPublica.filter(p => (p.aparelho || '') === APARELHO).length;
-    el.textContent = `Seus pedidos na fila: ${meus} de ${MAX_PEDIDOS_POR_PESSOA}`;
+    // Devolver à fila não confere o limite: o número pode passar de 3.
+    el.textContent = meus > MAX_PEDIDOS_POR_PESSOA
+      ? `Seus pedidos na fila: ${meus} — acima do limite de ${MAX_PEDIDOS_POR_PESSOA}`
+      : `Seus pedidos na fila: ${meus} de ${MAX_PEDIDOS_POR_PESSOA}`;
     el.classList.toggle('cheio', meus >= MAX_PEDIDOS_POR_PESSOA);
+    limiteAtingido = meus >= MAX_PEDIDOS_POR_PESSOA;
   }
 
   // ===== Toast (porta do karaoke) =====
@@ -251,7 +261,7 @@
           `<div class="info"><strong>${esc(p.title)}</strong>` +
           `<span>${esc(p.artist)}</span></div>` +
           `<div class="lado"><span class="pede">${esc(p.requester)}</span>` +
-          `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="Apoiar esta música: ${apoiadores.length} apoio(s)" title="Apoiar esta música">♥ ${apoiadores.length}</button></div>` +
+          `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="${jaApoiei ? 'Retirar seu apoio de ' : 'Apoiar '}${esc(p.title)}: ${apoiadores.length} apoio(s)" title="${jaApoiei ? 'Retirar seu apoio' : 'Apoiar esta música'}">♥ ${apoiadores.length}</button></div>` +
           `</div>`;
         }).join('')
       : '<p class="sub">Nenhum pedido na fila. Seja o primeiro!</p>';
@@ -330,6 +340,11 @@
     const alvo = document.getElementById('resultado');
     const statusBusca = document.getElementById('resultado-status');
     selecionada = null;
+    if (limiteAtingido) {
+      alvo.innerHTML = `<p class="sub">Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar para pedir outra música.</p>`;
+      statusBusca.textContent = 'Limite de pedidos atingido';
+      return;
+    }
     if (q.length < 2) { alvo.innerHTML = ''; statusBusca.textContent = ''; return; }
     if (!catalogo.length) {
       alvo.innerHTML = '<p class="sub">Repertório ainda carregando. Verifique a conexão.</p>';
@@ -364,6 +379,10 @@
   document.getElementById('resultado').addEventListener('click', e => {
     const card = e.target.closest('.musica');
     if (!card || pedindo) return;
+    if (limiteAtingido) {
+      toast(`Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar.`, 'aviso');
+      return;
+    }
     const idx = Number(card.dataset.idx);
     selecionada = { idx, ...catalogo[idx] };
     pedindo = true;
