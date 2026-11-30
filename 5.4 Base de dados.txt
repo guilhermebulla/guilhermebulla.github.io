@@ -1,5 +1,5 @@
 BASE DE DADOS — GUILHERME BULLA (BULLAACOUSTIC)
-Versão 5.4 · 30/11/2026 · Rules publicadas 381b5d0
+Versão 5.5 · 30/11/2026 · Rules publicadas 381b5d0
 Documento técnico correspondente: SITE.md, na raiz do repo do site.
 
 0. ESCOPO DESTE DOCUMENTO
@@ -151,7 +151,8 @@ Inventário. O que existe e para que serve. Não como está construído.
      Filosofia: o show é para todos. O rodízio e o limite existem para que
      ninguém monopolize a noite. O limite é dissuasão social, não cadeado —
      trocar o nome reinicia a contagem e isso é aceito.
-     Pendente: print de celular da versão atual; teste do arquivamento em show
+     Validado no celular de ponta a ponta do lado do convidado em 30/11/2026.
+     Pendente: validação da mesa do músico e teste do arquivamento em show
      real. Detalhe técnico no SITE.md.
 
 14. PENDÊNCIAS
@@ -167,8 +168,9 @@ Inventário. O que existe e para que serve. Não como está construído.
 7. Unificar tokens do conecte-se.css com base.css. Fase futura, com teste
    visual. Não faça sem teste.
 8. App Pedidos e validação visual: a lista vive no SITE.md §13. Aqui ficam só
-   os marcos: print de celular é bloqueante de fechamento visual; arquivamento
-   em show real é o único teste que falta.
+   os marcos: o bloqueio do print de celular caiu em 30/11/2026, com o
+   convidado validado de ponta a ponta. Faltam a mesa do músico e o
+   arquivamento em show real.
 9. Tolerância a erro de digitação na busca: fora por enquanto.
 10. Cache de HTML sem bust. Já se materializou duas vezes. Faça hard refresh
     antes de testar e antes de show. O rodapé é o verificador.
