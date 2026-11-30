@@ -573,8 +573,35 @@ input:disabled {
 /* ===== CABEÇALHO DO CONVIDADO: marca centrada, nome em linha própria ===== */
 .nome-slot {
     display: flex;
+    align-items: center;
     justify-content: center;
+    gap: 8px;
     margin-top: 10px;
+}
+/* Apagar não é confirmar: botão próprio, discreto e separado do ✓. */
+.nome-limpar {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    transform: none;
+}
+.nome-limpar[hidden] { display: none; }
+.nome-limpar:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: transparent;
+    transform: none;
 }
 .nome-slot .topo-nome {
     width: auto;
@@ -737,6 +764,53 @@ body.tem-pos .toast { bottom: 84px; }
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
+/* ===== AJUDA DA ORDEM DA FILA (pedidos.html) ===== */
+.fila-cabecalho h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.info-btn {
+    width: 22px;
+    height: 22px;
+    min-height: 22px;
+    padding: 0;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1;
+    transform: none;
+}
+.info-btn:hover,
+.info-btn[aria-expanded="true"] {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-soft);
+    transform: none;
+}
+.ajuda-fila {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-elevated);
+}
+.ajuda-fila[hidden] { display: none; }
+.ajuda-fila p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .85rem;
+    line-height: 1.45;
+    text-align: left;
+}
 /* ===== "VER MAIS" DO HISTÓRICO (mesa e convidado) ===== */
 .ver-mais {
     display: block;
@@ -748,4 +822,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v26; }
+:root { --build-app-css: v27; }

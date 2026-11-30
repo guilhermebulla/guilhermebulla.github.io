@@ -21,8 +21,9 @@
     <p class="tagline">Pedidos ao vivo — escolha do repertório</p>
     <div class="nome-slot">
       <button type="button" id="btn-nome" class="topo-nome" hidden></button>
+      <button type="button" id="btn-nome-limpar" class="nome-limpar" aria-label="Apagar nome" title="Apagar nome" hidden>×</button>
       <form id="form-nome" class="nome-inline" autocomplete="off">
-        <input id="nome" placeholder="Seu nome" maxlength="40" autocomplete="name" aria-label="Seu nome">
+        <input id="nome" placeholder="Informe seu nome para pedir" maxlength="40" autocomplete="name" aria-label="Seu nome">
         <button type="submit" id="btn-nome-ok" class="nome-ok" aria-label="Confirmar nome" disabled>✓</button>
       </form>
     </div>
@@ -34,8 +35,12 @@
   <input id="busca" placeholder="Buscar música ou artista…" autocomplete="off" aria-label="Buscar música ou artista">
   <p id="resultado-status" class="sub" aria-live="polite"></p>
   <div id="resultado"></div>
-    <h2>Fila agora <span class="contagem" id="fila-count"></span></h2>
-  <p class="sub">Quem já teve mais pedidos concluídos neste show fica para depois. Apoios desempatam. O músico pode ajustar a ordem.</p>
+    <div class="fila-cabecalho">
+      <h2>Fila agora <span class="contagem" id="fila-count"></span> <button type="button" id="btn-ajuda-fila" class="info-btn" aria-label="Como a fila é ordenada" aria-expanded="false" aria-controls="ajuda-fila">?</button></h2>
+      <div id="ajuda-fila" class="ajuda-fila" role="status" hidden>
+        <p>Quem já teve mais pedidos concluídos neste show fica para depois. Apoios desempatam. O músico pode ajustar a ordem.</p>
+      </div>
+    </div>
   <div id="fila-publica"></div>
     <h2>Já rolaram</h2>
   <div id="historico-publico"></div>
@@ -87,14 +92,15 @@
 
   const campoNome = document.getElementById('nome');
   const btnNome = document.getElementById('btn-nome');
+  const btnNomeLimpar = document.getElementById('btn-nome-limpar');
   const formNome = document.getElementById('form-nome');
   const btnNomeOk = document.getElementById('btn-nome-ok');
   const busca = document.getElementById('busca');
+  const resultadoStatus = document.getElementById('resultado-status');
   const MAX_PEDIDOS_POR_PESSOA = 3;
   let filaPublica = [];
   let aguardandoPosicao = null;
   let barraId = null;
-  let limiteAtingido = false;
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     btnNomeOk.disabled = !campoNome.value.trim();
@@ -103,6 +109,14 @@
     atualizarContador();
   });
   campoNome.addEventListener('blur', () => { if (!formNome.hidden) confirmarNome(false); });
+  // No iOS, tocar em área inerte (campo desabilitado, texto) não move o foco e
+  // o blur nunca dispara. O pointerdown no documento fecha isso em qualquer
+  // toque fora do formulário, independente de para onde o foco iria.
+  document.addEventListener('pointerdown', e => {
+    if (formNome.hidden) return;
+    if (e.target.closest('#form-nome')) return;
+    confirmarNome(false);
+  });
   formNome.addEventListener('submit', e => {
     e.preventDefault();
     confirmarNome(true);
@@ -118,16 +132,36 @@
     selecionada = null;
     campoNome.focus();
   });
+  // O ✓ só acende com texto no campo, então "✓ com campo vazio" era inalcançável:
+  // não existia caminho na tela para apagar o nome. O × resolve, e apagar não
+  // se confunde com confirmar.
+  btnNomeLimpar.addEventListener('click', () => {
+    localStorage.removeItem('bullaNome');
+    campoNome.value = '';
+    btnNomeOk.disabled = true;
+    atualizarNomeUI(true);
+    atualizarContador();
+    selecionada = null;
+    campoNome.focus();
+  });
   function atualizarNomeUI(editando) {
     const salvo = (localStorage.getItem('bullaNome') || '').trim();
-    const pronto = !!salvo && !editando;
+    const pronto = !!salvo && !editing;
     if (pronto) campoNome.value = salvo;
     formNome.hidden = pronto;
     btnNome.hidden = !pronto;
+    btnNomeLimpar.hidden = !pronto;
     btnNome.textContent = salvo;
     btnNome.classList.toggle('definido', pronto);
+    // Sem nome confirmado a busca não existe na tela: um campo inerte pedindo
+    // nome, num lugar onde não se digita nome, é ruído. A instrução vive no #nome.
+    busca.hidden = !pronto;
+    resultadoStatus.hidden = !pronto;
     busca.disabled = !pronto;
-    busca.placeholder = pronto ? 'Buscar música ou artista…' : 'Informe seu nome para pedir';
+    if (!pronto) {
+      busca.value = '';
+      document.getElementById('resultado').innerHTML = '';
+    }
   }
 
 
@@ -149,22 +183,33 @@
 
   atualizarNomeUI(false);
 
+  // Identidade do convidado = este aparelho + este nome. Contador, barra de
+  // posição e limite usam a mesma regra, então nunca discordam entre si.
+  function chaveNomeAtual() {
+    return normalizar(localStorage.getItem('bullaNome') || '');
+  }
+  function meusNaFila() {
+    const chave = chaveNomeAtual();
+    if (!chave) return 0;
+    return filaPublica.filter(p =>
+      (p.aparelho || '') === APARELHO && (p.requesterKey || '') === chave).length;
+  }
+  function noLimite() {
+    return meusNaFila() >= MAX_PEDIDOS_POR_PESSOA;
+  }
   function atualizarContador() {
     const el = document.getElementById('contador-pedidos');
-    const chave = normalizar(localStorage.getItem('bullaNome') || '');
-    if (!chave) {
+    if (!chaveNomeAtual()) {
       el.textContent = '';
       el.classList.remove('cheio');
-      limiteAtingido = false;
       return;
     }
-    const meus = filaPublica.filter(p => (p.aparelho || '') === APARELHO).length;
+    const meus = meusNaFila();
     // Devolver à fila não confere o limite: o número pode passar de 3.
     el.textContent = meus > MAX_PEDIDOS_POR_PESSOA
       ? `Seus pedidos na fila: ${meus} — acima do limite de ${MAX_PEDIDOS_POR_PESSOA}`
       : `Seus pedidos na fila: ${meus} de ${MAX_PEDIDOS_POR_PESSOA}`;
     el.classList.toggle('cheio', meus >= MAX_PEDIDOS_POR_PESSOA);
-    limiteAtingido = meus >= MAX_PEDIDOS_POR_PESSOA;
   }
 
   // ===== Toast (porta do karaoke) =====
@@ -273,9 +318,14 @@
   }
   function atualizarBarraPosicao(itens) {
     const barra = document.getElementById('pos-bar');
-    const meus = itens
+    const chave = chaveNomeAtual();
+    // Mesma identidade do contador: este aparelho + este nome. Antes a barra
+    // pegava o primeiro pedido do aparelho, que podia ser de outro nome — foi
+    // o "1º Singular · Julie" do print 3.
+    const meus = chave ? itens
       .map((p, i) => ({ p, pos: i + 1 }))
-      .filter(x => (x.p.aparelho || '') === APARELHO);
+      .filter(x => (x.p.aparelho || '') === APARELHO && (x.p.requesterKey || '') === chave)
+      : [];
     if (!meus.length) {
       barra.hidden = true;
       barra.innerHTML = '';
@@ -340,7 +390,9 @@
     const alvo = document.getElementById('resultado');
     const statusBusca = document.getElementById('resultado-status');
     selecionada = null;
-    if (limiteAtingido) {
+    // Recalcula na hora: a flag global abria janela entre o snapshot que trouxe
+    // o 4º pedido e a atualização do contador — foi o que você viu no print 3.
+    if (noLimite()) {
       alvo.innerHTML = `<p class="sub">Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar para pedir outra música.</p>`;
       statusBusca.textContent = 'Limite de pedidos atingido';
       return;
@@ -379,7 +431,7 @@
   document.getElementById('resultado').addEventListener('click', e => {
     const card = e.target.closest('.musica');
     if (!card || pedindo) return;
-    if (limiteAtingido) {
+    if (noLimite()) {
       toast(`Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar.`, 'aviso');
       return;
     }
@@ -418,6 +470,22 @@
     if (!e.target.closest('button[data-mais="hist"]')) return;
     histMostrando += 10;
     renderHistPublico();
+  });
+  // ===== Ajuda da ordem da fila: um "?" onde antes havia um parágrafo fixo =====
+  const btnAjudaFila = document.getElementById('btn-ajuda-fila');
+  const ajudaFila = document.getElementById('ajuda-fila');
+  btnAjudaFila.addEventListener('click', e => {
+    e.stopPropagation();
+    const abrir = ajudaFila.hidden;
+    ajudaFila.hidden = !abrir;
+    btnAjudaFila.setAttribute('aria-expanded', String(abrir));
+  });
+  // Fecha ao tocar fora. Sem timer de propósito: cronômetro pune quem lê devagar.
+  document.addEventListener('click', e => {
+    if (ajudaFila.hidden) return;
+    if (e.target.closest('#btn-ajuda-fila') || e.target.closest('#ajuda-fila')) return;
+    ajudaFila.hidden = true;
+    btnAjudaFila.setAttribute('aria-expanded', 'false');
   });
   function dadosApoio(nomeApoiador, chave) {
     return {
@@ -509,8 +577,11 @@
         }
         return;
       }
-      const meus = await consultaMeus;
-      if (meus.size >= MAX_PEDIDOS_POR_PESSOA) {
+      // Mesma regra do contador: aparelho + nome. O filtro por nome é em memória
+      // para não exigir índice novo no Firestore.
+      const meus = (await consultaMeus).docs
+        .filter(d => (d.data().requesterKey || '') === chaveNome);
+      if (meus.length >= MAX_PEDIDOS_POR_PESSOA) {
         toast(`Você já tem ${MAX_PEDIDOS_POR_PESSOA} pedidos na fila. Aguarde um deles tocar.`, 'aviso');
         return;
       }
