@@ -26,12 +26,12 @@
         <button type="submit" id="btn-nome-ok" class="nome-ok" aria-label="Confirmar nome" disabled>✓</button>
       </form>
       <span class="tagline" hidden>Peça a sua</span>
+      <span id="contador-pedidos" class="contador-pedidos" aria-live="polite"></span>
     </div>
   </header>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <button type="button" id="pos-bar" class="pos-bar" hidden></button>
   <main>
-  <p id="contador-pedidos" class="contador-pedidos" aria-live="polite"></p>
   <input id="busca" placeholder="Buscar música ou artista…" autocomplete="off" aria-label="Buscar música ou artista">
   <p id="resultado-status" class="sub" aria-live="polite"></p>
   <div id="resultado"></div>
@@ -97,6 +97,8 @@
   const btnNomeOk = document.getElementById('btn-nome-ok');
   const busca = document.getElementById('busca');
   const resultadoStatus = document.getElementById('resultado-status');
+  const resultado = document.getElementById('resultado');
+  const contadorPedidos = document.getElementById('contador-pedidos');
   const nomeSlot = document.getElementById('nome-slot');
   const MAX_PEDIDOS_POR_PESSOA = 3;
   let filaPublica = [];
@@ -148,7 +150,13 @@
     formNome.hidden = pronto;
     btnNome.hidden = !pronto;
     btnNomeLimpar.hidden = !pronto;
-    btnNome.textContent = salvo;
+    // Chip mostra só o primeiro nome: "Maria Alice Araújo da Silva" vira "Maria".
+    // O nome completo continua em localStorage, em #nome e na identidade
+    // (requesterKey) — nada de contador, selo ou limite muda.
+    const primeiroNome = salvo.split(/\s+/)[0] || '';
+    btnNome.textContent = primeiroNome;
+    btnNome.title = salvo;
+    btnNome.setAttribute('aria-label', salvo ? 'Editar nome: ' + salvo : 'Editar nome');
     btnNome.classList.toggle('definido', pronto);
     // Uma classe de estado em vez de :has(). O Safari só passou a suportar :has()
     // em 15.4, e o seletor dependeria de #form-nome[hidden] — dois detalhes de
@@ -161,7 +169,7 @@
     busca.disabled = !pronto;
     if (!pronto) {
       busca.value = '';
-      document.getElementById('resultado').innerHTML = '';
+      resultado.innerHTML = '';
       resultadoStatus.textContent = '';
     }
   }
@@ -200,18 +208,19 @@
     return meusNaFila() >= MAX_PEDIDOS_POR_PESSOA;
   }
   function atualizarContador() {
-    const el = document.getElementById('contador-pedidos');
     if (!chaveNomeAtual()) {
-      el.textContent = '';
-      el.classList.remove('cheio');
+      contadorPedidos.textContent = '';
+      contadorPedidos.classList.remove('cheio');
       return;
     }
     const meus = meusNaFila();
+    // Frase inteira virou parêntese: ao lado de "Peça a sua" o rótulo longo
+    // empurrava a linha e repetia o que o próprio número já diz.
     // Devolver à fila não confere o limite: o número pode passar de 3.
-    el.textContent = meus > MAX_PEDIDOS_POR_PESSOA
-      ? `Seus pedidos na fila: ${meus} — acima do limite de ${MAX_PEDIDOS_POR_PESSOA}`
-      : `Seus pedidos na fila: ${meus} de ${MAX_PEDIDOS_POR_PESSOA}`;
-    el.classList.toggle('cheio', meus >= MAX_PEDIDOS_POR_PESSOA);
+    contadorPedidos.textContent = meus > MAX_PEDIDOS_POR_PESSOA
+      ? `(${meus} — acima do limite)`
+      : `(${meus} de ${MAX_PEDIDOS_POR_PESSOA})`;
+    contadorPedidos.classList.toggle('cheio', meus >= MAX_PEDIDOS_POR_PESSOA);
   }
 
   // ===== Toast (porta do karaoke) =====
@@ -392,14 +401,14 @@
     .then(r => r.json())
     .then(d => { catalogo = d; })
     .catch(() => {
-      document.getElementById('resultado').innerHTML =
+      resultado.innerHTML =
         '<p class="sub">Não foi possível carregar o repertório. Verifique a conexão.</p>';
     });
 
-  document.getElementById('busca').addEventListener('input', e => {
+  busca.addEventListener('input', e => {
     const q = normalizar(e.target.value);
-    const alvo = document.getElementById('resultado');
-    const statusBusca = document.getElementById('resultado-status');
+    const alvo = resultado;
+    const statusBusca = resultadoStatus;
     selecionada = null;
     // Canal único: #resultado-status (aria-live) fala, #resultado só carrega
     // botão clicável. Antes, "sem resultado" gastava três linhas para dizer um
@@ -444,7 +453,7 @@
   });
 
   let pedindo = false;
-  document.getElementById('resultado').addEventListener('click', e => {
+  resultado.addEventListener('click', e => {
     const card = e.target.closest('.musica');
     if (!card || pedindo) return;
     if (noLimite()) {
@@ -593,8 +602,8 @@
         if (ok) {
           const pos = filaPublica.findIndex(p => p.id === pendente.id) + 1;
           toast(`Juntos somos mais! Seu pedido se juntou ao de ${pendente.data().requester}!` + (pos > 0 ? ` Essa música está em ${pos}º na fila.` : ''));
-          document.getElementById('busca').value = '';
-          document.getElementById('resultado').innerHTML = '';
+          busca.value = '';
+          resultado.innerHTML = '';
           selecionada = null;
         }
         return;
@@ -617,9 +626,9 @@
       });
       toast(`Pedido enviado: "${selecionada.musica}". Acompanhe a posição na fila.`);
       aguardandoPosicao = ref.id;
-      document.getElementById('busca').value = '';
-      document.getElementById('resultado').innerHTML = '';
-      document.getElementById('resultado-status').textContent = '';
+      busca.value = '';
+      resultado.innerHTML = '';
+      resultadoStatus.textContent = '';
       selecionada = null;
     } catch (err) {
       console.error('Falha ao enviar pedido:', err);

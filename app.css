@@ -440,12 +440,15 @@ h2 .contagem {
 .pedido[hidden] { display: none; }
 
 /* ===== CONTADOR DE PEDIDOS DO CONVIDADO (pedidos.html) ===== */
+/* Item da linha do chip: sem margem própria e sem altura reservada. Vazio,
+   :empty o retira do fluxo — antes ele reservava 1.2em em toda tela sem nome. */
 .contador-pedidos {
-    font-size: .85rem;
+    font-size: .75rem;
     color: var(--text-muted);
-    margin: -4px 0 12px 2px;
-    min-height: 1.2em;
+    margin: 0;
+    white-space: nowrap;
 }
+.contador-pedidos:empty { display: none; }
 .contador-pedidos.cheio { color: var(--warn); }
 
 /* ===== RESULTADO DA BUSCA COMO BOTÃO (acessibilidade) ===== */
@@ -723,20 +726,30 @@ input:disabled {
    width:auto em botão, dentro de container absoluto sem width, que colapsou o
    chip a um círculo em 30/11. O × desaparece: apagar nome com o cabeçalho
    comprimido é toque acidental à espera de acontecer. */
+/* O slot passa a ocupar a largura toda e distribui: chip à esquerda, contador
+   na borda direita. As bordas (left + right) continuam definindo a caixa —
+   nada depende de shrink-to-fit. Os filhos do meio (×, form, tagline) estão
+   ocultos, então space-between só move chip e contador. */
 .app-header.encolhido .nome-slot {
     position: absolute;
     top: 50%;
     left: 8px;
-    right: calc(50% + 56px);
+    right: 8px;
     transform: translateY(-50%);
     margin-top: 0;
     max-width: none;
     height: 24px;
-    justify-content: flex-start;
+    flex-wrap: nowrap;
+    justify-content: space-between;
 }
 .app-header.encolhido .nome-slot .topo-nome {
-    width: 100%;
-    max-width: 100%;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: calc(50% - 64px);
+}
+.app-header.encolhido .nome-slot .contador-pedidos {
+    flex: none;
+    font-size: .7rem;
 }
 /* A tagline não sobrevive ao encolhido: display:inline do estado .pronto vence
    o max-height:0 da regra .app-header.encolhido .tagline. Precisa de none. */
@@ -899,4 +912,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v29; }
+:root { --build-app-css: v30; }
