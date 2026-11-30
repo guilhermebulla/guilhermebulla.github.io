@@ -172,28 +172,6 @@
   // Sem isso, a mesa só descobre pedido novo se o músico olhar a tela.
   let idsConhecidos = null;
   let audioCtx = null;
-  // ===== Tela sempre ativa (Screen Wake Lock) =====
-  // Sem isso a tela apaga, a aba é suspensa e o pedido novo chega mudo: bipe e
-  // vibração só existem enquanto a página está viva. Não substitui hard refresh.
-  let travaTela = null;
-  async function manterTelaAtiva() {
-    if (!('wakeLock' in navigator)) return;              // Firefox/Safari antigo: sem suporte
-    if (document.visibilityState !== 'visible') return;  // o sistema recusa fora de foco
-    if (travaTela !== null) return;                      // já está segura
-    try {
-      travaTela = await navigator.wakeLock.request('screen');
-      // O sistema solta a trava sozinho ao trocar de aba ou minimizar.
-      // Por isso o re-request abaixo, no visibilitychange.
-      travaTela.addEventListener('release', () => { travaTela = null; });
-    } catch (err) {
-      // Safari exige gesto do usuário e recusa sem ele. Silencioso de propósito:
-      // o aviso visual e a vibração continuam funcionando.
-      console.warn('Wake Lock recusado:', err.name);
-    }
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') manterTelaAtiva();
-  });
   document.addEventListener('click', () => {
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
