@@ -1,9 +1,24 @@
 BASE DE DADOS — GUILHERME BULLA (BULLAACOUSTIC)
-Versão 5.3 · 30/11/2026 · referência de código: ff62bef · Rules 381b5d0
+Versão 5.4 · 30/11/2026 · Rules publicadas 381b5d0
+Documento técnico correspondente: SITE.md, na raiz do repo do site.
 
-Escopo: identidade, posicionamento, decisões e pendências de negócio.
-Este arquivo NÃO descreve código. Código é o SITE.md do repo.
-Se um fato aparecer nos dois arquivos, um deles está errado.
+0. ESCOPO DESTE DOCUMENTO
+Este arquivo é contexto de realidade profissional: identidade, carreira,
+oferta, contatos, filosofia de produto e pendências de negócio.
+Não descreve código. Código é o SITE.md.
+
+Teste de classificação, para cada linha:
+  "Se o repo fosse reescrito do zero amanhã, isto continuaria verdadeiro?"
+  Sim → aqui.  Não → SITE.md.
+
+Consequências do teste:
+- SHA, histórico de commits e changelog ficam fora deste arquivo.
+- Versões de arquivo, cache, Rules, índices, coleções, travas e nomes de
+  função ficam fora deste arquivo.
+- O ecossistema GitHub entra apenas até o limite informativo: o que existe,
+  para que serve, quem acessa. Nunca como ele está implementado.
+- Um fato aparece em UM documento. No outro vai ponteiro: "ver SITE.md §N".
+
 Redação: Simplified Technical English em ~80% do texto.
 Frases curtas. Voz ativa. Presente. Uma ideia por frase.
 
@@ -20,7 +35,11 @@ Família: casado; filhos Bernardo (9º ano) e Ângelo
 - Corrija o dono quando ele for modesto ou defensivo sobre a carreira.
 - Tom profissional, sem rodeios.
 - Altere código ESTRITAMENTE conforme o pedido (regra 24/06/2026).
-- Toda afirmação técnica exige leitura no SHA, não memória.
+- Toda afirmação técnica exige leitura no SITE.md, não memória.
+- Antes de propor decisão de produto do app, leia o SITE.md §12. Decisão
+  fechada não se reabre sem pedido explícito do dono.
+- As Rules do Firestore publicadas no repo são a verdade do console. Não peça
+  conferência no console.
 - Quando a conversa ficar longa, avise e proponha atualizar os documentos
   vivos antes de continuar.
 - No fim de conversa produtiva, pergunte o que registrar neste arquivo.
@@ -59,11 +78,11 @@ Regra geográfica: itinerância sempre ampla. Nunca fixe cidade em material
 público. Exceção: depoimento de cliente pode citar cidade como prova social.
 
 6. REPERTÓRIO
-- Fonte única: repertorio.json no repo do site (~1.330 músicas).
+- Cerca de 1.330 músicas, em arquivo único no repo do site.
 - json-setlist.txt é obsoleto. Nunca cite nem anexe.
 - Para o público: "mais de 1.200 músicas".
 - Editor: repo privado editor-repertorio. Encerrado e funcional. Grava no site
-  e espelha no karaokê. Sincronia provada por blob SHA.
+  e espelha no karaokê.
 - Categorias: MPB, Pop/Rock Nacional, Pop/Rock Internacional,
   Soul/R&B/Reggae, Rap, Disco, Bossa Nova, Forró, Punk.
 - Gospel: removido por laicidade profissional.
@@ -111,14 +130,14 @@ E-mail: bullaacoustic@gmail.com
 NF: MEI/CNPJ próprio
 
 12. ECOSSISTEMA GITHUB
-- guilhermebulla.github.io (público): portfólio, app Pedidos ao vivo
-  (pedidos.html, mesa.html, Firestore), repertório navegável e conecte-se
-  (QR impresso).
+Inventário. O que existe e para que serve. Não como está construído.
+- guilhermebulla.github.io (público): portfólio, app Pedidos ao vivo,
+  repertório navegável e conecte-se (QR impresso).
 - guilhermebulla/karaoke (público): kit local offline de karaokê.
 - editor-repertorio (privado): encerrado e funcional. Fora da mesa de trabalho.
 - Perfil: campos preenchidos e repo de perfil com README-mestre do ecossistema.
 - Documentação técnica: SITE.md na raiz do repo do site.
-  Qualquer tarefa técnica começa por ele, com fetch.
+  Qualquer tarefa técnica começa por ele.
 
 13. PROJETOS
 13.1 QR para shows: página /conecte-se ativa. O primeiro botão abre o app de
@@ -126,93 +145,51 @@ NF: MEI/CNPJ próprio
      Pendência: porta-acrílico em L, A5 vertical, cristal, e teste in loco.
 13.2 Favicon (25/11/2026): redesenhado e aplicado nas cinco páginas.
      Design "anel duplo", alternativa C, aprovado após teste visual.
-     Detalhe técnico no SITE.md.
 13.3 App Pedidos ao vivo: em produção e estável.
-     Entregue no ciclo: config do Firebase unificada no fila.js v7 com guarda
-     contra mistura de cache; Wake Lock na mesa; aviso sonoro e por vibração de
-     pedido novo; desfazer em Tocada e Pular; travas liberadas no término;
-     guarda de re-render com restauração de foco; zona de perigo isolando
-     "Iniciar novo show"; encerrarShow idempotente; sessão caída sem recarregar;
-     chevron nos cards compactos; truncamento de nome longo; consultas do
-     pedido em paralelo; digitação do nome sem re-render da fila.
-     Provado em produção: índice de shows em show/{numero} (shows 1 e 2
-     indexados), bipe e vibração, desfazer.
-     Pendente: carimbo do rodapé por document.lastModified; print de celular;
-     teste do arquivamento em show real; migrar apoio para aparelho.
-     Estado técnico completo: SITE.md.
+     O que é: o convidado pede música pelo celular e o músico opera a fila ao
+     vivo. Não é player. O músico canta.
+     Filosofia: o show é para todos. O rodízio e o limite existem para que
+     ninguém monopolize a noite. O limite é dissuasão social, não cadeado —
+     trocar o nome reinicia a contagem e isso é aceito.
+     Pendente: print de celular da versão atual; teste do arquivamento em show
+     real. Detalhe técnico no SITE.md.
 
 14. PENDÊNCIAS
 1. Porta-acrílico do QR Code: formato L, A5 vertical, cristal.
-2. Definir meta de faturamento mensal com shows.
-3. Plano de prospecção de shows para os próximos 90 dias.
+2. Definir meta de faturamento mensal com shows. [LACUNA: sem número desde a 5.2]
+3. Plano de prospecção de shows para os próximos 90 dias. [LACUNA]
 4. Gravação profissional de Numbness, quando as condições permitirem.
 5. sincroniza-repertorio.js nunca foi criado. O kit C:\karaoke não se atualiza
-   sozinho. Paliativo: baixar repertorio.json do site para o kit antes de cada
+   sozinho. Paliativo: baixar o repertório do site para o kit antes de cada
    show. Revisitar quando houver show agendado.
 6. Reprocessar as pendências 6 a 10 do v3.0: prints SSL, toggle de busca,
    separador e patch debug-2. Estado não verificado. Fechar ou cancelar.
 7. Unificar tokens do conecte-se.css com base.css. Fase futura, com teste
    visual. Não faça sem teste.
-8. App Pedidos: a lista técnica vive no SITE.md, seção 13. Aqui ficam só os
-   marcos de decisão:
-   8.1 Carimbo do rodapé por document.lastModified. Última correção de código.
-   8.2 Print de celular da versão atual. Bloqueante de fechamento visual.
-   8.3 Arquivamento em show real, com índice e teste de repetição.
-   8.4 Migrar apoio para aparelho. Não faça antes de show.
+8. App Pedidos e validação visual: a lista vive no SITE.md §13. Aqui ficam só
+   os marcos: print de celular é bloqueante de fechamento visual; arquivamento
+   em show real é o único teste que falta.
 9. Tolerância a erro de digitação na busca: fora por enquanto.
 10. Cache de HTML sem bust. Já se materializou duas vezes. Faça hard refresh
     antes de testar e antes de show. O rodapé é o verificador.
 
-15. DECISÕES REGISTRADAS
-Negócio e produto:
-- Login da mesa por e-mail e senha. Não reabra o PIN.
-- Google, GitHub e anônimo não ativados.
-- Sem drag & drop. Reordenação por ▲▼. Remoção só com confirmação.
-- Sem confirmação antes do pedido.
-- Rodízio por show. A fila encerra entre shows.
-- Duplicidade: mesma música, mesmo nome, mesmo show. Bloqueia mesmo após
-  tocada ou pulada.
-- Apoio: qualquer pessoa apoia qualquer música da fila, inclusive a que pediu.
-  Um por nome normalizado por música por show.
-- Apoio pode ser retirado pelo próprio convidado. Risco aceito.
-- Apoio desempata só no mesmo nível de rodízio. ▲▼ vence sempre.
-- Ao concluir, a ordem manual dos demais pendentes é zerada.
-- Devolver à fila mantém contouRodizio e manda ao fim do nível. Não confere o
-  limite de 3.
-- Falha de carga da fila e dos apoios é visível ao usuário.
-- Resultado da busca em região de status. Coração em aria-pressed.
-- Música já pedida por outra pessoa vira apoio. Repetir o próprio pedido é
-  bloqueado.
-- Busca e nome ignoram acento e caixa. Sem tolerância a erro de digitação.
-- "Já rolaram" aparece na fila pública, com nomes.
-- Selo "VOCÊ" em vertical, ao lado do número.
-- Remover pedido apaga os apoios em lote.
-- Rótulo "Now" no card 1. "Próxima" foi revertido.
-- Shows anteriores só leitura.
-- Rules do repo são a verdade do console. Não exija conferência no console.
-- aparelho para limite e barra de posição. Nome para exibição e selo.
-- Arquivamento grava arquivado true em lotes de 450 antes de show/atual
-  avançar. Pendentes recebem 'encerrada'. Idempotente.
-- Limite de 3 pendentes por aparelho, não por nome.
-- aparelho nas Rules: opcional, string de 8 a 64, validada por aparelhoOk().
-- Nome em pílula no cabeçalho. Blur vazio cancela e preserva o nome.
-- Cabeçalho sticky encolhe com scrollY > 40.
-- Cards compactos com chevron da linha 2.
-- "♥ N" na mesa abre toast com até 5 nomes.
-- Os três índices compostos foram confirmados em console e exercitados em
-  produção. Nenhum precisou ser criado.
-- Título da fila da mesa mostra o número do show.
-- (29/11/2026) Fim do bump manual de versão. Não reintroduza ?v=N.
-- (30/11/2026) Nenhum carimbo manual no rodapé. Data do HTML via
-  document.lastModified.
-- (30/11/2026) Config do Firebase só no fila.js v7. As telas consomem
-  BullaFila.db e abortam com aviso se faltar.
-- (30/11/2026) Wake Lock na mesa, não no convidado.
-- (30/11/2026) Desfazer em Tocada e Pular, com janela de 8 s.
-- (30/11/2026) Travas liberadas no finally, com rede de 4 s. Não volte a 600 ms.
-- (30/11/2026) Sessão caída não recarrega a página.
-- (30/11/2026) Cancelar o próprio pedido está fora. Exigiria login anônimo.
-- (30/11/2026) ANTES sempre literal, nunca em prosa. Duas declarações let
-  duplicadas derrubaram a mesa em 29/11 e 30/11.
+15. DECISÕES DE PRODUTO (o porquê)
+Mecânica, campos, Rules e estados: SITE.md §6, §7 e §12.
+Aqui fica apenas a intenção.
+
+- O rodízio existe para distribuir a noite, não para punir quem pediu.
+- O limite de 3 pendentes é dissuasão social. Não é cadeado. Burlar trocando
+  de nome é aceito: o custo de impedir seria transformar o app em fiscal.
+- Apoiar é gesto de cortesia. Não vale mais que a ordem manual do músico.
+- Devolver à fila não confere o limite: o músico tem a palavra final sobre o
+  próprio palco.
+- Duplicidade bloqueada mesmo após tocada: ninguém pede duas vezes a mesma
+  música na mesma noite.
+- Login do músico por e-mail e senha. Não reabra o PIN.
+- Google, GitHub e login anônimo não ativados.
+- "Já rolaram" é público e mostra nomes. Serve para o convidado ver que a fila
+  anda, não para vigiar ninguém.
+- Cancelar o próprio pedido está fora: exigiria login anônimo no convidado e
+  isso muda a natureza do app.
 
 FIM DO DOCUMENTO
