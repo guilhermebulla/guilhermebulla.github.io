@@ -56,15 +56,18 @@
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
-  // Único dado manual: o carimbo do deploy (AAAA-MM-DD HH:MM). NÃO é hash de commit:
-  // um arquivo não pode conter o hash do commit que o cria. Atualizar a cada commit que altere este HTML.
-  // app.css e fila.js declaram a própria versão dentro de si — nunca editar aqui.
+  // Nenhum dado manual: data do HTML via document.lastModified, versão do CSS via
+  // --build-app-css, versão do JS via BullaFila.versao. Nada a bumpar em commit.
   window.addEventListener('load', () => {
     const cssVer = getComputedStyle(document.documentElement)
       .getPropertyValue('--build-app-css').trim() || 'app.css sem versão (cache?)';
     const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
+    const htmlVer = document.lastModified
+      ? new Date(document.lastModified).toLocaleString('pt-BR',
+          { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      : 'sem data';
     document.getElementById('build').textContent =
-      'build 2026-11-29 23:45 · app.css ' + cssVer + ' · fila.js ' + jsVer;
+      'html ' + htmlVer + ' · app.css ' + cssVer + ' · fila.js ' + jsVer;
   });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
