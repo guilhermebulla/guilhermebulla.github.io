@@ -363,8 +363,13 @@
       // força a apresentação em texto — sem ele o iOS usa a variante emoji
       // (vermelha, tamanho próprio, imune ao CSS). Mesma solução do apoio-count.
       const coracaoMini = compacto
-        ? ` · <span class="apoio-mini" title="${nApoios} apoio(s)" aria-label="${nApoios} apoio(s)">\u2665\uFE0E ${nApoios}</span>`
+        ? ` <span class="apoio-mini" title="${nApoios} apoio(s)" aria-label="${nApoios} apoio(s)">\u2665\uFE0E ${nApoios}</span>`
         : '';
+      // Recolhido: três linhas (música, artista, quem pediu + apoios).
+      // Expandido: uma linha só, "artista · solicitante".
+      const meta = compacto
+        ? `<span>${esc(p.artist)}</span><span>${esc(p.requester)}${coracaoMini}</span>`
+        : `<span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b></span>`;
       // Expandido: o coração sai da linha e sobe para o topo da coluna da direita.
       const coracaoRail = compacto ? '' :
         `<button type="button" class="ver-apoios" data-op="apoiadores" data-id="${p.id}" aria-label="Ver quem apoiou esta música (${nApoios})">\u2665\uFE0E ${nApoios}</button>`;
@@ -380,7 +385,7 @@
         </div>
         <div class="q-info">
           <strong>${esc(p.title)}</strong>
-          <span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b>${coracaoMini}</span>
+          ${meta}
           <div class="acoes">
             <button data-op="pulada" class="btn-sec">Pular</button>
             <button data-op="tocada">Tocada</button>

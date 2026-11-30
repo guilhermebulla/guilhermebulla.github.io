@@ -354,7 +354,9 @@ h2 .contagem {
     pointer-events: none;
 }
 .pedido.agora .q-info > strong { font-size: 1.15rem; }
-.pedido.agora .q-info > span { font-size: .95rem; }
+/* Sobre o fundo dourado suave, o cinza do --text-muted lava a leitura. A linha
+   secundária sobe para --text; o solicitante continua dourado e é o destaque. */
+.pedido.agora .q-info > span { font-size: .95rem; color: var(--text); }
 .pedido.agora .solicitante { font-size: 1rem; }
 .solicitante { color: var(--gold); font-weight: 600; font-style: normal; }
 .pedido .q-col {
@@ -413,20 +415,26 @@ h2 .contagem {
 .pedido .q-info {
     flex: 1;
     min-width: 0;
+    /* Coluna esticada: título no teto, ações na base. Como a coluna ▲/nº/▼ é
+       quem define a altura do card, o rodapé das ações passa a coincidir com a
+       base do ▼ e o título começa na linha do ▲. Antes o bloco inteiro ficava
+       centrado e sobrava espaço morto em cima e embaixo. */
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
 }
 .pedido .acoes {
     display: flex;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: auto;
+    padding-top: 8px;
 }
-.pedido .acoes > button {
-    flex: 1;
-    width: auto;
-    min-height: 44px;
-    padding: 10px;
-    font-size: .95rem;
-    transform: none;
-}
+/* O card passou a usar a altura inteira (P2): sobra espaço para o corpo crescer.
+   .agora e .compacto têm regras próprias e vencem por especificidade/ordem. */
+.pedido .q-info > strong { font-size: 1.05rem; }
+.pedido .q-info > span { font-size: .9rem; }
+/* Tocada é a ação primária: mais larga que Pular, no mesmo eixo. */
+.pedido .acoes > button[data-op="tocada"] { flex: 1.4; }
 /* Tocada é a ação primária: mais larga que Pular, no mesmo eixo. */
 .pedido .acoes > button[data-op="tocada"] { flex: 1.4; }
 .pedido .acoes > button:hover { transform: none; }
@@ -652,7 +660,11 @@ input:disabled {
     gap: 6px;
     margin-left: 6px;
     padding-left: 6px;
-    border-left: 1px solid var(--border);
+    /* Zona de navegação tintada. Não é cor nova: é o --gold do base.css com
+       alfa, mesmo mecanismo do --gold-soft (.12). Sobre #1a1a1a resulta em
+       ~#221f1a — creme quente que pertence à família dourada do projeto. */
+    background: rgba(212, 168, 83, 0.05);
+    border-left: 1px solid rgba(212, 168, 83, 0.28);
 }
 /* Recolhido: sem divisória e com o expandir centrado — o card é baixo demais
    para sustentar uma linha vertical. */
@@ -695,8 +707,18 @@ input:disabled {
     height: 28px;
     font-size: .85rem;
 }
+/* Card recolhido: três linhas fixas — música, artista, quem pediu + apoios.
+   Altura igual para todos porque o conteúdo é determinístico e cada linha
+   trunca em vez de quebrar. line-height 1.5 evita que o card infle. */
+.pedido.compacto .q-info > strong,
+.pedido.compacto .q-info > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .pedido.compacto .q-info > strong { font-size: .95rem; }
-.pedido.compacto .q-info > span { font-size: .8rem; }
+.pedido.compacto .q-info > span { font-size: .8rem; line-height: 1.5; }
 .pedido.compacto .acoes { display: none; }
 .pedido.compacto > button.lixeira { display: none; }
 .pedido.compacto .q-info { padding-right: 0; }
@@ -967,12 +989,16 @@ body.tem-pos .toast { bottom: 84px; }
 .btn-perigo:hover { background: rgba(220, 38, 38, 0.12); }
 
 /* ===== AJUDA DA ORDEM DA FILA (pedidos.html) ===== */
-.fila-cabecalho h2 {
+/* O "?" saiu de dentro do h2: o leitor de tela anunciava "Fila agora, botão".
+   O wrapper assume o flex e as margens; o h2 fica limpo. Mesmo padrão do
+   .fila-topo da mesa. */
+.fila-cabecalho-topo {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    margin: 28px 0 12px;
 }
+.fila-cabecalho-topo h2 { margin: 0; }
 .info-btn {
     width: 22px;
     height: 22px;
@@ -1024,4 +1050,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v32; }
+:root { --build-app-css: v33; }
