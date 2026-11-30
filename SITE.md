@@ -1,6 +1,6 @@
 # SITE.md — estado técnico do repositório BullaAcoustic
 
-Base: commit 6c1b692 · 30/11/2026 11:15 UTC · Rules publicadas 381b5d0
+Base: commit 052fab8 · 30/11/2026 11:25 UTC · Rules publicadas 381b5d0
 Repo: guilhermebulla/guilhermebulla.github.io (main = site publicado)
 Este arquivo descreve só o código. Negócio, carreira e posicionamento: base 5.2.
 Se o código divergir daqui, o código vence. Corrija este arquivo.
@@ -17,7 +17,8 @@ Redação: Simplified Technical English. Termos técnicos ficam literais.
   da função. Um identificador inexistente só estoura quando o caminho é
   percorrido: `a && !b` esconde o erro até o primeiro caso em que `a` é true.
   Em 30/11, `!editing` no lugar de `!editando` derrubou a tela inteira para todo
-  convidado com nome salvo, e passou no teste em aba anônima.
+  convidado com nome salvo, e passou no teste em aba anônima. Teste com estado
+  salvo, não só com estado limpo.
 - Erro em produção: peça a saída do F12. Print antigo não prova o estado atual.
 - O dono faz os commits. A IA não escreve no repo.
 - Chave de API, senha e UID nunca saem de print. Confira por Ctrl+F.
@@ -49,7 +50,7 @@ Fonte: base.css. Não invente hex nem fontes.
 - Rodapé das duas telas: lê document.lastModified, --build-app-css e
   BullaFila.versao. Formato: "html DD/MM, HH:MM · app.css vN · fila.js vN".
   Nenhum dado manual. Data velha significa HTML do cache.
-  O display omite o ano: cache de dezembro é indistinguível de janeiro.
+  O display omite o ano e não trata data inválida.
 
 ## 4. Arquivos
 - index.html + index.css + script.js (módulos init*).
@@ -103,7 +104,7 @@ O ID é o nome normalizado. Um apoio por nome por pedido.
 - Leitura: collectionGroup('apoios') com show e arquivado == false, nas duas
   telas.
 - Consequência do ID ser o nome: quem souber o nome de outra pessoa pode retirar
-  aquele apoio. Risco aceito. Migrar para aparelho quebra o toggle — ver §13.3.
+  aquele apoio. Risco aceito. Migrar para aparelho quebra o toggle — ver §13.4.
 
 ## 8. Normalização (normalizar, fila.js)
 NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, colapsa espaços.
@@ -133,8 +134,9 @@ O limite conta por aparelho + nome. Ver §9.
     dispara blur. Um toque fora do #form-nome confirma ou cancela, sempre.
   - Digitar chama só atualizarContador(). Não re-renderiza a fila.
 - Busca oculta sem nome: atualizarNomeUI aplica hidden em #busca e em
-  #resultado-status e limpa #resultado. Um campo inerte pedindo nome, num lugar
-  onde não se digita nome, é ruído. A instrução vive no placeholder do #nome.
+  #resultado-status, limpa #busca e #resultado. Um campo inerte pedindo nome,
+  num lugar onde não se digita nome, é ruído. A instrução vive no placeholder
+  do #nome.
 - Identidade: chaveNomeAtual() devolve normalizar(localStorage.bullaNome).
   meusNaFila() conta filaPublica com aparelho === APARELHO E
   requesterKey === chave. Contador, barra de posição e limite usam a MESMA
@@ -150,10 +152,11 @@ O limite conta por aparelho + nome. Ver §9.
   contador, e o convidado conseguia pesquisar acima do limite.
 - Busca: todos os termos precisam bater, máximo 20 resultados, ignora acento
   e caixa. Anúncio por #resultado-status (aria-live polite).
-- Ajuda da ordem: botão "?" (#btn-ajuda-fila, .info-btn) dentro do h2 de
+- Ajuda da ordem: botão "?" (#btn-ajuda-fila, .info-btn) DENTRO do h2 de
   "Fila agora", com aria-expanded e aria-controls. Abre #ajuda-fila no fluxo,
   não flutuando — um popover sobre o card 1 cobriria a fila no celular.
   Fecha ao tocar fora. Sem timer: cronômetro pune quem lê devagar.
+  Pendência de acessibilidade: mover o botão para fora do h2. Ver §13.5.
 - Ordem de checagem ao escolher música:
   1. Mesma música do mesmo nome no show: "Você já pediu esta música".
      Bloqueia mesmo depois de tocada ou pulada.
@@ -318,10 +321,12 @@ O limite conta por aparelho + nome. Ver §9.
   distingue o dono. Exigiria login anônimo.
 
 ## 13. Pendências (ordem de trabalho)
-1. CORREÇÃO P0: em atualizarNomeUI, trocar `!editing` por `!editando`.
-   Hoje todo convidado com nome salvo recebe ReferenceError e a tela fica sem
-   fila, sem busca e sem listeners. Testar com nome salvo, não em aba anônima.
-2. Retomar o roteiro de validação no item 1.9 (ver §13.5).
+1. Retomar o roteiro de validação visual no item 1.9. Ver §13.5.
+2. Mover o botão "?" para fora do h2 de "Fila agora". Hoje ele está DENTRO do
+   h2, e o leitor de tela anuncia o título com um botão embutido. Movê-lo para
+   irmão do h2, dentro de .fila-cabecalho, mantendo aria-expanded e
+   aria-controls. O CSS .fila-cabecalho h2 já é flex, então o layout não muda.
+   Aguarda decisão do dono.
 3. Testar o arquivamento em show real, incluindo o índice em show/{numero} e a
    repetição após falha. Só existe teste de laboratório.
 4. Migração do apoio para aparelho: NÃO FAZER. O delete do Firestore não carrega
@@ -331,14 +336,11 @@ O limite conta por aparelho + nome. Ver §9.
 5. Três confirm() nativos (remover, sair da mesa, novo show). Bloqueiam a
    thread, não são estilizáveis e no iOS exibem o domínio. Melhoria não
    aprovada.
-6. Botão "?" está dentro do h2 de "Fila agora". Funciona, mas o leitor de tela
-   anuncia o título com um botão embutido. Mover para fora do h2 é melhoria
-   pendente, não aprovada.
-7. resultandoStatus pode reaparecer com texto antigo logo após o nome ser
-   trocado. Cosmético.
+6. Print de celular da versão atual continua sendo o único fechamento visual
+   pendente. Ver §13.5.
 
 ## 13.5 Roteiro de validação visual — retomada em 1.9
-Fase 0 (build) e 1.1–1.8 concluídas em 30/11/2026, na versão 6c1b692.
+Fase 0 (build) e 1.1–1.8 concluídas em 30/11/2026.
 Achados dessas fases já corrigidos: busca oculta sem nome, × de apagar,
 pointerdown para o blur no iOS, contador e barra por aparelho + nome,
 limite recalculado na hora, painel "?".
@@ -363,7 +365,7 @@ Retomar em:
   índice em Shows anteriores e que o filtro da mesa foi limpo.
 
 Regra: print sem a linha do rodapé visível não prova versão e não vale como
-evidência.
+evidência. Teste com estado salvo (nome já gravado), não só em aba anônima.
 
 ## 14. Dívida técnica
 - A mesa tem dois h1 (um em #tela-pin, um em #painel). hidden remove o nó da
@@ -380,10 +382,11 @@ evidência.
   abaixo dos 44 px de conforto de toque. Aceito pelo dono em 28/11/2026.
 - devolvendo é declarado depois de renderHist, que o referencia. Funciona
   porque renderHist só roda em callback assíncrono. Frágil na leitura.
-- O display do rodapé omite o ano e não trata data inválida.
 - latência de propagação: o contador do convidado só muda quando o snapshot
   chega, então responder a uma ação da mesa pode levar alguns segundos em rede
   ruim. Não é defeito; não corrigir com otimização especulativa.
+- resultadoStatus pode reaparecer com texto antigo logo após o nome ser
+  trocado, porque atualizarNomeUI não limpa o parágrafo ao reexibir. Cosmético.
 - app.css sem newline no fim. Espaços à direita em atualizarBarraPosicao() e no
   listener de #pos-bar.
 
