@@ -332,7 +332,11 @@ h2 .contagem {
 /* Fita diagonal no canto superior esquerdo, nos mesmos moldes do selo VOCÊ.
    Fora do fluxo: como item de coluna, ela empurrava o número para baixo do
    centro do card. O texto continua no DOM — leitor de tela lê. */
-.agora-tag {
+/* Prefixo "span" obrigatório: ".pedido span" (0,1,1) é mais específico que
+   ".agora-tag" (0,1,0) e vinha sobrescrevendo cor (cinza) e tamanho (.85rem).
+   Mesma armadilha documentada para span.apoio-count. Igualando a especificidade
+   e vindo depois, esta regra vence. */
+span.agora-tag {
     position: absolute;
     top: 11px;
     left: -40px;
@@ -341,7 +345,7 @@ h2 .contagem {
     background: var(--gold);
     border: 0;
     border-radius: 0;
-    color: #0f0f0f;
+    color: #141414;
     font-size: .55rem;
     font-weight: 700;
     letter-spacing: .6px;
@@ -425,6 +429,7 @@ h2 .contagem {
 }
 .pedido .acoes {
     display: flex;
+    align-items: center;
     gap: 8px;
     margin-top: auto;
     padding-top: 8px;
@@ -456,9 +461,12 @@ h2 .contagem {
     color: var(--danger);
     transform: none;
 }
+/* Ícone em 17px: a lixeira tem a mesma altura (44px) dos botões vizinhos, mas
+   círculo inscrito em 44x44 lê menor que retângulo. O ícone maior fecha a
+   diferença de peso visual sem mexer no alvo de toque. */
 .pedido .acoes > button.lixeira svg {
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
 }
 .pedido .acoes > button.lixeira:hover {
     background: rgba(220, 38, 38, 0.12);
@@ -658,22 +666,24 @@ input:disabled {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-left: 6px;
-    padding-left: 6px;
-    /* Zona de navegação tintada. Não é cor nova: é o --gold do base.css com
-       alfa, mesmo mecanismo do --gold-soft (.12). Sobre #1a1a1a resulta em
-       ~#221f1a — creme quente que pertence à família dourada do projeto. */
+    /* Zona de navegação tintada, sangrando até a borda do card. A margem
+       negativa neutraliza o padding de .pedido (10px 12px) e o padding próprio
+       devolve o respiro interno. border-radius nos cantos direitos acompanha o
+       arredondamento de 8px do card — o tinte não vaza em nenhum estado.
+       Não é cor nova: --gold do base.css com alfa, como o --gold-soft. */
+    margin: -10px -12px -10px 6px;
+    padding: 10px 12px 10px 6px;
     background: rgba(212, 168, 83, 0.05);
     border-left: 1px solid rgba(212, 168, 83, 0.28);
+    border-radius: 0 8px 8px 0;
 }
-/* Recolhido: sem divisória e com o expandir centrado — o card é baixo demais
-   para sustentar uma linha vertical. */
+/* Recolhido: divisória mantida (a zona existe nos três estados). O padding
+   negativo acompanha o padding menor do card compacto (6px 10px). */
 .pedido.compacto .card-lado {
     justify-content: center;
-    border-left: 0;
+    margin: -6px -10px -6px 8px;
+    padding: 6px 10px 6px 8px;
 }
-/* O "Now" não recolhe: a coluna fica só com o coração, e sem divisória. */
-.pedido.agora .card-lado { border-left: 0; }
 /* Card compacto: o coração é leitura, não alvo. Sem caixa de 44px, ele deixa de
    ditar a altura do card recolhido. */
 /* Espelha o span.apoio-count do convidado em escala de card recolhido: borda
@@ -1050,4 +1060,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v33; }
+:root { --build-app-css: v34; }
