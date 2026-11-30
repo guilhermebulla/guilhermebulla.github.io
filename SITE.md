@@ -2,7 +2,7 @@
 
 Base: commit 052fab8 · 30/11/2026 11:25 UTC · Rules publicadas 381b5d0
 Repo: guilhermebulla/guilhermebulla.github.io (main = site publicado)
-Este arquivo descreve só o código. Negócio, carreira e posicionamento: base 5.2.
+Este arquivo descreve só o código. Negócio, carreira e posicionamento: base 5.4.
 Se o código divergir daqui, o código vence. Corrija este arquivo.
 Redação: Simplified Technical English. Termos técnicos ficam literais.
 
@@ -24,6 +24,9 @@ Redação: Simplified Technical English. Termos técnicos ficam literais.
 - Chave de API, senha e UID nunca saem de print. Confira por Ctrl+F.
 - Repo editor-repertorio é privado. Não busque arquivos dele aqui.
 - Atualize documentos vivos só no fim da rodada, a pedido do dono.
+- Escopo: este arquivo é técnico e decisório do repo. Carreira, identidade e
+  oferta vivem na base de dados do profissional. Fato que precise aparecer nos
+  dois é escrito uma vez; no outro vai ponteiro ("ver base §N").
 
 ## 2. Tokens visuais
 Fonte: base.css. Não invente hex nem fontes.
