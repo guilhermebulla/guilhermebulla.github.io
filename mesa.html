@@ -59,12 +59,12 @@
   // Único dado manual: o carimbo do deploy (AAAA-MM-DD HH:MM). NÃO é hash de commit:
   // um arquivo não pode conter o hash do commit que o cria. Atualizar a cada commit que altere este HTML.
   // app.css e fila.js declaram a própria versão dentro de si — nunca editar aqui.
-  document.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('load', () => {
     const cssVer = getComputedStyle(document.documentElement)
-      .getPropertyValue('--build-app-css').trim() || 'sem versão';
+      .getPropertyValue('--build-app-css').trim() || 'app.css sem versão (cache?)';
     const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
     document.getElementById('build').textContent =
-      'build 2026-11-29 23:25 · app.css ' + cssVer + ' · fila.js ' + jsVer;
+      'build 2026-11-29 23:45 · app.css ' + cssVer + ' · fila.js ' + jsVer;
   });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -89,9 +89,26 @@
 
   // Sessão só na aba, igual ao sessionStorage antigo
   auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-
   let filaIniciada = false;
-
+  // ===== Tela sempre ativa (Screen Wake Lock) =====
+  // Sem isso a tela apaga, a aba é suspensa e o pedido novo chega mudo: bipe e
+  // vibração só existem com a página viva. Não substitui o hard refresh.
+  let travaTela = null;
+  async function manterTelaAtiva() {
+    if (!('wakeLock' in navigator)) return;              // Firefox e Safari antigo: sem suporte
+    if (document.visibilityState !== 'visible') return;  // o sistema recusa fora de foco
+    if (travaTela !== null) return;                      // já está segura
+    try {
+      travaTela = await navigator.wakeLock.request('screen');
+      // O sistema solta a trava sozinho ao trocar de aba ou minimizar.
+      travaTela.addEventListener('release', () => { travaTela = null; });
+    } catch (err) {
+      console.warn('Wake Lock recusado:', err.name);
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') manterTelaAtiva();
+  });
   document.getElementById('btn-pin').addEventListener('click', entrar);
   document.getElementById('senha').addEventListener('keydown', e => {
     if (e.key === 'Enter') entrar();
