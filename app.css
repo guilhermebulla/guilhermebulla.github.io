@@ -312,7 +312,6 @@ h2 .contagem {
     flex-shrink: 0;
 }
 .pedido, .musica { display: flex; align-items: flex-start; }
-.musica .num, .pedido .num { color: var(--gold); font-size: .8rem; }
 .pedido > div, .musica > div { flex: 1; min-width: 0; }
 
 /* ===== MESA: CARD DA FILA (ordem ▲▼ à esquerda, remover no canto) ===== */
@@ -521,10 +520,9 @@ h2 .contagem {
 /* .pedido (mesa) fica em flex-start: a coluna ▲/nº/▼ tem empilhamento próprio. */
 #fila-publica .musica { align-items: center; }
 
-/* Coração do próprio pedido: leitura, não ação. Mesmo tamanho do .apoio-btn
-   para o card não mudar de altura entre o seu pedido e o dos outros. */
-/* Dourado como os corações clicáveis, mas com borda neutra: a borda cinza é o
-   sinal de que ali não se toca. O contorno dourado dos outros é o convite. */
+/* Coração do próprio pedido: leitura, não ação. Dourado como os clicáveis, mas
+   com borda neutra — é a borda cinza que diz "aqui não se toca". Mesmo tamanho
+   do .apoio-btn para o card não mudar de altura entre o seu pedido e os outros. */
 span.apoio-count {
     display: flex;
     align-items: center;
@@ -545,7 +543,7 @@ input:disabled {
     opacity: .45;
     cursor: not-allowed;
 }
-/* ===== BOTÃO OCUPADO (feedback por botão durante a trava de 600 ms) ===== */
+/* ===== BOTÃO OCUPADO (feedback durante a trava, liberada no finally com rede de 4 s) ===== */
 .ocupado {
     opacity: .6;
     pointer-events: none;
@@ -615,15 +613,20 @@ input:disabled {
 .nome-slot {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
     gap: 8px;
-    margin-top: 10px;
+    margin-top: 6px;
 }
+/* A tagline só existe quando há nome: sem nome, o placeholder do #nome já
+   instrui e repetir a instrução na linha de cima é ruído. */
+.nome-slot .tagline { display: none; }
+.nome-slot.pronto .tagline { display: inline; }
 /* Apagar não é confirmar: botão próprio, discreto e separado do ✓. */
 .nome-limpar {
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
     padding: 0;
     flex: none;
     display: flex;
@@ -644,17 +647,26 @@ input:disabled {
     background: transparent;
     transform: none;
 }
+/* Mesmo formato no aberto e no encolhido: o que muda é só a caixa que o contém.
+   Uma regra para o chip, uma para o posicionamento — antes havia duas cópias. */
 .nome-slot .topo-nome {
+    display: block;
     width: auto;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 6px 16px;
+    max-width: 60%;
+    height: 24px;
+    min-height: 24px;
+    padding: 0 10px;
+    overflow: hidden;
     background: transparent;
     color: var(--gold);
     border: 1px solid var(--gold);
     border-radius: 100px;
-    font-size: .85rem;
+    font-size: .8rem;
     font-weight: 600;
+    line-height: 24px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     transform: none;
 }
 .nome-slot .topo-nome[hidden] { display: none; }
@@ -706,18 +718,11 @@ input:disabled {
     margin: 0;
     overflow: hidden;
 }
-/* Encolhido: o nome sai da faixa central, vai para o canto superior esquerdo,
-   encolhe e corta com "…". O × desaparece — apagar nome com o cabeçalho
-   comprimido é toque acidental à espera de acontecer. Volta ao rolar para cima. */
 /* Encolhido: o chip ocupa a faixa livre à esquerda do logo, centrado na mesma
-   linha de altura. A largura é metade do cabeçalho menos a metade do logo, então
-   o chip nunca avança sobre "BullaAcoustic" e nunca transborda por baixo.
-   min-height 24px é o mínimo AA de alvo de toque — passa sem empurrar a caixa. */
-/* Largura definida pelos dois lados (left + right), nunca por shrink-to-fit.
-   right = metade do cabeçalho + metade do logo + folga, então o chip termina
-   antes de "BullaAcoustic" em qualquer largura de tela. O filho em width:100%
-   obriga o botão a ocupar a caixa — foi o width:auto em botão, dentro de
-   container absoluto sem width, que colapsou o chip a um círculo. */
+   linha. Largura definida por left + right, nunca por shrink-to-fit — foi o
+   width:auto em botão, dentro de container absoluto sem width, que colapsou o
+   chip a um círculo em 30/11. O × desaparece: apagar nome com o cabeçalho
+   comprimido é toque acidental à espera de acontecer. */
 .app-header.encolhido .nome-slot {
     position: absolute;
     top: 50%;
@@ -730,19 +735,12 @@ input:disabled {
     justify-content: flex-start;
 }
 .app-header.encolhido .nome-slot .topo-nome {
-    display: block;
     width: 100%;
     max-width: 100%;
-    height: 24px;
-    min-height: 24px;
-    padding: 0 10px;
-    overflow: hidden;
-    font-size: .8rem;
-    line-height: 24px;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
+/* A tagline não sobrevive ao encolhido: display:inline do estado .pronto vence
+   o max-height:0 da regra .app-header.encolhido .tagline. Precisa de none. */
+.app-header.encolhido .nome-slot .tagline { display: none; }
 .app-header.encolhido .nome-slot .topo-nome[hidden] { display: none; }
 .app-header.encolhido .nome-slot .nome-limpar { display: none; }
 /* ===== BARRA DE POSIÇÃO DO CONVIDADO (pedidos.html) ===== */

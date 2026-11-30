@@ -18,14 +18,14 @@
 <body>
   <header class="app-header">
     <h1 class="logo">Bulla<span>Acoustic</span></h1>
-    <p class="tagline">Pedidos ao vivo — escolha do repertório</p>
-    <div class="nome-slot">
+    <div class="nome-slot" id="nome-slot">
       <button type="button" id="btn-nome" class="topo-nome" hidden></button>
       <button type="button" id="btn-nome-limpar" class="nome-limpar" aria-label="Apagar nome" title="Apagar nome" hidden>×</button>
       <form id="form-nome" class="nome-inline" autocomplete="off">
         <input id="nome" placeholder="Informe seu nome para pedir" maxlength="40" autocomplete="name" aria-label="Seu nome">
         <button type="submit" id="btn-nome-ok" class="nome-ok" aria-label="Confirmar nome" disabled>✓</button>
       </form>
+      <span class="tagline" hidden>Peça a sua</span>
     </div>
   </header>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -97,6 +97,7 @@
   const btnNomeOk = document.getElementById('btn-nome-ok');
   const busca = document.getElementById('busca');
   const resultadoStatus = document.getElementById('resultado-status');
+  const nomeSlot = document.getElementById('nome-slot');
   const MAX_PEDIDOS_POR_PESSOA = 3;
   let filaPublica = [];
   let aguardandoPosicao = null;
@@ -124,11 +125,7 @@
   btnNome.addEventListener('click', () => {
     campoNome.value = '';
     btnNomeOk.disabled = true;
-    atualizarNomeUI(true);
-    // Ao editar o nome, a busca desabilita mas os resultados antigos continuavam clicáveis
-    document.getElementById('busca').value = '';
-    document.getElementById('resultado').innerHTML = '';
-    document.getElementById('resultado-status').textContent = '';
+    atualizarNomeUI(true);   // limpa #busca, #resultado e #resultado-status
     selecionada = null;
     campoNome.focus();
   });
@@ -153,6 +150,10 @@
     btnNomeLimpar.hidden = !pronto;
     btnNome.textContent = salvo;
     btnNome.classList.toggle('definido', pronto);
+    // Uma classe de estado em vez de :has(). O Safari só passou a suportar :has()
+    // em 15.4, e o seletor dependeria de #form-nome[hidden] — dois detalhes de
+    // implementação acoplados a um efeito visual.
+    nomeSlot.classList.toggle('pronto', pronto);
     // Sem nome confirmado a busca não existe na tela: um campo inerte pedindo
     // nome, num lugar onde não se digita nome, é ruído. A instrução vive no #nome.
     busca.hidden = !pronto;
