@@ -318,6 +318,10 @@ h2 .contagem {
 .pedido {
     position: relative;
     padding: 10px 12px;
+    /* ▲/nº/▼ centrados no eixo do card. Vale para o compacto (setas lado a lado)
+       e para o expandido (setas empilhadas): a coluna é maior que o texto ao lado
+       e cresce para baixo se o alinhamento ficar no topo. */
+    align-items: center;
 }
 .pedido.agora {
     border-color: var(--gold);
@@ -385,7 +389,6 @@ h2 .contagem {
 .pedido .q-info {
     flex: 1;
     min-width: 0;
-    padding-right: 48px;
 }
 .pedido .acoes {
     display: flex;
@@ -400,11 +403,14 @@ h2 .contagem {
     font-size: .95rem;
     transform: none;
 }
+/* Tocada é a ação primária: mais larga que Pular, no mesmo eixo. */
+.pedido .acoes > button[data-op="tocada"] { flex: 1.4; }
 .pedido .acoes > button:hover { transform: none; }
-.pedido > button.lixeira {
-    position: absolute;
-    top: 2px;
-    right: 2px;
+/* Lixeira dentro da linha de ação. Deixou de ser absoluta: o canto superior
+   direito do card é hoje território exclusivo do expandir. flex:none impede
+   que ela estique como Tocada e Pular. */
+.pedido .acoes > button.lixeira {
+    flex: none;
     width: 44px;
     height: 44px;
     min-height: 44px;
@@ -418,11 +424,11 @@ h2 .contagem {
     color: var(--danger);
     transform: none;
 }
-.pedido > button.lixeira svg {
+.pedido .acoes > button.lixeira svg {
     width: 15px;
     height: 15px;
 }
-.pedido > button.lixeira:hover {
+.pedido .acoes > button.lixeira:hover {
     background: rgba(220, 38, 38, 0.12);
     transform: none;
 }
@@ -432,11 +438,30 @@ h2 .contagem {
 }
 /* ===== FILTRO DA FILA DA MESA ===== */
 /* hidden sozinho não funciona aqui: .pedido tem display:flex e vence a UA. */
+/* ===== TÍTULO DA FILA + LUPA DO FILTRO (mesa.html) ===== */
+/* A lupa fica FORA do h2: render() reescreve #fila-titulo.innerHTML a cada
+   snapshot e destruiria qualquer botão colocado dentro dele. */
+.fila-topo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 28px 0 12px;
+}
+.fila-topo h2 { margin: 0; }
+.lupa-btn svg { width: 12px; height: 12px; }
+.lupa-btn.ativo {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-soft);
+}
+/* 16px cravado, não 1rem: é o limiar abaixo do qual o Safari iOS dá zoom
+   automático no campo. O zoom era a causa do scroll horizontal, não o Enter. */
 .busca-fila {
     margin: 0 0 8px;
     padding: 10px 14px;
-    font-size: .9rem;
+    font-size: 16px;
 }
+.busca-fila[hidden] { display: none; }
 .pedido[hidden] { display: none; }
 
 /* ===== CONTADOR DE PEDIDOS DO CONVIDADO (pedidos.html) ===== */
@@ -579,6 +604,18 @@ input:disabled {
     transform: none;
 }
 .pedido .ver-apoios:hover { background: var(--gold-soft); transform: none; }
+/* Card compacto: o coração é leitura, não alvo. Sem caixa de 44px, ele deixa de
+   ditar a altura do card recolhido. */
+.pedido .apoio-mini {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    color: var(--gold);
+    font-size: .75rem;
+    line-height: 1.6;
+    white-space: nowrap;
+}
 /* ===== MESA: CARD COMPACTO A PARTIR DA LINHA 2 ===== */
 .pedido.compacto {
     padding: 6px 10px;
@@ -601,17 +638,34 @@ input:disabled {
 .pedido.compacto .acoes { display: none; }
 .pedido.compacto > button.lixeira { display: none; }
 .pedido.compacto .q-info { padding-right: 0; }
-.pedido.compacto .chev {
+/* Expansão do card: botão real, 44x44, sempre no mesmo lugar, nos dois estados.
+   aria-expanded vive no botão, não no card — é ele que a leitora de tela anuncia. */
+.chev-btn {
     flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin: 0 0 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    transform: none;
+}
+.chev-btn:hover { background: var(--gold-soft); transform: none; }
+.chev-btn .chev {
     width: 8px;
     height: 8px;
-    margin: 10px 4px 0 8px;
-    border-right: 2px solid var(--text-muted);
-    border-bottom: 2px solid var(--text-muted);
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
     transition: transform .2s ease;
 }
-.pedido.compacto[aria-expanded="true"] .chev { transform: rotate(-135deg); }
+.chev-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); }
 /* ===== CABEÇALHO DO CONVIDADO: marca centrada, nome em linha própria ===== */
 .nome-slot {
     display: flex;
@@ -849,11 +903,7 @@ body.tem-pos .toast { bottom: 84px; }
     border: 1px solid var(--danger);
 }
 .btn-perigo:hover { background: rgba(220, 38, 38, 0.12); }
-/* ===== FOCO VISÍVEL NO CARD DA MESA (navegação por teclado) ===== */
-.pedido[tabindex]:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 2px;
-}
+
 /* ===== AJUDA DA ORDEM DA FILA (pedidos.html) ===== */
 .fila-cabecalho h2 {
     display: flex;
@@ -912,4 +962,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v30; }
+:root { --build-app-css: v31; }

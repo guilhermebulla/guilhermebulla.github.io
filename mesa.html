@@ -36,9 +36,13 @@
       <h1 class="logo">Bulla<span>Acoustic</span></h1>
       <p class="tagline">Mesa do músico — fila ao vivo</p>
     </header>
-    <h2 id="fila-titulo">Fila</h2>
-    <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila">
+    <div class="fila-topo">
+      <h2 id="fila-titulo">Fila</h2>
+      <button type="button" id="btn-busca-fila" class="info-btn lupa-btn" aria-label="Filtrar a fila" aria-expanded="false" aria-controls="busca-fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></button>
+    </div>
+    <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila" hidden>
     <div id="fila" class="fila"></div>
+    <p id="fila-filtro-vazio" class="vazio" hidden>Nenhum pedido corresponde ao filtro.</p>
 
     <h2>Já rolaram</h2>
     <div id="historico"></div>
@@ -345,15 +349,22 @@
       if (alvo.dataset.html === vazio) return;
       alvo.dataset.html = vazio;
       alvo.innerHTML = vazio;
+      document.getElementById('fila-filtro-vazio').hidden = true;
       return;
     }
     const html = itens.map((p, i) => {
       const compacto = i > 0 && !expandidos.has(p.id);
-      const a11y = i > 0
-        ? ` tabindex="0" aria-expanded="${!compacto}" aria-label="Pedido ${i + 1}: ${esc(p.title)}, de ${esc(p.requester)}. Enter para expandir ou recolher."`
-        : '';
+      const nApoios = apoios[p.id] || 0;
+      // No card recolhido o coração é leitura: sem caixa de 44px ele deixa de
+      // definir a altura do card. Botão de verdade só no expandido.
+      const coracao = compacto
+        ? `<span class="apoio-mini" title="${nApoios} apoio(s)" aria-label="${nApoios} apoio(s)">♥ ${nApoios}</span>`
+        : `<button type="button" class="ver-apoios" data-op="apoiadores" data-id="${p.id}" aria-label="Ver quem apoiou esta música (${nApoios})">♥ ${nApoios}</button>`;
+      // O card "Now" não recolhe: não tem chevron.
+      const expandir = i === 0 ? '' :
+        `<button type="button" class="chev-btn" data-op="toggle" aria-expanded="${!compacto}" aria-label="${compacto ? 'Expandir' : 'Recolher'} o pedido ${i + 1}"><span class="chev" aria-hidden="true"></span></button>`;
       return `
-      <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}${compacto ? ' compacto' : ''}" data-id="${p.id}"${a11y}>
+      <div class="pedido${i === 0 ? ' agora' : ''}${travados.has(p.id) ? ' travado' : ''}${compacto ? ' compacto' : ''}" data-id="${p.id}">
         <div class="q-col">
           ${i === 0 ? '<span class="agora-tag">Now</span>' : '<button class="ord" data-op="subir" aria-label="Subir na fila">▲</button>'}
           <span class="num">${i + 1}</span>
@@ -361,14 +372,14 @@
         </div>
         <div class="q-info">
           <strong>${esc(p.title)}</strong>
-          <span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b> · <button type="button" class="ver-apoios" data-op="apoiadores" data-id="${p.id}" aria-label="Ver quem apoiou esta música (${apoios[p.id] || 0})">♥ ${apoios[p.id] || 0}</button></span>
+          <span>${esc(p.artist)} · <b class="solicitante">${esc(p.requester)}</b> · ${coracao}</span>
           <div class="acoes">
-            <button data-op="tocada">Tocada</button>
             <button data-op="pulada" class="btn-sec">Pular</button>
+            <button data-op="tocada">Tocada</button>
+            <button class="lixeira" data-op="remover" aria-label="Remover da fila" title="Remover da fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>
           </div>
         </div>
-        ${compacto ? '<span class="chev" aria-hidden="true"></span>' : ''}
-        <button class="lixeira" data-op="remover" aria-label="Remover da fila" title="Remover da fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button>
+        ${expandir}
       </div>
     `;
     }).join('');
@@ -380,7 +391,9 @@
     alvo.dataset.html = html;
     alvo.innerHTML = html;
     if (focoId) {
-      const novo = alvo.querySelector(`.pedido[data-id="${focoId}"]`);
+      // O card deixou de ser focável em v31. Quem recebe o foco de volta é o
+      // botão de expandir do mesmo card.
+      const novo = alvo.querySelector(`.pedido[data-id="${focoId}"] .chev-btn`);
       if (novo) novo.focus();
     }
     aplicarFiltroFila();
@@ -391,10 +404,11 @@
   function aplicarFiltroFila() {
     const alvo = document.getElementById('fila');
     const q = BullaFila.normalizar(filtroFila);
+    let visiveis = 0;
     alvo.querySelectorAll('.pedido').forEach(card => {
       // O card 1 é o que está tocando agora. O filtro nunca o esconde: o músico
       // precisa ver o "Now" mesmo procurando outra pessoa na fila.
-      if (!q || card.classList.contains('agora')) { card.hidden = false; return; }
+      if (!q || card.classList.contains('agora')) { card.hidden = false; visiveis++; return; }
       // Filtra pelo dado, não pelo DOM: .q-info contém os botões Tocada/Pular e o
       // "♥ N", então textContent faria "pular" casar com a fila inteira.
       const p = filaAtual.find(x => x.id === card.dataset.id);
@@ -402,10 +416,31 @@
         ? BullaFila.normalizar(p.title + ' ' + p.artist + ' ' + p.requester)
         : '';
       card.hidden = !texto.includes(q);
+      if (!card.hidden) visiveis++;
     });
+    // Filtro sem resultado: sem esta mensagem a mesa mostrava só o card "Now" e
+    // ficava indistinguível de uma fila vazia.
+    document.getElementById('fila-filtro-vazio').hidden =
+      !(q && visiveis <= 1 && alvo.querySelector('.pedido.agora'));
   }
-  document.getElementById('busca-fila').addEventListener('input', e => {
-    filtroFila = e.target.value;
+  const btnBuscaFila = document.getElementById('btn-busca-fila');
+  const campoBuscaFila = document.getElementById('busca-fila');
+  btnBuscaFila.addEventListener('click', () => {
+    const abrir = campoBuscaFila.hidden;
+    campoBuscaFila.hidden = !abrir;
+    btnBuscaFila.setAttribute('aria-expanded', String(abrir));
+    btnBuscaFila.classList.toggle('ativo', abrir);
+    if (abrir) campoBuscaFila.focus();
+  });
+  // Fecha só quando está vazio: filtro ativo não pode sumir da tela.
+  campoBuscaFila.addEventListener('blur', () => {
+    if (campoBuscaFila.value.trim()) return;
+    campoBuscaFila.hidden = true;
+    btnBuscaFila.setAttribute('aria-expanded', 'false');
+    btnBuscaFila.classList.remove('ativo');
+  });
+  campoBuscaFila.addEventListener('input', () => {
+    filtroFila = campoBuscaFila.value;
     aplicarFiltroFila();
   });
   let histMostrando = 10;
@@ -448,6 +483,13 @@
   const devolvendo = new Set();
   document.getElementById('fila').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-op]');
+    // Expansão não é operação de fila: não entra na trava, não grava nada.
+    if (btn && btn.dataset.op === 'toggle') {
+      const cid = btn.closest('.pedido').dataset.id;
+      if (expandidos.has(cid)) expandidos.delete(cid); else expandidos.add(cid);
+      renderTudo();
+      return;
+    }
     if (btn && btn.dataset.op === 'apoiadores') {
       const nomes = apoiadores[btn.dataset.id] || [];
       if (!nomes.length) { toast('Nenhum apoio ainda.'); return; }
@@ -594,18 +636,8 @@
     });
   });
 
-  // Teclado nos cards compactos: Enter/Espaço expande e recolhe, com foco preservado
-  document.getElementById('fila').addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = e.target.closest('.pedido');
-    if (!card || e.target !== card) return;
-    e.preventDefault();
-    const cid = card.dataset.id;
-    if (expandidos.has(cid)) expandidos.delete(cid); else expandidos.add(cid);
-    renderTudo();
-    const novo = document.querySelector(`#fila .pedido[data-id="${cid}"]`);
-    if (novo) novo.focus();
-  });
+  // Teclado: o card não é mais focável. Quem recebe Tab é o .chev-btn, e Enter ou
+  // Espaço nele já alternam por ser botão nativo. Bloco keydown removido em v31.
   async function arquivarEmLotes(operacoes) {
     for (let i = 0; i < operacoes.length; i += 450) {
       const batch = db.batch();
@@ -663,6 +695,9 @@
       // podia nascer escondido por um filtro do show anterior.
       filtroFila = '';
       document.getElementById('busca-fila').value = '';
+      document.getElementById('busca-fila').hidden = true;
+      document.getElementById('btn-busca-fila').setAttribute('aria-expanded', 'false');
+      document.getElementById('btn-busca-fila').classList.remove('ativo');
       toast('Show ' + showAtual + ' encerrado. Aguardando o primeiro pedido do próximo.');
     } catch (err) {
       console.error('Falha ao iniciar show:', err);
