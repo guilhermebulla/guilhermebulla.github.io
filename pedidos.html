@@ -447,7 +447,8 @@
     if (!btn) return;
     const pid = btn.dataset.pid;
     if (apoiando.has(pid)) return;
-    const nome = document.getElementById('nome').value.trim();
+    const nome = (document.getElementById('nome').value.trim()
+      || localStorage.getItem('bullaNome') || '').trim();
     if (!nome) { toast('Digite seu nome primeiro.', 'aviso'); return; }
     apoiando.add(pid);
     alternarApoio(pid, nome)
