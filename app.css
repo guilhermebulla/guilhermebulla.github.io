@@ -117,6 +117,10 @@ input:focus {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
+/* Reserva a altura do cabeçalho no cálculo de rolagem do foco. O Safari rolaria
+   o campo para o topo visível e levaria o cabeçalho junto; com a margem, ele
+   para antes. Se não resolver, o problema é a viewport visual, não o sticky. */
+#busca { scroll-margin-top: 64px; }
 
 /* ===== BOTÕES — estados hover/active do site principal ===== */
 button {
@@ -519,6 +523,8 @@ h2 .contagem {
 
 /* Coração do próprio pedido: leitura, não ação. Mesmo tamanho do .apoio-btn
    para o card não mudar de altura entre o seu pedido e o dos outros. */
+/* Dourado como os corações clicáveis, mas com borda neutra: a borda cinza é o
+   sinal de que ali não se toca. O contorno dourado dos outros é o convite. */
 span.apoio-count {
     display: flex;
     align-items: center;
@@ -529,8 +535,9 @@ span.apoio-count {
     margin-top: 8px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    color: var(--text-muted);
+    color: var(--gold);
     font-size: .9rem;
+    line-height: 1;
 }
 
 /* ===== CAMPO DESABILITADO (busca sem nome) ===== */
@@ -702,21 +709,28 @@ input:disabled {
 /* Encolhido: o nome sai da faixa central, vai para o canto superior esquerdo,
    encolhe e corta com "…". O × desaparece — apagar nome com o cabeçalho
    comprimido é toque acidental à espera de acontecer. Volta ao rolar para cima. */
+/* Encolhido: o chip ocupa a faixa livre à esquerda do logo, centrado na mesma
+   linha de altura. A largura é metade do cabeçalho menos a metade do logo, então
+   o chip nunca avança sobre "BullaAcoustic" e nunca transborda por baixo.
+   min-height 24px é o mínimo AA de alvo de toque — passa sem empurrar a caixa. */
 .app-header.encolhido .nome-slot {
     position: absolute;
-    top: 4px;
+    top: 50%;
     left: 8px;
+    transform: translateY(-50%);
     margin-top: 0;
-    max-width: 42vw;
+    max-width: calc(50% - 60px);
     justify-content: flex-start;
 }
 .app-header.encolhido .nome-slot .topo-nome {
     display: block;
-    max-width: 42vw;
-    min-height: 36px;
-    padding: 4px 12px;
+    width: auto;
+    max-width: calc(50% - 60px);
+    min-height: 24px;
+    padding: 2px 10px;
     overflow: hidden;
-    font-size: .75rem;
+    font-size: .8rem;
+    line-height: 1.4;
     text-overflow: ellipsis;
     white-space: nowrap;
 }

@@ -305,9 +305,12 @@
           // No próprio card o coração é leitura, não ação: apoiar a si mesmo é o
           // único caminho de subir na fila sem cortesia. A contagem continua
           // visível — o pedido recebe apoio dos outros e o autor vê isso.
+          // U+FE0E força a apresentação em texto do coração. Sem ele o iOS usa a
+          // variante emoji: cor fixa (vermelha), tamanho próprio e imune ao CSS.
+          // Vazado (U+2661) quando não há apoio; preenchido quando alguém apoiou.
           const coracao = eu
-            ? `<span class="apoio-count" title="Apoios ao seu pedido">♥ ${apoiadores.length}</span>`
-            : `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="${jaApoiei ? 'Retirar seu apoio de ' : 'Apoiar '}${esc(p.title)}: ${apoiadores.length} apoio(s)" title="${jaApoiei ? 'Retirar seu apoio' : 'Apoiar esta música'}">♥ ${apoiadores.length}</button>`;
+            ? `<span class="apoio-count" title="Apoios ao seu pedido" aria-label="${apoiadores.length} apoio(s) ao seu pedido">${apoiadores.length ? '\u2665\uFE0E' : '\u2661'} ${apoiadores.length}</span>`
+            : `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="${jaApoiei ? 'Retirar seu apoio de ' : 'Apoiar '}${esc(p.title)}: ${apoiadores.length} apoio(s)" title="${jaApoiei ? 'Retirar seu apoio' : 'Apoiar esta música'}">\u2665\uFE0E ${apoiadores.length}</button>`;
           return `<div class="musica${eu ? ' eu' : ''}" data-card="${p.id}">` +
           `<div class="col-num"><span class="num">${i + 1}</span>${eu ? '<div class="me-tag">VOCÊ</div>' : ''}</div>` +
           `<div class="info"><strong>${esc(p.title)}</strong>` +
