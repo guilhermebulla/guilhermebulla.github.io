@@ -1,6 +1,6 @@
 # SITE.md — estado técnico do repositório BullaAcoustic
 
-Base: commit c08b2b3 · 30/11/2026 01:41 UTC · Rules publicadas 381b5d0
+Base: commit 865a87b · 30/11/2026 01:50 UTC · Rules publicadas 381b5d0
 Repo: guilhermebulla/guilhermebulla.github.io (main = site publicado)
 Este arquivo descreve só o código. Negócio, carreira e posicionamento: base 5.2.
 Se o código divergir daqui, o código vence. Corrija este arquivo.

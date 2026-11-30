@@ -392,7 +392,9 @@
     const alvo = document.getElementById('fila');
     const q = BullaFila.normalizar(filtroFila);
     alvo.querySelectorAll('.pedido').forEach(card => {
-      if (!q) { card.hidden = false; return; }
+      // O card 1 é o que está tocando agora. O filtro nunca o esconde: o músico
+      // precisa ver o "Now" mesmo procurando outra pessoa na fila.
+      if (!q || card.classList.contains('agora')) { card.hidden = false; return; }
       // Filtra pelo dado, não pelo DOM: .q-info contém os botões Tocada/Pular e o
       // "♥ N", então textContent faria "pular" casar com a fila inteira.
       const p = filaAtual.find(x => x.id === card.dataset.id);
