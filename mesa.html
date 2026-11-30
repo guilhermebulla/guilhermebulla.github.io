@@ -544,11 +544,12 @@
     operando = true;
     btn.classList.add('ocupado');
     btn.disabled = true;
-    setTimeout(() => {
+    const liberarDevolver = () => {
       operando = false;
       btn.classList.remove('ocupado');
       btn.disabled = false;
-    }, 600);
+    };
+    const segurancaDevolver = setTimeout(liberarDevolver, 4000);
     db.collection('pedidos').doc(btn.dataset.id).update({
       status: 'fila',
       ordem: firebase.firestore.FieldValue.delete(),
@@ -557,6 +558,9 @@
     }).catch(err => {
       console.error('Falha ao devolver à fila:', err);
       toast('Não consegui devolver o pedido à fila. Tente de novo.', 'erro');
+    }).finally(() => {
+      clearTimeout(segurancaDevolver);
+      liberarDevolver();
     });
   });
 
