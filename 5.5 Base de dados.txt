@@ -1,16 +1,15 @@
 BASE DE DADOS — GUILHERME BULLA (BULLAACOUSTIC)
-Versão 5.5 · 30/11/2026 · Rules publicadas 381b5d0
+Versão 5.5 · 01/12/2026 · reescrita viva
 Documento técnico correspondente: SITE.md, na raiz do repo do site.
+Rules, versões de arquivo, cache, índices e nomes de função vivem lá, não aqui.
 
 0. ESCOPO DESTE DOCUMENTO
 Este arquivo é contexto de realidade profissional: identidade, carreira,
 oferta, contatos, filosofia de produto e pendências de negócio.
 Não descreve código. Código é o SITE.md.
-
 Teste de classificação, para cada linha:
   "Se o repo fosse reescrito do zero amanhã, isto continuaria verdadeiro?"
   Sim → aqui.  Não → SITE.md.
-
 Consequências do teste:
 - SHA, histórico de commits e changelog ficam fora deste arquivo.
 - Versões de arquivo, cache, Rules, índices, coleções, travas e nomes de
@@ -18,7 +17,6 @@ Consequências do teste:
 - O ecossistema GitHub entra apenas até o limite informativo: o que existe,
   para que serve, quem acessa. Nunca como ele está implementado.
 - Um fato aparece em UM documento. No outro vai ponteiro: "ver SITE.md §N".
-
 Redação: Simplified Technical English em ~80% do texto.
 Frases curtas. Voz ativa. Presente. Uma ideia por frase.
 
@@ -73,7 +71,6 @@ Família: casado; filhos Bernardo (9º ano) e Ângelo
 5.5 2025 e 1º semestre de 2026: hiato por falecimento do pai.
     Retomada em junho de 2026.
     Prioridade: show presencial. Twitch é secundária.
-
 Regra geográfica: itinerância sempre ampla. Nunca fixe cidade em material
 público. Exceção: depoimento de cliente pode citar cidade como prova social.
 
@@ -151,9 +148,18 @@ Inventário. O que existe e para que serve. Não como está construído.
      Filosofia: o show é para todos. O rodízio e o limite existem para que
      ninguém monopolize a noite. O limite é dissuasão social, não cadeado —
      trocar o nome reinicia a contagem e isso é aceito.
-     Validado no celular de ponta a ponta do lado do convidado em 30/11/2026.
-     Pendente: validação da mesa do músico e teste do arquivamento em show
-     real. Detalhe técnico no SITE.md.
+     Estado de validação (01/12/2026):
+     - Convidado: validado de ponta a ponta no celular em 30/11/2026.
+     - Mesa do músico: validada nos itens 2.1 a 2.11 do roteiro. Faltam 2.12 a
+       2.18 (Pular, devolver, lixeira, shows anteriores, zona de perigo, sair,
+       sessão caída).
+     - Arquivamento em show real: não testado. Só existe teste de laboratório.
+     Detalhe técnico e roteiro completo: SITE.md §13 e §13.5.
+13.4 Sessão de ajuste visual da mesa (30/11 a 01/12/2026): o card da fila foi
+     redesenhado em nove versões do app.css. O músico passou a ler a fila com
+     fita diagonal no card em execução, coluna de navegação separada à direita,
+     três linhas fixas no card recolhido e lista completa de apoiadores em
+     painel fixo. Nada disso muda a mecânica do app.
 
 14. PENDÊNCIAS
 1. Porta-acrílico do QR Code: formato L, A5 vertical, cristal.
@@ -164,21 +170,23 @@ Inventário. O que existe e para que serve. Não como está construído.
    sozinho. Paliativo: baixar o repertório do site para o kit antes de cada
    show. Revisitar quando houver show agendado.
 6. Reprocessar as pendências 6 a 10 do v3.0: prints SSL, toggle de busca,
-   separador e patch debug-2. Estado não verificado. Fechar ou cancelar.
+   separador e patch debug-2. Estado não verificado nesta revisão. Fechar ou
+   cancelar.
 7. Unificar tokens do conecte-se.css com base.css. Fase futura, com teste
    visual. Não faça sem teste.
 8. App Pedidos e validação visual: a lista vive no SITE.md §13. Aqui ficam só
-   os marcos: o bloqueio do print de celular caiu em 30/11/2026, com o
-   convidado validado de ponta a ponta. Faltam a mesa do músico e o
-   arquivamento em show real.
+   os marcos. Convidado fechado em 30/11/2026. Mesa em 2.11 de 2.18 em
+   01/12/2026. Faltam os sete últimos itens da mesa e o arquivamento em show
+   real.
 9. Tolerância a erro de digitação na busca: fora por enquanto.
-10. Cache de HTML sem bust. Já se materializou duas vezes. Faça hard refresh
-    antes de testar e antes de show. O rodapé é o verificador.
+10. Cache: o app.css e o fila.js não carregam parâmetro de versão, e no iPhone
+    não existe hard refresh. Já se materializou três vezes, a última em
+    01/12/2026. Procedimento de limpeza no iOS está no SITE.md §3.1. O rodapé é
+    o verificador.
 
 15. DECISÕES DE PRODUTO (o porquê)
-Mecânica, campos, Rules e estados: SITE.md §6, §7 e §12.
+Mecânica, campos, Rules e estados: SITE.md §6, §7, §12 e §13.5.
 Aqui fica apenas a intenção.
-
 - O rodízio existe para distribuir a noite, não para punir quem pediu.
 - O limite de 3 pendentes é dissuasão social. Não é cadeado. Burlar trocando
   de nome é aceito: o custo de impedir seria transformar o app em fiscal.
@@ -193,5 +201,14 @@ Aqui fica apenas a intenção.
   anda, não para vigiar ninguém.
 - Cancelar o próprio pedido está fora: exigiria login anônimo no convidado e
   isso muda a natureza do app.
+- A lista de apoiadores é material de DEDICAÇÃO, não de auditoria. Por isso ela
+  fica na tela até o músico fechar, com todos os nomes legíveis de longe.
+- A mesa é operada a um braço de distância, com uma mão e luz de palco. Todo
+  alvo de toque segue essa realidade, não a de um mouse.
+- Buscar na fila não é operar o show. Durante a busca, o card em execução pode
+  sair da tela: o que importa é achar a pessoa.
+- Nada de gesto invisível na mesa. Swipe só será considerado depois que a mesa
+  estiver validada por inteiro, e mesmo assim revelando ação, nunca apagando
+  direto.
 
 FIM DO DOCUMENTO
