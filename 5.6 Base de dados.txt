@@ -1,0 +1,240 @@
+BASE DE DADOS — GUILHERME BULLA (BULLAACOUSTIC)
+Versão 5.6 · 01/12/2026 · reescrita viva
+Documento técnico correspondente: SITE.md, na raiz do repo do site.
+Rules, versões de arquivo, cache, índices e nomes de função vivem lá, não aqui.
+
+0. ESCOPO DESTE DOCUMENTO
+Este arquivo é contexto de realidade profissional: identidade, carreira,
+oferta, contatos, filosofia de produto e pendências de negócio.
+Não descreve código. Código é o SITE.md.
+Teste de classificação, para cada linha:
+  "Se o repo fosse reescrito do zero amanhã, isto continuaria verdadeiro?"
+  Sim → aqui.  Não → SITE.md.
+Consequências do teste:
+- SHA, histórico de commits e changelog ficam fora deste arquivo.
+- Versões de arquivo, cache, Rules, índices, coleções, travas e nomes de
+  função ficam fora deste arquivo.
+- O ecossistema GitHub entra apenas até o limite informativo: o que existe,
+  para que serve, quem acessa. Nunca como ele está implementado.
+- Um fato aparece em UM documento. No outro vai ponteiro: "ver SITE.md §N".
+Redação: Simplified Technical English em ~80% do texto.
+Frases curtas. Voz ativa. Presente. Uma ideia por frase.
+
+1. IDENTIFICAÇÃO
+Nome: Guilherme Bulla | Projeto: BullaAcoustic
+Profissão: cantor e violonista | Carreira: 28 anos, início aos 16
+Base: Vila Velha/ES | Itinerância: Sul e Sudeste do Brasil
+Família: casado; filhos Bernardo (9º ano) e Ângelo
+
+2. REGRAS PARA A ASSISTENTE
+- Aja como empresária, mentora e estrategista.
+- Seja crítica, direta e sincera, mesmo que desconforte.
+- Aponte erros e inconsistências sem esperar pedido. Não suavize.
+- Corrija o dono quando ele for modesto ou defensivo sobre a carreira.
+- Tom profissional, sem rodeios.
+- Altere código ESTRITAMENTE conforme o pedido (regra 24/06/2026).
+- Toda afirmação técnica exige leitura no SITE.md, não memória.
+- Antes de propor decisão de produto do app, leia o SITE.md §12. Decisão
+  fechada não se reabre sem pedido explícito do dono.
+- As Rules do Firestore publicadas no repo são a verdade do console. Não peça
+  conferência no console.
+- Quando a conversa ficar longa, avise e proponha atualizar os documentos
+  vivos antes de continuar.
+- No fim de conversa produtiva, pergunte o que registrar neste arquivo.
+
+3. FORMAÇÃO
+3.1 Musical: Escola de Belas Artes Heitor de Lemos (Rio Grande/RS).
+    Acordeom dos 7 aos 13. Violão e teoria desde os 10. Piano desde os 12.
+    Base multi-instrumental.
+3.2 Acadêmica: Bacharel em Direito, FURG (2003).
+    Uso estratégico: diferencial de profissionalismo e segurança contratual.
+    Não é currículo principal. Em editais, rende ponto em
+    "qualificação do proponente".
+
+4. ATUAÇÃO
+- Formato: voz e violão com stompbox. Exclusivamente.
+- Estética: "essencial bem executado". Premium para evento corporativo,
+  festival e edital.
+- Piano: nunca como show presencial. Só em live esporádica.
+- Marcas de equipamento: apenas no Rider Técnico.
+- NF MEI próprio. Rider: 1 P10, 2 XLR, energia, monitor.
+
+5. TRAJETÓRIA
+5.1 1997-2009, Rio Grande/RS: liderou a banda Princípio Ativo.
+    Referência em voz e violão na região de Porto Alegre.
+5.2 2010, Montreal/Canadá: residência internacional. Inglês fluente desde os 7.
+    Palcos canadenses e norte-americanos.
+5.3 2020-2022, Maués/AM: redescoberta artística e aprofundamento em MPB.
+    Criou o canal BullaAcoustic na Twitch em 2022.
+5.4 2023 em diante, Vila Velha/ES: tours recorrentes ao Sul.
+    Eventos de alto padrão.
+5.5 2025 e 1º semestre de 2026: hiato por falecimento do pai.
+    Retomada em junho de 2026.
+    Prioridade: show presencial. Twitch é secundária.
+Regra geográfica: itinerância sempre ampla. Nunca fixe cidade em material
+público. Exceção: depoimento de cliente pode citar cidade como prova social.
+
+6. REPERTÓRIO
+- Cerca de 1.330 músicas, em arquivo único no repo do site.
+- json-setlist.txt é obsoleto. Nunca cite nem anexe.
+- Para o público: "mais de 1.200 músicas".
+- Editor: repo privado editor-repertorio. Encerrado e funcional. Grava no site
+  e espelha no karaokê.
+- Categorias: MPB, Pop/Rock Nacional, Pop/Rock Internacional,
+  Soul/R&B/Reggae, Rap, Disco, Bossa Nova, Forró, Punk.
+- Gospel: removido por laicidade profissional.
+- Classificação: estilo em array. Idioma pelo idioma cantado, não pela origem
+  do artista.
+
+7. MÚSICAS AUTORAIS
+- Numbness: 3º no ranking Twitch, com 102 execuções. Não gravada.
+  Prioridade quando as condições financeiras permitirem.
+- Morning Son: registrada como autoral.
+
+8. STREAMERSONGLIST
+Total: 658 músicas. Top 3: Anunciação (128), Wake Me Up (109),
+Numbness (102).
+Caso Anunciação: um fã do Leste Europeu pedia todos os dias. Música brasileira
+bem executada atravessa barreira linguística.
+Curadoria: remova o que não é a melhor interpretação, o que não alcança
+estrangeiro, o que só funciona em contexto brasileiro ou o que gera monopólio
+de pedidos em português.
+
+9. DIFERENCIAIS
+1. 28 anos de estrada.
+2. Formação multidisciplinar: Heitor de Lemos e Direito pela FURG.
+3. Bilinguismo: inglês desde os 7 anos.
+4. Alcance global: cinco continentes.
+5. Profissionalismo: NF MEI e segurança contratual.
+6. Rider simplificado.
+
+10. TWITCH
+Canal: twitch.tv/bullaacoustic, desde 2022.
+Idioma: inglês. Audiência: cinco continentes.
+Regras: nunca meça por seguidores. Nunca use "laboratório de performance
+global".
+Formulação correta: "transmissões ao vivo em inglês para audiência nos cinco
+continentes".
+
+11. REDES E CONTATOS
+Site: guilhermebulla.github.io
+Twitch: twitch.tv/bullaacoustic
+YouTube: youtube.com/MrGuilhermeBulla (canônica; /user/ é artefato de sessão
+logada, nunca use)
+Instagram: @guilhermebulla
+WhatsApp: (51) 98444.0402
+E-mail: bullaacoustic@gmail.com
+NF: MEI/CNPJ próprio
+
+12. ECOSSISTEMA GITHUB
+Inventário. O que existe e para que serve. Não como está construído.
+- guilhermebulla.github.io (público): portfólio, app Pedidos ao vivo,
+  repertório navegável e conecte-se (QR impresso).
+- guilhermebulla/karaoke (público): kit local offline de karaokê.
+- editor-repertorio (privado): encerrado e funcional. Fora da mesa de trabalho.
+- Perfil: campos preenchidos e repo de perfil com README-mestre do ecossistema.
+- Documentação técnica: SITE.md na raiz do repo do site.
+  Qualquer tarefa técnica começa por ele.
+
+13. PROJETOS
+13.1 QR para shows: página /conecte-se ativa. O primeiro botão abre o app de
+     pedidos. QR impresso.
+     Pendência: porta-acrílico em L, A5 vertical, cristal, e teste in loco.
+13.2 Favicon (25/11/2026): redesenhado e aplicado nas cinco páginas.
+     Design "anel duplo", alternativa C, aprovado após teste visual.
+13.3 App Pedidos ao vivo: em produção e estável.
+     O que é: o convidado pede música pelo celular e o músico opera a fila ao
+     vivo. Não é player. O músico canta.
+     Filosofia: o show é para todos. O rodízio e o limite existem para que
+     ninguém monopolize a noite. O limite é dissuasão social, não cadeado —
+     trocar o nome reinicia a contagem e isso é aceito.
+     Estado de validação (01/12/2026):
+     - Convidado: validado de ponta a ponta no celular em 30/11/2026.
+     - Mesa do músico: itens 2.1 a 2.17 do roteiro concluídos em 01/12/2026,
+       aceitos por palavra do dono e sem print de rodapé.
+     - Item 2.18 (sessão caída): o teste falhou com o painel morto após o
+       re-login; a correção está no repo e a revalidação está aberta. Até ela,
+       2.18 não fecha a Fase 2.
+     - Arquivamento em show real: não testado. Só existe teste de laboratório.
+     Detalhe técnico e roteiro completo: SITE.md §13 e §13.5.
+13.4 Sessões de ajuste visual do app (30/11 a 01/12/2026):
+     - O card da fila da mesa foi redesenhado em nove versões do app.css:
+       fita diagonal no card em execução, coluna de navegação separada à
+       direita, três linhas fixas no card recolhido e lista completa de
+       apoiadores em painel fixo.
+     - "Shows anteriores" passou a ser um acordeão de dois níveis: o próprio
+       título abre e fecha a seção, cada show abre o setlist logo abaixo de si,
+       com data e a fração "X de Y" no lugar do redundante "Show N".
+     - Fase A de cor: títulos deixaram de ser dourados e ganharam barra
+       dourada; o número da fila ficou neutro; estados vazios viraram caixa
+       tracejada. Regra: o dourado marca ação e estado ativo, não decoração.
+     Nada disso muda a mecânica do app.
+13.5 Pesquisa de paleta (Fase B, em aberto): revisar a estrutura de cor do
+     site com referências externas (Happy Hues, Mobbin, 21st.dev) e teoria de
+     cor aplicada. Não iniciada. Depende de uma conversa própria e de teste
+     visual. Não execute sem o dono ver a Fase A em tela.
+
+14. PENDÊNCIAS
+1. Porta-acrílico do QR Code: formato L, A5 vertical, cristal.
+2. Definir meta de faturamento mensal com shows. [LACUNA: sem número desde a 5.2]
+3. Plano de prospecção de shows para os próximos 90 dias. [LACUNA]
+4. Gravação profissional de Numbness, quando as condições permitirem.
+5. sincroniza-repertorio.js nunca foi criado. O kit C:\karaoke não se atualiza
+   sozinho. Paliativo: baixar o repertório do site para o kit antes de cada
+   show. Revisitar quando houver show agendado.
+6. Reprocessar as pendências 6 a 10 do v3.0: prints SSL, toggle de busca,
+   separador e patch debug-2. Estado não verificado nesta revisão. Fechar ou
+   cancelar.
+7. Unificar tokens do conecte-se.css com base.css. Fase futura, com teste
+   visual. Não faça sem teste.
+8. App Pedidos e validação visual: a lista vive no SITE.md §13. Aqui ficam só
+   os marcos. Convidado fechado em 30/11/2026. Mesa em 2.17 de 2.18 em
+   01/12/2026, com 2.18 corrigido e não revalidado. Falta a Fase 3 (dois
+   aparelhos), a Fase 4 (encerrar show em laboratório) e o arquivamento em show
+   real.
+9. Tolerância a erro de digitação na busca: fora por enquanto.
+10. Cache: o app.css e o fila.js não carregam parâmetro de versão, e no iPhone
+    não existe hard refresh. Já se materializou mais de três vezes. Em
+    01/12/2026 descobriu-se que o SITE.md carregava a versão do app.css
+    defasada havia duas revisões — o verificador de cache do projeto estava
+    cego, não só o cache do aparelho. Procedimento de limpeza no iOS está no
+    SITE.md §3. O rodapé é o verificador.
+11. Evidência de versão: 2.12 a 2.17 foram aceitos sem print do rodapé. Não há
+    prova de build para esses sete itens. Fechar com um print de rodapé na
+    abertura da Fase 3 ou assumir o risco por escrito.
+
+15. DECISÕES DE PRODUTO (o porquê)
+Mecânica, campos, Rules e estados: SITE.md §6, §7, §12 e §13.5.
+Aqui fica apenas a intenção.
+- O rodízio existe para distribuir a noite, não para punir quem pediu.
+- O limite de 3 pendentes é dissuasão social. Não é cadeado. Burlar trocando
+  de nome é aceito: o custo de impedir seria transformar o app em fiscal.
+- Apoiar é gesto de cortesia. Não vale mais que a ordem manual do músico.
+- Devolver à fila não confere o limite: o músico tem a palavra final sobre o
+  próprio palco.
+- Duplicidade bloqueada mesmo após tocada: ninguém pede duas vezes a mesma
+  música na mesma noite.
+- Login do músico por e-mail e senha. Não reabra o PIN.
+- Google, GitHub e login anônimo não ativados.
+- "Já rolaram" é público e mostra nomes. Serve para o convidado ver que a fila
+  anda, não para vigiar ninguém.
+- Cancelar o próprio pedido está fora: exigiria login anônimo no convidado e
+  isso muda a natureza do app.
+- A lista de apoiadores é material de DEDICAÇÃO, não de auditoria. Por isso ela
+  fica na tela até o músico fechar, com todos os nomes legíveis de longe.
+- A mesa é operada a um braço de distância, com uma mão e luz de palco. Todo
+  alvo de toque segue essa realidade, não a de um mouse.
+- Buscar na fila não é operar o show. Durante a busca, o card em execução pode
+  sair da tela: o que importa é achar a pessoa.
+- Nada de gesto invisível na mesa. Swipe só será considerado depois que a mesa
+  estiver validada por inteiro, e mesmo assim revelando ação, nunca apagando
+  direto.
+- O histórico de shows existe para o músico lembrar o que já cantou, não para
+  auditar o público. Por isso a data e a fração "X de Y" valem mais que o
+  número do show: o número já está no título da seção.
+- Cor não decora: marca ação e estado. O que se toca é dourado; o que só se lê
+  é neutro. Página vazia com nove contornos dourados lê como desleixo.
+- Sessão que cai não pode custar um reload no meio do show. O músico reentra e
+  a fila volta sozinha.
+
+FIM DO DOCUMENTO
