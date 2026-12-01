@@ -20,7 +20,6 @@ body {
     margin: 0 0 16px;
     padding: 12px 0;
     transition: padding .2s ease;
-    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -28,6 +27,23 @@ body {
        de composição própria e o cabeçalho é pintado fora do lugar quando o
        teclado abre. Fundo quase opaco cumpre o mesmo papel visual. */
     background: rgba(15, 15, 15, 0.97);
+}
+/* Fade de saída do cabeçalho: véu de 24px logo abaixo da borda, opaco no topo e
+   transparente no fim. Substitui a border-bottom cinza, que era o que desenhava
+   a "caixa" sobre o fundo da página. O fundo do header continua sólido de
+   propósito: com sticky no topo da viewport, um gradiente invertido deixaria a
+   fila passar por trás do logo e derrubaria o contraste justo na linha do nome.
+   O efeito percebido é o mesmo — o conteúdo some suavemente em vez de ser
+   cortado por uma linha dura. */
+.app-header::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 24px;
+    background: linear-gradient(to bottom, rgba(15, 15, 15, 0.97), rgba(15, 15, 15, 0));
+    pointer-events: none;
 }
 .app-header .hero-tag { display: none; }
 .app-header .logo { font-size: 1.4rem; }
@@ -653,7 +669,11 @@ span.agora-tag {
 .busca-fila-wrap {
     position: sticky;
     top: 28px;
-    z-index: 99;
+    /* 101, não 99: o véu do .app-header::before pinta 24px abaixo da borda, e a
+       base do cabeçalho encolhido é justamente a faixa do top:28px. Com 99 o
+       véu escurecia o topo do campo de busca — o único campo que precisa estar
+       limpo enquanto se digita. */
+    z-index: 101;
     display: flex;
     align-items: stretch;
     gap: 6px;
@@ -1438,4 +1458,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v44; }
+:root { --build-app-css: v45; }

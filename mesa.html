@@ -34,7 +34,7 @@
     <header class="app-header">
       <p class="hero-tag">Voz &amp; Violão</p>
       <h1 class="logo">Bulla<span>Acoustic</span><sup class="dev">Dev</sup></h1>
-      <p class="tagline">Mesa do músico — fila ao vivo</p>
+      <p class="tagline" id="tagline-show">Mesa do músico — fila ao vivo</p>
     </header>
     <div class="fila-topo">
       <h2 id="fila-titulo">Fila</h2>
@@ -68,7 +68,17 @@
     <button id="btn-sair" class="btn-sec btn-sair">Sair da mesa</button>
   </div>
   </main>
-
+  <div id="modal-show" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-show-titulo" hidden>
+    <div class="modal-caixa">
+      <p class="modal-titulo" id="modal-show-titulo">Encerrar o show e começar outro</p>
+      <p class="modal-nota" id="modal-show-nota"></p>
+      <input id="novo-show-titulo" type="text" maxlength="40" placeholder="Nome do novo show (ex.: Bar do Zé)" aria-label="Nome do novo show" autocomplete="off">
+      <div class="modal-acoes">
+        <button type="button" id="btn-novo-show-cancelar" class="btn-sec">Cancelar</button>
+        <button type="button" id="btn-novo-show-confirmar" class="btn-perigo">Encerrar e iniciar</button>
+      </div>
+    </div>
+  </div>
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
@@ -215,6 +225,7 @@
   // 'interrupted' com o contexto vivo; qualquer coisa fora de running mostra o
   // aviso, que é informação de estado, não erro.
   const somAviso = document.getElementById('som-aviso');
+  const taglineShow = document.getElementById('tagline-show');
   function atualizarIconeSom() {
     somAviso.hidden = !!audioCtx && audioCtx.state === 'running';
   }
@@ -615,6 +626,11 @@
       `Fila${itens.length ? ` <span class="contagem">· ${itens.length}</span>` : ''}`;
     document.getElementById('fila-show').textContent =
       showTitulo || ('show ' + showAtual);
+    // O nome do evento sobe para a tagline: é identidade, e identidade mora no
+    // cabeçalho. Mas a tagline SOME quando o cabeçalho encolhe (max-height: 0),
+    // e o músico opera o show quase sempre rolado. Por isso o #fila-show não
+    // muda de lugar: ele é a âncora que sobrevive ao scroll.
+    taglineShow.textContent = showTitulo || 'Mesa do músico — fila ao vivo';
     if (!itens.length) {
       const vazio = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
       if (alvo.dataset.html === vazio) return;
