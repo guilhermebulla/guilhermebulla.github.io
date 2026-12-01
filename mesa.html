@@ -41,7 +41,10 @@
       <button type="button" id="btn-busca-fila" class="info-btn lupa-btn" aria-label="Filtrar a fila" aria-expanded="false" aria-controls="busca-fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></button>
       <span id="fila-show" class="fila-show"></span>
     </div>
-    <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila" hidden>
+    <div id="busca-fila-wrap" class="busca-fila-wrap" hidden>
+      <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila">
+      <button type="button" id="btn-busca-limpar" class="busca-limpar" aria-label="Apagar o filtro" hidden>×</button>
+    </div>
     <div id="fila" class="fila"></div>
     <p id="fila-filtro-vazio" class="vazio" hidden>Nenhum pedido corresponde ao filtro.</p>
 
@@ -422,9 +425,11 @@
     const q = BullaFila.normalizar(filtroFila);
     let visiveis = 0;
     alvo.querySelectorAll('.pedido').forEach(card => {
-      // O card 1 é o que está tocando agora. O filtro nunca o esconde: o músico
-      // precisa ver o "Now" mesmo procurando outra pessoa na fila.
-      if (!q || card.classList.contains('agora')) { card.hidden = false; visiveis++; return; }
+      // Sem filtro nada é escondido. COM filtro o card "Now" também sai: o
+      // teclado do iPhone come metade da tela e ele ocupava o resto. Custo
+      // aceito pelo dono em 30/11 — com filtro ativo não se opera o show.
+      if (!q) { card.hidden = false; visiveis++; return; }
+      if (card.classList.contains('agora')) { card.hidden = true; return; }
       // Filtra pelo dado, não pelo DOM: .q-info contém os botões Tocada/Pular e o
       // "♥ N", então textContent faria "pular" casar com a fila inteira.
       const p = filaAtual.find(x => x.id === card.dataset.id);
@@ -436,27 +441,47 @@
     });
     // Filtro sem resultado: sem esta mensagem a mesa mostrava só o card "Now" e
     // ficava indistinguível de uma fila vazia.
-    document.getElementById('fila-filtro-vazio').hidden =
-      !(q && visiveis <= 1 && alvo.querySelector('.pedido.agora'));
+    // O "Now" não conta mais como visível no filtro: o aviso aparece quando
+    // nenhum card casa, e não quando só ele sobrou.
+    document.getElementById('fila-filtro-vazio').hidden = !(q && visiveis === 0);
   }
   const btnBuscaFila = document.getElementById('btn-busca-fila');
+  const wrapBuscaFila = document.getElementById('busca-fila-wrap');
   const campoBuscaFila = document.getElementById('busca-fila');
-  btnBuscaFila.addEventListener('click', () => {
-    const abrir = campoBuscaFila.hidden;
-    campoBuscaFila.hidden = !abrir;
+  const btnBuscaLimpar = document.getElementById('btn-busca-limpar');
+  // O hidden vive no WRAPPER, não no input: o × precisa sumir junto com o campo.
+  function abrirFiltro(abrir) {
+    wrapBuscaFila.hidden = !abrir;
     btnBuscaFila.setAttribute('aria-expanded', String(abrir));
     btnBuscaFila.classList.toggle('ativo', abrir);
-    if (abrir) campoBuscaFila.focus();
+    if (!abrir) return;
+    // Sobe o campo para logo abaixo do cabeçalho: com o teclado aberto sobra
+    // menos de meia tela, e campo fora de vista faz digitar às cegas.
+    wrapBuscaFila.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    campoBuscaFila.focus({ preventScroll: true });
+  }
+  btnBuscaFila.addEventListener('click', () => {
+    abrirFiltro(wrapBuscaFila.hidden);
   });
-  // Fecha só quando está vazio: filtro ativo não pode sumir da tela.
+  btnBuscaLimpar.addEventListener('click', () => {
+    campoBuscaFila.value = '';
+    filtroFila = '';
+    btnBuscaLimpar.hidden = true;
+    aplicarFiltroFila();
+    campoBuscaFila.focus();
+  });
+  // Fecha só quando está vazio. O atraso de 180 ms evita que o blur dispare
+  // antes do clique no × e derrube o campo justo quando o dedo ia apagar.
   campoBuscaFila.addEventListener('blur', () => {
     if (campoBuscaFila.value.trim()) return;
-    campoBuscaFila.hidden = true;
-    btnBuscaFila.setAttribute('aria-expanded', 'false');
-    btnBuscaFila.classList.remove('ativo');
+    setTimeout(() => {
+      if (campoBuscaFila.value.trim()) return;
+      abrirFiltro(false);
+    }, 180);
   });
   campoBuscaFila.addEventListener('input', () => {
     filtroFila = campoBuscaFila.value;
+    btnBuscaLimpar.hidden = !filtroFila;
     aplicarFiltroFila();
   });
   let histMostrando = 10;
@@ -509,11 +534,7 @@
     if (btn && btn.dataset.op === 'apoiadores') {
       const nomes = apoiadores[btn.dataset.id] || [];
       if (!nomes.length) { toast('Nenhum apoio ainda.'); return; }
-      const MAX_NOMES = 5;
-      const visiveis = nomes.slice(0, MAX_NOMES).join(', ');
-      toast(nomes.length > MAX_NOMES
-        ? `Apoiaram: ${visiveis} e mais ${nomes.length - MAX_NOMES}.`
-        : `Apoiaram: ${visiveis}.`);
+      toastApoiadores(nomes);
       return;
     }
     if (!btn) {
@@ -711,9 +732,8 @@
       // podia nascer escondido por um filtro do show anterior.
       filtroFila = '';
       document.getElementById('busca-fila').value = '';
-      document.getElementById('busca-fila').hidden = true;
-      document.getElementById('btn-busca-fila').setAttribute('aria-expanded', 'false');
-      document.getElementById('btn-busca-fila').classList.remove('ativo');
+      document.getElementById('btn-busca-limpar').hidden = true;
+      abrirFiltro(false);   // esconde o wrapper, o campo e o × de uma vez
       toast('Show ' + showAtual + ' encerrado. Aguardando o primeiro pedido do próximo.');
     } catch (err) {
       console.error('Falha ao iniciar show:', err);
@@ -733,6 +753,38 @@
     encerrarShow();
   });
 
+  // ===== Apoiadores: painel fixo, sem cronômetro =====
+  // O toast de 3 s com "e mais N" obrigava o músico a reabrir o coração para
+  // terminar de ler — e a lista serve para dedicar a música, nome por nome.
+  function toastApoiadores(nomes) {
+    const t = document.getElementById('toast');
+    clearTimeout(toastTimer);
+    t.className = 'toast mostrar apoiadores';
+    t.innerHTML = '';
+    const titulo = document.createElement('p');
+    titulo.className = 'toast-titulo';
+    titulo.textContent = nomes.length === 1
+      ? 'Apoiou esta música'
+      : 'Apoiaram esta música (' + nomes.length + ')';
+    const lista = document.createElement('p');
+    lista.className = 'toast-nomes';
+    lista.textContent = nomes.join(' · ');
+    const fechar = document.createElement('button');
+    fechar.type = 'button';
+    fechar.className = 'toast-x';
+    fechar.setAttribute('aria-label', 'Fechar');
+    fechar.textContent = '×';
+    fechar.addEventListener('click', e => { e.stopPropagation(); esconderApoiadores(); });
+    t.append(fechar, titulo, lista);
+    // Fecha no próximo toque fora. O listener entra no tick seguinte para não
+    // capturar o próprio toque que abriu o painel.
+    setTimeout(() => document.addEventListener('click', esconderApoiadores, { once: true }), 0);
+  }
+  function esconderApoiadores() {
+    const t = document.getElementById('toast');
+    t.className = 'toast';
+    t.textContent = '';
+  }
   let toastTimer = null;
   function toast(msg, tipo, acao) {
     const t = document.getElementById('toast');

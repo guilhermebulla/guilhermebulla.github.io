@@ -247,6 +247,54 @@ footer {
 .toast .toast-acao:hover { background: var(--gold-soft); transform: none; }
 .toast.erro { border-color: var(--danger); }
 .toast.aviso { border-color: var(--warn); }
+/* ===== TOAST DE APOIADORES: fixo, sem cronômetro, legível ===== */
+/* O toast de 3 s com "e mais N" obrigava o músico a reabrir o coração para
+   terminar de ler. Este fica até um toque fora ou no ×. Fonte em 1rem e nomes
+   separados por "·": é material de dedicação, não aviso de sistema. */
+.toast.apoiadores {
+    display: block;
+    text-align: left;
+    padding: 14px 48px 14px 16px;
+    font-size: 1rem;
+    line-height: 1.5;
+    max-height: 55vh;
+    overflow-y: auto;
+    pointer-events: auto;
+}
+.toast.apoiadores .toast-titulo {
+    margin: 0 0 6px;
+    color: var(--gold);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+.toast.apoiadores .toast-nomes {
+    margin: 0;
+    color: var(--text);
+    font-size: 1rem;
+    overflow-wrap: break-word;
+}
+.toast.apoiadores .toast-x {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    line-height: 1;
+    transform: none;
+}
+.toast.apoiadores .toast-x:hover { color: var(--danger); background: transparent; transform: none; }
 
 /* ===== SELO "É VOCÊ" (porta do karaoke) ===== */
 /* Fita diagonal no canto superior esquerdo. O texto "VOCÊ" continua no DOM —
@@ -504,14 +552,53 @@ span.agora-tag {
     color: var(--gold);
     background: var(--gold-soft);
 }
+/* ===== CAMPO DE FILTRO: colado sob o cabeçalho e sempre visível ===== */
+/* O campo vive num wrapper sticky. Com o teclado do iPhone aberto sobra menos
+   de meia tela: se o campo rolar para fora, o músico digita às cegas.
+   top: 28px = altura do cabeçalho ENCOLHIDO (logo 1.05rem + padding 4px +
+   borda). Abrir o filtro rola a página, scrollY passa de 40 e o cabeçalho
+   encolhe — os dois valores coincidem. Se sobrar folga, mexa só neste número. */
+.busca-fila-wrap {
+    position: sticky;
+    top: 28px;
+    z-index: 99;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 6px 0;
+    background: rgba(15, 15, 15, 0.97);
+}
+.busca-fila-wrap[hidden] { display: none; }
 /* 16px cravado, não 1rem: é o limiar abaixo do qual o Safari iOS dá zoom
    automático no campo. O zoom era a causa do scroll horizontal, não o Enter. */
 .busca-fila {
-    margin: 0 0 8px;
+    margin: 0;
     padding: 10px 14px;
     font-size: 16px;
 }
-.busca-fila[hidden] { display: none; }
+/* Apagar o filtro. Fica FORA do input, com alvo de 44px: um × desenhado dentro
+   do campo fica com 20px e o dedo no palco erra. Sem ele, apagar letra por
+   letra era o único caminho. */
+.busca-limpar {
+    flex: none;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    transform: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.busca-limpar:hover { border-color: var(--danger); color: var(--danger); transform: none; }
+.busca-limpar[hidden] { display: none; }
 .pedido[hidden] { display: none; }
 
 /* ===== CONTADOR DE PEDIDOS DO CONVIDADO (pedidos.html) ===== */
@@ -750,7 +837,13 @@ input:disabled {
     color: var(--text-muted);
     transform: none;
 }
-.chev-btn:hover { background: var(--gold-soft); transform: none; }
+/* Hover só onde existe cursor. No iOS o :hover GRUDA no elemento depois do
+   toque: o card de baixo sobe para o lugar do dedo e herda o quadrado dourado,
+   que fica na tela como se fosse estado. tap-highlight remove o realce cinza. */
+.chev-btn { -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) {
+    .chev-btn:hover { background: var(--gold-soft); transform: none; }
+}
 .chev-btn .chev {
     width: 8px;
     height: 8px;
@@ -1060,4 +1153,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v34; }
+:root { --build-app-css: v35; }
