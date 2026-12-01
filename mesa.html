@@ -52,7 +52,6 @@
     <div id="historico"></div>
     <h2>Shows anteriores</h2>
     <div id="shows-anteriores"></div>
-    <div id="lista-show"></div>
     <div class="zona-perigo">
       <p class="zona-titulo">Encerrar o show</p>
       <p class="zona-nota">Arquiva todos os pedidos e apoios do show atual e recomeça o rodízio do zero. Não há como desfazer pela interface.</p>
@@ -276,67 +275,194 @@
 
   }
 
-  async function carregarShowsAnteriores() {
+  // ===== Shows anteriores: acordeão, 5 shows por vez, vários setlists abertos =====
+  // Dois níveis de paginação independentes: 5 shows por página e 10 músicas por
+  // setlist. Sem o teto interno, um show de 60 músicas estica a página inteira.
+  const SHOWS_POR_PAGINA = 5;
+  const SETLIST_POR_PAGINA = 10;
+  let showsAnteriores = [];
+  let showsVisiveis = SHOWS_POR_PAGINA;
+  let showsSecaoAberta = false;
+  let showsCacheShow = null;
+  let setlists = {};
+  let setlistsMostrando = {};
+  const showsAbertos = new Set();
+  const setlistCarregando = new Set();
+
+  // Data do show vem de encerradoEm, do índice. Sem índice não existe data:
+  // o rótulo cai em "Show N" em vez de inventar uma a partir do primeiro pedido.
+  function dataCurta(ts) {
+    if (!ts || !ts.seconds) return '';
+    return new Date(ts.seconds * 1000).toLocaleDateString('pt-BR',
+      { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  function htmlSetlist(n) {
+    if (setlistCarregando.has(n)) return '<p class="vazio">Carregando…</p>';
+    const itens = setlists[n];
+    if (!itens) return '';
+    if (!itens.length) return '<p class="vazio">Nada tocado neste show.</p>';
+    const mostrando = setlistsMostrando[n] || SETLIST_POR_PAGINA;
+    const visiveis = itens.slice(0, mostrando);
+    return visiveis.map(p => {
+      const seg = p.finishedAt && p.finishedAt.seconds;
+      const hora = seg
+        ? new Date(seg * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        : '';
+      return `<div class="hist ${p.status === 'pulada' ? 'pulada' : ''}">` +
+        `<div class="hist-info"><strong>${esc(p.title)}</strong><span>${esc(p.artist)} · ${esc(p.requester)}</span></div>` +
+        `<div class="hist-lado">${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}</div>` +
+        `</div>`;
+    }).join('') + (itens.length > visiveis.length
+      ? `<button type="button" class="btn-sec ver-mais" data-mais-setlist="${n}">Ver mais ${itens.length - visiveis.length} de ${itens.length}</button>`
+      : '');
+  }
+
+  function renderShowsAnteriores() {
     const alvo = document.getElementById('shows-anteriores');
+    if (!showsAnteriores.length) {
+      alvo.innerHTML = '<p class="vazio">Nenhum show anterior.</p>';
+      return;
+    }
+    const visiveis = showsAnteriores.slice(0, showsVisiveis);
+    const itens = visiveis.map(x => {
+      const aberto = showsAbertos.has(x.numero);
+      // O título da seção já diz "Shows anteriores": o botão carrega data e a
+      // fração X de Y, que é o que interessa.
+      const rotulo = dataCurta(x.encerradoEm) || 'Show ' + x.numero;
+      return `<div class="show-item">` +
+        `<button type="button" class="btn-sec show-btn" data-show="${x.numero}" aria-expanded="${aberto}" aria-controls="setlist-${x.numero}">` +
+          `<span class="show-data">${rotulo}</span>` +
+          `<span class="show-contagem">(${x.concluidas} de ${x.pedidos})</span>` +
+          `<span class="chev" aria-hidden="true"></span>` +
+        `</button>` +
+        `<div class="show-setlist" id="setlist-${x.numero}"${aberto ? '' : ' hidden'}>${aberto ? htmlSetlist(x.numero) : ''}</div>` +
+      `</div>`;
+    }).join('');
+    const mais = showsAnteriores.length > visiveis.length
+      ? `<button type="button" class="btn-sec ver-mais" data-mais="shows">Ver mais ${showsAnteriores.length - visiveis.length} de ${showsAnteriores.length}</button>`
+      : '';
+    alvo.innerHTML =
+      `<button type="button" class="btn-sec shows-toggle" aria-expanded="${showsSecaoAberta}" aria-controls="shows-lista">` +
+        `<span class="shows-rotulo">${showsSecaoAberta ? 'Ocultar histórico' : 'Clique para ver o histórico'}</span>` +
+        `<span class="chev" aria-hidden="true"></span>` +
+      `</button>` +
+      `<div class="shows-lista" id="shows-lista"${showsSecaoAberta ? '' : ' hidden'}>${itens}${mais}</div>`;
+  }
+
+  async function carregarShowsAnteriores() {
+    // showAtual muda quando o show é encerrado: a comparação invalida o cache
+    // sem precisar tocar no onSnapshot de show/atual.
+    if (showsCacheShow === showAtual) return;
     try {
-      // Caminho normal: índice em 'show/{numero}'. Leitura pequena e limitada ao nº de shows.
       const snap = await db.collection('show').get();
-      const anteriores = snap.docs
+      showsAnteriores = snap.docs
         .map(d => d.data())
         .filter(x => typeof x.numero === 'number' && x.numero < showAtual)
-        .sort((a, b) => b.numero - a.numero);
-      if (anteriores.length) {
-        alvo.innerHTML = anteriores.map(x => {
-          const q = x.concluidas || 0;
-          return `<button type="button" class="btn-sec show-btn" data-show="${x.numero}">Show ${x.numero} · ${q} ${q === 1 ? 'concluída' : 'concluídas'}</button>`;
-        }).join('');
-        return;
+        .sort((a, b) => b.numero - a.numero)
+        .map(x => ({
+          numero: x.numero,
+          concluidas: x.concluidas || 0,
+          pedidos: typeof x.pedidos === 'number' ? x.pedidos : (x.concluidas || 0),
+          encerradoEm: x.encerradoEm || null
+        }));
+      if (!showsAnteriores.length) {
+        // Fallback legado: shows encerrados antes de o índice existir. Uma leitura
+        // só, com o status em mãos, porque o botão precisa de X de Y e de data.
+        const legado = await db.collection('pedidos')
+          .where('show', '<', showAtual).get();
+        const mapa = {};
+        legado.docs.forEach(d => {
+          const p = d.data();
+          if (typeof p.show !== 'number' || p.show >= showAtual) return;
+          const m = mapa[p.show] || (mapa[p.show] = {
+            numero: p.show, concluidas: 0, pedidos: 0, encerradoEm: null
+          });
+          m.pedidos++;
+          if (p.status === 'tocada' || p.status === 'pulada') m.concluidas++;
+          const seg = (p.finishedAt && p.finishedAt.seconds)
+            || (p.createdAt && p.createdAt.seconds) || 0;
+          if (seg && (!m.encerradoEm || seg > m.encerradoEm.seconds)) {
+            m.encerradoEm = { seconds: seg };
+          }
+        });
+        showsAnteriores = Object.values(mapa).sort((a, b) => b.numero - a.numero);
       }
-      // Fallback legado: shows encerrados antes de o índice existir.
-      const legado = await db.collection('pedidos')
-        .where('status', 'in', ['tocada', 'pulada']).get();
-      const contagem = {};
-      legado.docs.forEach(d => {
-        const s = d.data().show;
-        if (s < showAtual) contagem[s] = (contagem[s] || 0) + 1;
-      });
-      const nums = Object.keys(contagem).map(Number).sort((a, b) => b - a);
-      alvo.innerHTML = nums.length
-        ? nums.map(n => {
-            const q = contagem[n];
-            return `<button type="button" class="btn-sec show-btn" data-show="${n}">Show ${n} · ${q} ${q === 1 ? 'concluída' : 'concluídas'}</button>`;
-          }).join('')
-        : '<p class="vazio">Nenhum show anterior.</p>';
+      // Virada de show não herda acordeão aberto.
+      showsCacheShow = showAtual;
+      showsVisiveis = SHOWS_POR_PAGINA;
+      showsSecaoAberta = false;
+      showsAbertos.clear();
+      setlists = {};
+      setlistsMostrando = {};
+      renderShowsAnteriores();
     } catch (err) {
       console.error('Falha ao listar shows anteriores:', err);
       toast('Não consegui carregar os shows anteriores.', 'erro');
     }
   }
   document.getElementById('shows-anteriores').addEventListener('click', async e => {
+    // 1. Seção inteira. Sem re-render: só hidden e o rótulo, para não perder
+    //    os setlists já carregados nem o foco.
+    const tog = e.target.closest('.shows-toggle');
+    if (tog) {
+      showsSecaoAberta = !showsSecaoAberta;
+      tog.setAttribute('aria-expanded', String(showsSecaoAberta));
+      tog.querySelector('.shows-rotulo').textContent =
+        showsSecaoAberta ? 'Ocultar histórico' : 'Clique para ver o histórico';
+      document.getElementById('shows-lista').hidden = !showsSecaoAberta;
+      return;
+    }
+    // 2. Mais 5 shows
+    if (e.target.closest('[data-mais="shows"]')) {
+      showsVisiveis += SHOWS_POR_PAGINA;
+      renderShowsAnteriores();
+      return;
+    }
+    // 3. Mais 10 músicas dentro de um show. Re-render só da caixa daquele show.
+    const maisSet = e.target.closest('[data-mais-setlist]');
+    if (maisSet) {
+      const n = Number(maisSet.dataset.maisSetlist);
+      setlistsMostrando[n] = (setlistsMostrando[n] || SETLIST_POR_PAGINA) + SETLIST_POR_PAGINA;
+      const caixa = document.getElementById('setlist-' + n);
+      if (caixa) caixa.innerHTML = htmlSetlist(n);
+      return;
+    }
+    // 4. Abre e fecha o setlist de um show. Vários podem ficar abertos.
     const btn = e.target.closest('button[data-show]');
     if (!btn) return;
     const n = Number(btn.dataset.show);
-    const alvo = document.getElementById('lista-show');
-    alvo.innerHTML = '<p class="vazio">Carregando…</p>';
+    const caixa = document.getElementById('setlist-' + n);
+    if (!caixa) return;
+    if (showsAbertos.has(n)) {
+      showsAbertos.delete(n);
+      btn.setAttribute('aria-expanded', 'false');
+      caixa.hidden = true;
+      return;
+    }
+    showsAbertos.add(n);
+    btn.setAttribute('aria-expanded', 'true');
+    caixa.hidden = false;
+    // Cache por show: reabrir não volta ao servidor.
+    if (setlists[n] || setlistCarregando.has(n)) return;
+    setlistCarregando.add(n);
+    caixa.innerHTML = htmlSetlist(n);
     try {
       const snap = await db.collection('pedidos').where('show', '==', n).get();
-      const itens = snap.docs.map(d => d.data())
+      setlists[n] = snap.docs.map(d => d.data())
         .filter(p => p.status === 'tocada' || p.status === 'pulada')
         .sort((a, b) => (b.finishedAt?.seconds || 0) - (a.finishedAt?.seconds || 0));
-      alvo.innerHTML = `<p class="sub">Show ${n}</p>` + (itens.length
-        ? itens.map(p => {
-            const seg = p.finishedAt?.seconds;
-            const hora = seg ? new Date(seg * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
-            return `<div class="hist ${p.status === 'pulada' ? 'pulada' : ''}">` +
-              `<div class="hist-info"><strong>${esc(p.title)}</strong><span>${esc(p.artist)} · ${esc(p.requester)}</span></div>` +
-              `<div class="hist-lado">${hora ? `<span class="hora">${hora}${p.status === 'pulada' ? ' · pulada' : ''}</span>` : ''}</div>` +
-              `</div>`;
-          }).join('')
-        : '<p class="vazio">Nada tocado neste show.</p>');
+      setlistsMostrando[n] = SETLIST_POR_PAGINA;
     } catch (err) {
       console.error('Falha ao abrir show:', err);
-      alvo.innerHTML = '';
+      delete setlists[n];
+      showsAbertos.delete(n);
+      btn.setAttribute('aria-expanded', 'false');
+      caixa.hidden = true;
       toast('Não consegui abrir este show. Tente de novo.', 'erro');
+    } finally {
+      setlistCarregando.delete(n);
+      if (showsAbertos.has(n)) caixa.innerHTML = htmlSetlist(n);
     }
   });
   function renderTudo() {
@@ -739,7 +865,6 @@
         console.error('Falha ao gravar índice do show:', err);
       }
       await db.doc('show/atual').set({ numero: showAtual + 1 });
-      document.getElementById('lista-show').innerHTML = '';
       expandidos.clear();
       histMostrando = 10;
       // O filtro não sobrevive ao show: sem isso, o primeiro pedido do novo show

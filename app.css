@@ -1187,6 +1187,64 @@ body.tem-pos .toast { bottom: 84px; }
     padding: 8px 16px;
     font-size: .85rem;
 }
+/* ===== SHOWS ANTERIORES: acordeão de dois níveis ===== */
+/* Nível 1: a seção. Nível 2: cada show. O chevron vive no botão, o estado vive
+   em aria-expanded — o mesmo padrão do .chev-btn da fila. */
+.shows-toggle,
+.show-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    text-align: left;
+}
+.shows-toggle { margin-bottom: 8px; }
+.shows-toggle .shows-rotulo { flex: 1; min-width: 0; }
+.shows-lista[hidden] { display: none; }
+.show-item { margin-bottom: 8px; }
+.show-btn .show-data {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.show-btn .show-contagem {
+    flex: none;
+    color: var(--text-muted);
+    font-size: .8rem;
+    font-weight: 600;
+}
+.shows-toggle .chev,
+.show-btn .chev {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+}
+.shows-toggle[aria-expanded="true"] .chev,
+.show-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); }
+/* Ativo = preenchido. .btn-sec já é dourado vazado: só o fundo distingue os
+   estados. Especificidade (0,2,0) igual à de .btn-sec:hover; vindo depois no
+   arquivo, o preenchimento vence o hover no desktop. */
+.show-btn[aria-expanded="true"] {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0f0f0f;
+}
+.show-btn[aria-expanded="true"] .show-contagem { color: rgba(15, 15, 15, .72); }
+/* Fio vertical ligando o botão ao setlist: a hierarquia fica dita pelo desenho,
+   não por um rótulo repetido. */
+.show-setlist {
+    margin-top: 8px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+}
+.show-setlist[hidden] { display: none; }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v39; }
+:root { --build-app-css: v40; }
