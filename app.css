@@ -4,7 +4,11 @@
 
 :root {
     --warn: #F59E0B;
-    --danger: #DC2626;
+    /* Bordô de alerta. Escolha medida, não estética solta: #DC2626 dava 3,98:1
+       sobre #0f0f0f; este tom dá os mesmos 3,98:1, com o matiz deslocado para o
+       vinho. Um bordô mais escuro (ex.: #8B1A2B) cairia para ~2,3:1 e o aviso
+       deixaria de ler como aviso. Já é dívida registrada no SITE.md §14. */
+    --danger: #CE3A4E;
 }
 
 /* ===== LAYOUT ===== */
@@ -41,8 +45,24 @@ body {
    Só fora do .encolhido: ali o fundo sólido do estado já cumpre o papel, e
    trama sob preto a 97% seria sujeira sem função. */
 .app-header:not(.encolhido) {
+    /* Cinco camadas, pintadas de cima para baixo: as três primeiras são VÉUS na
+       cor da página e existem só para apagar a trama junto às bordas. Sem elas
+       a trama termina em aresta e o cabeçalho volta a ler como caixa — que é
+       exatamente o que a gente tirou. Não é mask: mask no .app-header zeraria
+       o ::before do halo e o ::after do fio dourado, porque os dois vivem fora
+       da caixa do elemento. Véu em background não recorta nada.
+       Os véus pressupõem o #0f0f0f do body; sobre o glow radial a diferença de
+       tom é imperceptível a 4% de alfa de trama. */
     background-image:
+        /* 1. topo: a trama nasce do nada e só aparece depois de 22px */
+        linear-gradient(to bottom, rgba(15, 15, 15, 1) 0, rgba(15, 15, 15, 0) 22px),
+        /* 2. lateral esquerda */
+        linear-gradient(to right, rgba(15, 15, 15, 1) 0, rgba(15, 15, 15, 0) 18px),
+        /* 3. lateral direita */
+        linear-gradient(to left, rgba(15, 15, 15, 1) 0, rgba(15, 15, 15, 0) 18px),
+        /* 4. luz quente, a mesma do body::before */
         linear-gradient(to bottom, rgba(212, 168, 83, 0.07), rgba(212, 168, 83, 0) 70%),
+        /* 5. trama diagonal */
         repeating-linear-gradient(135deg, rgba(212, 168, 83, 0.04) 0 1px, transparent 1px 8px);
 }
 /* Sombra de saída do cabeçalho, em TODOS os estados. Duas camadas porque cada
@@ -68,19 +88,57 @@ body {
 }
 .app-header .hero-tag { display: none; }
 .app-header .logo { font-size: 1.4rem; }
+/* ÚNICO bloco da tagline. Antes eram dois (este e outro na seção
+   "CABEÇALHO STICKY"), separados por 1.200 linhas: a mesma propriedade
+   declarada em dois lugares é como o --build-app-css ficou defasado por cinco
+   revisões. Um lugar decide.
+   inline-flex porque a tagline passa a abrigar o lápis de renomear. */
 .app-header .tagline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: .8rem;
     margin-top: 2px;
-    /* O nome do evento passa a viver só aqui, e é texto livre de até 40
-       caracteres. Em duas linhas, a tagline muda a altura do cabeçalho e o
-       top:28px do filtro sticky erra o alvo por diferença de alguns pixels.
-       Trunca em uma linha; o nome completo continua no title do #btn-nome
-       do convidado e no próprio modal, onde é editável. */
     max-width: 100%;
+    max-height: 40px;
+    transition: max-height .2s ease, opacity .2s ease, margin .2s ease;
+}
+/* O texto trunca em uma linha (nome de evento é livre até 40 caracteres e, em
+   duas linhas, muda a altura do cabeçalho e o alvo do top:28px do filtro
+   sticky). O lápis nunca trunca: flex:none. */
+.app-header .tagline .tagline-texto {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+/* Lápis de nomear o show atual. 24px: alvo pequeno de propósito — é ação rara,
+   não operação de show. Fica oculto no encolhido junto com a tagline. */
+.tagline-edit {
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    transform: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.tagline-edit svg { width: 12px; height: 12px; }
+@media (hover: hover) and (pointer: fine) {
+    .tagline-edit:hover {
+        background: var(--gold-soft);
+        color: var(--gold);
+        transform: none;
+    }
+}
+.tagline-edit:active { color: var(--gold); }
 .app-header::after {
     content: '';
     position: absolute;
@@ -203,7 +261,7 @@ button {
     background: var(--gold-soft);
 }
 .pedido .ver-apoios:active { background: var(--gold-soft); }
-.pedido .acoes > button.lixeira:active { background: rgba(220, 38, 38, 0.12); }
+.pedido .acoes > button.lixeira:active { background: rgba(206, 58, 78, 0.12); }
 button:active {
     transform: translateY(0);
 }
@@ -588,7 +646,7 @@ span.agora-tag {
 }
 @media (hover: hover) and (pointer: fine) {
     .pedido .acoes > button.lixeira:hover {
-        background: rgba(220, 38, 38, 0.12);
+        background: rgba(206, 58, 78, 0.12);
         transform: none;
     }
 }
@@ -1099,10 +1157,7 @@ input:disabled {
 .nome-inline .nome-ok:disabled { opacity: .35; cursor: default; }
 /* ===== CABEÇALHO STICKY: encolhe ao rolar e esconde a tagline ===== */
 .app-header .logo { transition: font-size .2s ease; }
-.app-header .tagline {
-    max-height: 40px;
-    transition: max-height .2s ease, opacity .2s ease, margin .2s ease;
-}
+
 .app-header.encolhido {
     padding: 4px 0;
     /* Aqui o fundo é obrigatório: fila, cards e títulos passam por baixo. */
@@ -1243,7 +1298,7 @@ body.tem-pos .toast { bottom: 84px; }
     border: 1px solid var(--danger);
 }
 @media (hover: hover) and (pointer: fine) {
-    .btn-perigo:hover { background: rgba(220, 38, 38, 0.12); }
+    .btn-perigo:hover { background: rgba(206, 58, 78, 0.12); }
 }
 
 /* ===== AJUDA DA ORDEM DA FILA (pedidos.html) ===== */
@@ -1485,4 +1540,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v47; }
+:root { --build-app-css: v48; }
