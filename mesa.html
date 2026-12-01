@@ -624,12 +624,11 @@
     // show é âncora do show, não da fila, e vive na borda direita (P1/P7).
     document.getElementById('fila-titulo').innerHTML =
       `Fila${itens.length ? ` <span class="contagem">· ${itens.length}</span>` : ''}`;
-    document.getElementById('fila-show').textContent =
-      showTitulo || ('show ' + showAtual);
-    // O nome do evento sobe para a tagline: é identidade, e identidade mora no
-    // cabeçalho. Mas a tagline SOME quando o cabeçalho encolhe (max-height: 0),
-    // e o músico opera o show quase sempre rolado. Por isso o #fila-show não
-    // muda de lugar: ele é a âncora que sobrevive ao scroll.
+    // Uma informação, um lugar. O NOME do evento vive só na tagline; o
+    // #fila-show guarda a referência curta que cabe na linha operacional.
+    // Repetir o nome nos dois lugares obrigava a rolar até o topo para ler o
+    // mesmo texto duas vezes.
+    document.getElementById('fila-show').textContent = 'show ' + showAtual;
     taglineShow.textContent = showTitulo || 'Mesa do músico — fila ao vivo';
     if (!itens.length) {
       const vazio = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
@@ -1156,13 +1155,24 @@
       acao ? 8000 : (tipo === 'erro' ? 6000 : 3000));
   }
   // ===== Cabeçalho encolhe ao rolar =====
-  let cabecalhoEncolhido = false;
-  window.addEventListener('scroll', () => {
-    const encolher = window.scrollY > 40;
+  // A classe .encolhido comanda QUATRO efeitos de uma vez: fundo (que só existe
+  // no encolhido), véu de saída, tamanho do logo e ocultação da tagline. Um
+  // estado, um lugar que decide.
+  let cabecalhoEncolhido = null;   // null força a aplicação na primeira chamada
+  function atualizarCabecalho() {
+    // 8px, não 40: entre 0 e o limiar o cabeçalho é sticky E transparente, ou
+    // seja, conteúdo passa por baixo dele sem cobertura. Quanto menor a janela,
+    // menor o tempo em que um card fica legível por trás do logo.
+    const encolher = window.scrollY > 8;
     if (encolher === cabecalhoEncolhido) return;
     cabecalhoEncolhido = encolher;
     document.querySelectorAll('.app-header').forEach(h => h.classList.toggle('encolhido', encolher));
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', atualizarCabecalho, { passive: true });
+  // Restauração de rolagem abre a página já rolada sem disparar 'scroll':
+  // sem estas duas linhas, o cabeçalho nasce transparente sobre a fila.
+  atualizarCabecalho();
+  window.addEventListener('load', atualizarCabecalho);
 </script>
 </body>
 </html>

@@ -19,23 +19,26 @@ body {
     text-align: center;
     margin: 0 0 16px;
     padding: 12px 0;
-    transition: padding .2s ease;
+    /* background-color entra na transição: a troca de transparente para sólido
+       acontece no mesmo tempo do encolhimento, sem corte seco. */
+    transition: padding .2s ease, background-color .2s ease;
     position: sticky;
     top: 0;
     z-index: 100;
     /* Sem backdrop-filter em elemento sticky: no Safari iOS o filtro cria camada
        de composição própria e o cabeçalho é pintado fora do lugar quando o
        teclado abre. Fundo quase opaco cumpre o mesmo papel visual. */
-    background: rgba(15, 15, 15, 0.97);
+    /* EXPANDIDO, O FUNDO NÃO EXISTE. O cabeçalho está no topo do documento, sem
+       nada atrás: a caixa escura não delimitava nada, só desenhava um retângulo
+       sobre o glow do body. O fundo passa a existir apenas no estado encolhido,
+       quando há fila rolando por baixo e ele precisa cobrir de verdade. */
+    background: transparent;
 }
-/* Fade de saída do cabeçalho: véu de 24px logo abaixo da borda, opaco no topo e
-   transparente no fim. Substitui a border-bottom cinza, que era o que desenhava
-   a "caixa" sobre o fundo da página. O fundo do header continua sólido de
-   propósito: com sticky no topo da viewport, um gradiente invertido deixaria a
-   fila passar por trás do logo e derrubaria o contraste justo na linha do nome.
-   O efeito percebido é o mesmo — o conteúdo some suavemente em vez de ser
-   cortado por uma linha dura. */
-.app-header::before {
+/* Véu de saída: 24px de gradiente logo abaixo da borda, opaco no topo e
+   transparente no fim. Só no ENCOLHIDO — no expandido ele pintaria um borrão
+   sobre o primeiro card sem ter nada para dissolver. A linha dourada do ::after
+   continua: ela é o fio que fecha o cabeçalho, não a caixa cinza removida. */
+.app-header.encolhido::before {
     content: '';
     position: absolute;
     top: 100%;
@@ -47,7 +50,19 @@ body {
 }
 .app-header .hero-tag { display: none; }
 .app-header .logo { font-size: 1.4rem; }
-.app-header .tagline { font-size: .8rem; margin-top: 2px; }
+.app-header .tagline {
+    font-size: .8rem;
+    margin-top: 2px;
+    /* O nome do evento passa a viver só aqui, e é texto livre de até 40
+       caracteres. Em duas linhas, a tagline muda a altura do cabeçalho e o
+       top:28px do filtro sticky erra o alvo por diferença de alguns pixels.
+       Trunca em uma linha; o nome completo continua no title do #btn-nome
+       do convidado e no próprio modal, onde é editável. */
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .app-header::after {
     content: '';
     position: absolute;
@@ -1080,7 +1095,11 @@ input:disabled {
     max-height: 40px;
     transition: max-height .2s ease, opacity .2s ease, margin .2s ease;
 }
-.app-header.encolhido { padding: 4px 0; }
+.app-header.encolhido {
+    padding: 4px 0;
+    /* Aqui o fundo é obrigatório: fila, cards e títulos passam por baixo. */
+    background: rgba(15, 15, 15, 0.97);
+}
 .app-header.encolhido .logo { font-size: 1.05rem; }
 .app-header.encolhido .tagline {
     max-height: 0;
@@ -1458,4 +1477,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v45; }
+:root { --build-app-css: v46; }
