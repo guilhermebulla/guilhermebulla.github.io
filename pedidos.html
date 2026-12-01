@@ -345,9 +345,16 @@
     // Mesma identidade do contador: este aparelho + este nome. Antes a barra
     // pegava o primeiro pedido do aparelho, que podia ser de outro nome — foi
     // o "1º Singular · Julie" do print 3.
+    // "Suas músicas" = pedido próprio (aparelho + nome) OU apoio registrado. Um
+    // pedido que virou apoio é, na essência, um pedido: o convidado quer saber
+    // onde a música está. O contador "(X de 3)" NÃO muda — o limite continua
+    // contando só pedido próprio, senão a decisão fechada do §12 cai.
     const meus = chave ? itens
       .map((p, i) => ({ p, pos: i + 1 }))
-      .filter(x => (x.p.aparelho || '') === APARELHO && (x.p.requesterKey || '') === chave)
+      .filter(x => {
+        if ((x.p.aparelho || '') === APARELHO && (x.p.requesterKey || '') === chave) return true;
+        return (apoiosPorPedido[x.p.id] || []).includes(chave);
+      })
       : [];
     if (!meus.length) {
       barra.hidden = true;
@@ -358,14 +365,19 @@
     }
     const melhor = meus[0];
     const extra = meus.length > 1 ? meus.length - 1 : 0;
+    const propria = (melhor.p.aparelho || '') === APARELHO
+      && (melhor.p.requesterKey || '') === chave;
     barraId = melhor.p.id;
+    // O coração marca o que ele apoiou. É leitura, não alvo — mesma gramática
+    // do span.apoio-count no card.
     barra.innerHTML =
       `<span class="pos-num">${melhor.pos}º</span>` +
-      `<span class="pos-titulo">${esc(melhor.p.title)}</span>` +
+      `<span class="pos-titulo">${propria ? '' : '\u2665\uFE0E '}${esc(melhor.p.title)}</span>` +
       (extra ? `<span class="pos-mais">+${extra}</span>` : '') +
       `<span class="pos-ver">Ver</span>`;
     barra.setAttribute('aria-label',
-      `Ir para o seu pedido: ${melhor.p.title}, ${melhor.pos}º na fila` +
+      (propria ? 'Ir para o seu pedido: ' : 'Ir para a música que você apoiou: ') +
+      `${melhor.p.title}, ${melhor.pos}º na fila` +
       (extra ? `, e mais ${extra}` : ''));
     barra.hidden = false;
     document.body.classList.add('tem-pos');
@@ -604,7 +616,11 @@
         const ok = await apoiar(pendente.id, nome);
         if (ok) {
           const pos = filaPublica.findIndex(p => p.id === pendente.id) + 1;
-          toast(`Juntos somos mais! Seu pedido se juntou ao de ${pendente.data().requester}!` + (pos > 0 ? ` Essa música está em ${pos}º na fila.` : ''));
+          // O convidado precisa entender que o pedido dele VALE e onde a música
+          // está. O nome vem antes da posição; a posição fecha a frase.
+          toast('Juntos somos mais! Seu pedido se juntou ao de ' +
+            pendente.data().requester +
+            (pos > 0 ? ` — essa música está em ${pos}º na fila.` : ' — ela já está na fila.'));
           busca.value = '';
           resultado.innerHTML = '';
           selecionada = null;

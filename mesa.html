@@ -84,6 +84,8 @@
   });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="aviso-pedido" class="aviso-pedido" role="status" aria-live="polite" hidden></div>
+  <div id="aviso-borda" class="aviso-borda" aria-hidden="true"></div>
   <script src="fila.js"></script>
 
 <script>
@@ -203,6 +205,31 @@
   // Sem isso, a mesa só descobre pedido novo se o músico olhar a tela.
   let idsConhecidos = null;
   let audioCtx = null;
+  // ===== Aviso visual de pedido novo =====
+  const avisoPedido = document.getElementById('aviso-pedido');
+  const avisoBorda = document.getElementById('aviso-borda');
+  let avisoTimer = null;
+  function mostrarAvisoPedido(novos) {
+    // O mais recente é o que interessa. createdAt em segundos, com 0 de reserva
+    // para o snapshot que ainda não trouxe o serverTimestamp.
+    const p = novos.slice().sort((a, b) =>
+      ((b.createdAt && b.createdAt.seconds) || 0) -
+      ((a.createdAt && a.createdAt.seconds) || 0)
+    )[0];
+    const extra = novos.length > 1 ? ` +${novos.length - 1}` : '';
+    avisoPedido.innerHTML =
+      `<strong>${esc(p.title)}${extra}</strong><span>${esc(p.requester)}</span>`;
+    avisoPedido.hidden = false;
+    avisoBorda.classList.add('ativo');
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(esconderAvisoPedido, 6000);
+  }
+  function esconderAvisoPedido() {
+    clearTimeout(avisoTimer);
+    avisoPedido.hidden = true;
+    avisoBorda.classList.remove('ativo');
+  }
+  avisoPedido.addEventListener('click', esconderAvisoPedido);
   document.addEventListener('click', () => {
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -216,7 +243,10 @@
     const anteriores = idsConhecidos;
     idsConhecidos = ids;
     if (anteriores === null) return;   // primeira carga do show: não avisa o que já estava lá
-    if (!fila.some(p => !anteriores.has(p.id))) return;
+    const novos = fila.filter(p => !anteriores.has(p.id));
+    if (!novos.length) return;
+    // Visual primeiro: ele não depende de gesto, ao contrário do áudio.
+    mostrarAvisoPedido(novos);
     if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
     // O AudioContext SÓ pode nascer de um gesto do usuário. Criar aqui dispara
     // "The AudioContext was not allowed to start" e o bipe não sai.
