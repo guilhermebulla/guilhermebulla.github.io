@@ -570,7 +570,7 @@
     }
   }
   async function pedir() {
-    const nome = document.getElementById('nome').value.trim();
+    const nome = campoNome.value.trim();
     if (!nome) { toast('Digite seu nome primeiro.', 'aviso'); return; }
     if (!selecionada) return;
     toast('Enviando pedido…');

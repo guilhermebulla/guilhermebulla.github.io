@@ -853,8 +853,6 @@ input:disabled {
 .pedido.compacto .q-info > strong { font-size: .95rem; }
 .pedido.compacto .q-info > span { font-size: .8rem; line-height: 1.5; }
 .pedido.compacto .acoes { display: none; }
-.pedido.compacto > button.lixeira { display: none; }
-.pedido.compacto .q-info { padding-right: 0; }
 /* Expansão do card: botão real, 44x44, sempre no mesmo lugar, nos dois estados.
    aria-expanded vive no botão, não no card — é ele que a leitora de tela anuncia. */
 .chev-btn {
@@ -1303,4 +1301,4 @@ body.tem-pos .toast { bottom: 84px; }
 .show-setlist[hidden] { display: none; }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v41; }
+:root { --build-app-css: v42; }
