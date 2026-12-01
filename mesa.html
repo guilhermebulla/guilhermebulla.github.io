@@ -16,7 +16,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
-<body>
+<body class="mesa">
   <main>
   <div id="tela-pin">
     <header class="app-header">
@@ -413,14 +413,15 @@
       toast('Não consegui carregar os shows anteriores.', 'erro');
     }
   }
+
+  // O controle vive no h2, FORA de #shows-anteriores. Um listener no container
+  // nunca recebe este clique — bug do v40, corrigido aqui.
+  document.getElementById('btn-shows-anteriores').addEventListener('click', () => {
+    abrirSecaoShows(!showsSecaoAberta);
+  });
+
   document.getElementById('shows-anteriores').addEventListener('click', async e => {
-    // 1. O próprio h2 abre e fecha a seção. Sem re-render e sem troca de texto:
-    //    o chevron e o aria-expanded dizem o estado.
-    if (e.target.closest('#btn-shows-anteriores')) {
-      abrirSecaoShows(!showsSecaoAberta);
-      return;
-    }
-    // 2. Mais 5 shows
+    // 1. Mais 5 shows
     if (e.target.closest('[data-mais="shows"]')) {
       showsVisiveis += SHOWS_POR_PAGINA;
       renderShowsAnteriores();

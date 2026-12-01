@@ -1187,6 +1187,30 @@ body.tem-pos .toast { bottom: 84px; }
     padding: 8px 16px;
     font-size: .85rem;
 }
+/* ===== FASE A DE COR: dourado é ação, não decoração ===== */
+/* Escopo .mesa: pedidos.html está validado e não entra aqui. Títulos voltam a
+   --text e recebem uma barra dourada de 3px — a hierarquia passa a vir da
+   posição e do peso, não da cor. O dourado fica para o que se toca. */
+.mesa h2 {
+    color: var(--text);
+    padding-left: 10px;
+    border-left: 3px solid var(--gold);
+}
+/* Estado vazio deixa de ser texto solto no vazio. Caixa tracejada diz "aqui
+   cabe algo e não chegou". Fundo em --bg-elevated, token do base.css. */
+.mesa .vazio {
+    padding: 20px 16px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    line-height: 1.45;
+}
+/* Número da fila: contorno dourado em todo card fazia nove card parecerem nove
+   alvos. Neutro por padrão; o card em execução mantém o número dourado cheio. */
+.mesa .num {
+    border-color: var(--border);
+    color: var(--text-muted);
+}
 /* ===== SHOWS ANTERIORES: acordeão de dois níveis ===== */
 /* Nível 1: a seção. Nível 2: cada show. O chevron vive no botão, o estado vive
    em aria-expanded — o mesmo padrão do .chev-btn da fila. */
@@ -1215,7 +1239,7 @@ body.tem-pos .toast { bottom: 84px; }
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--gold);
+    color: var(--text);
     font-family: 'Playfair Display', serif;
     font-size: 1.35rem;
     font-weight: 600;
@@ -1279,4 +1303,4 @@ body.tem-pos .toast { bottom: 84px; }
 .show-setlist[hidden] { display: none; }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v40; }
+:root { --build-app-css: v41; }
