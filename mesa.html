@@ -50,8 +50,13 @@
 
     <h2>Já rolaram</h2>
     <div id="historico"></div>
-    <h2>Shows anteriores</h2>
-    <div id="shows-anteriores"></div>
+    <h2 class="h2-toggle">
+      <button type="button" id="btn-shows-anteriores" class="secao-toggle" aria-expanded="false" aria-controls="shows-anteriores">
+        <span class="secao-rotulo">Shows anteriores</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+    </h2>
+    <div id="shows-anteriores" class="shows-lista" hidden></div>
     <div class="zona-perigo">
       <p class="zona-titulo">Encerrar o show</p>
       <p class="zona-nota">Arquiva todos os pedidos e apoios do show atual e recomeça o rodízio do zero. Não há como desfazer pela interface.</p>
@@ -318,6 +323,18 @@
       : '');
   }
 
+  // O controle é o próprio h2. Um lugar só decide o estado: nem render nem
+  // listener mexem em aria-expanded por conta própria.
+  const btnSecaoShows = document.getElementById('btn-shows-anteriores');
+  const caixaSecaoShows = document.getElementById('shows-anteriores');
+  function abrirSecaoShows(abrir) {
+    showsSecaoAberta = abrir;
+    btnSecaoShows.setAttribute('aria-expanded', String(abrir));
+    caixaSecaoShows.hidden = !abrir;
+  }
+
+  
+
   function renderShowsAnteriores() {
     const alvo = document.getElementById('shows-anteriores');
     if (!showsAnteriores.length) {
@@ -342,12 +359,7 @@
     const mais = showsAnteriores.length > visiveis.length
       ? `<button type="button" class="btn-sec ver-mais" data-mais="shows">Ver mais ${showsAnteriores.length - visiveis.length} de ${showsAnteriores.length}</button>`
       : '';
-    alvo.innerHTML =
-      `<button type="button" class="btn-sec shows-toggle" aria-expanded="${showsSecaoAberta}" aria-controls="shows-lista">` +
-        `<span class="shows-rotulo">${showsSecaoAberta ? 'Ocultar histórico' : 'Clique para ver o histórico'}</span>` +
-        `<span class="chev" aria-hidden="true"></span>` +
-      `</button>` +
-      `<div class="shows-lista" id="shows-lista"${showsSecaoAberta ? '' : ' hidden'}>${itens}${mais}</div>`;
+    alvo.innerHTML = itens + mais;
   }
 
   async function carregarShowsAnteriores() {
@@ -391,10 +403,10 @@
       // Virada de show não herda acordeão aberto.
       showsCacheShow = showAtual;
       showsVisiveis = SHOWS_POR_PAGINA;
-      showsSecaoAberta = false;
       showsAbertos.clear();
       setlists = {};
       setlistsMostrando = {};
+      abrirSecaoShows(false);
       renderShowsAnteriores();
     } catch (err) {
       console.error('Falha ao listar shows anteriores:', err);
@@ -402,15 +414,10 @@
     }
   }
   document.getElementById('shows-anteriores').addEventListener('click', async e => {
-    // 1. Seção inteira. Sem re-render: só hidden e o rótulo, para não perder
-    //    os setlists já carregados nem o foco.
-    const tog = e.target.closest('.shows-toggle');
-    if (tog) {
-      showsSecaoAberta = !showsSecaoAberta;
-      tog.setAttribute('aria-expanded', String(showsSecaoAberta));
-      tog.querySelector('.shows-rotulo').textContent =
-        showsSecaoAberta ? 'Ocultar histórico' : 'Clique para ver o histórico';
-      document.getElementById('shows-lista').hidden = !showsSecaoAberta;
+    // 1. O próprio h2 abre e fecha a seção. Sem re-render e sem troca de texto:
+    //    o chevron e o aria-expanded dizem o estado.
+    if (e.target.closest('#btn-shows-anteriores')) {
+      abrirSecaoShows(!showsSecaoAberta);
       return;
     }
     // 2. Mais 5 shows

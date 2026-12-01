@@ -1190,7 +1190,6 @@ body.tem-pos .toast { bottom: 84px; }
 /* ===== SHOWS ANTERIORES: acordeão de dois níveis ===== */
 /* Nível 1: a seção. Nível 2: cada show. O chevron vive no botão, o estado vive
    em aria-expanded — o mesmo padrão do .chev-btn da fila. */
-.shows-toggle,
 .show-btn {
     display: flex;
     align-items: center;
@@ -1199,9 +1198,42 @@ body.tem-pos .toast { bottom: 84px; }
     padding: 10px 14px;
     text-align: left;
 }
-.shows-toggle { margin-bottom: 8px; }
-.shows-toggle .shows-rotulo { flex: 1; min-width: 0; }
 .shows-lista[hidden] { display: none; }
+/* ===== SEÇÃO QUE ABRE: o título é o alvo ===== */
+/* Sem botão extra e sem rótulo "clique para ver". O h2 mantém a semântica de
+   título e o botão dentro dele é o controle — padrão de acordeão do WAI-ARIA.
+   Isso não contradiz a pendência 13.6 (mover o "?" para fora do h2 da fila):
+   lá o botão era comando alheio ao título; aqui o botão É o título. */
+.h2-toggle { margin: 28px 0 12px; }
+.secao-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 2px 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    transform: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.secao-toggle .secao-rotulo { flex: 1; min-width: 0; }
+/* (0,2,0) vence o button:hover global (0,1,1): sem isso o título inteiro ficaria
+   com fundo dourado sólido no desktop. */
+@media (hover: hover) and (pointer: fine) {
+    .secao-toggle:hover {
+        background: transparent;
+        color: var(--gold-hover);
+        transform: none;
+    }
+}
 .show-item { margin-bottom: 8px; }
 .show-btn .show-data {
     flex: 1;
@@ -1216,17 +1248,17 @@ body.tem-pos .toast { bottom: 84px; }
     font-size: .8rem;
     font-weight: 600;
 }
-.shows-toggle .chev,
+.secao-toggle .chev,
 .show-btn .chev {
     flex: none;
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-right: 2px solid currentColor;
     border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
     transition: transform .2s ease;
 }
-.shows-toggle[aria-expanded="true"] .chev,
+.secao-toggle[aria-expanded="true"] .chev,
 .show-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); }
 /* Ativo = preenchido. .btn-sec já é dourado vazado: só o fundo distingue os
    estados. Especificidade (0,2,0) igual à de .btn-sec:hover; vindo depois no
