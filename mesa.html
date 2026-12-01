@@ -105,7 +105,8 @@
 
   // Sessão só na aba, igual ao sessionStorage antigo
   auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-  let filaIniciada = false;
+  // filaIniciada foi removida: abrirPainel() reassina sempre. Um sinalizador
+  // "já iniciei" transformava a primeira queda de sessão em painel morto.
   // ===== Tela sempre ativa (Screen Wake Lock) =====
   // Sem isso a tela apaga, a aba é suspensa e o pedido novo chega mudo: bipe e
   // vibração só existem com a página viva. Não substitui o hard refresh.
@@ -161,9 +162,10 @@
     } else if (painelAberto) {
       const intencional = saiuSozinho;
       saiuSozinho = false;
-      // Sessão caiu. NÃO recarregar: os listeners continuam vivos e voltam a
-      // funcionar no re-login. Numa queda de rede, recarregar arrancava o músico
-      // da mesa em silêncio, no meio do show.
+      // Sessão caiu ou o músico saiu. NÃO recarregar a página — mas também não
+      // supor que as assinaturas sobrevivem: o Firestore as cancela junto com o
+      // token. Fecha tudo aqui; o re-login reassina em abrirPainel().
+      pararAssinaturas();
       painelAberto = false;
       document.getElementById('painel').hidden = true;
       document.getElementById('tela-pin').hidden = false;
@@ -182,7 +184,13 @@
     painelAberto = true;
     document.getElementById('tela-pin').hidden = true;
     document.getElementById('painel').hidden = false;
-    if (!filaIniciada) { filaIniciada = true; iniciarFila(); }
+    // Reassina em TODA abertura. O Firestore cancela as assinaturas junto com o
+    // token e elas não voltam sozinhas: sem isto, o re-login exibia o painel
+    // morto com o erro do signOut congelado na tela.
+    const caixaFila = document.getElementById('fila');
+    caixaFila.innerHTML = '<p class="vazio">Carregando a fila…</p>';
+    caixaFila.dataset.html = '';   // libera a guarda de re-render do render()
+    iniciarFila();
     manterTelaAtiva();
   }
 
@@ -234,10 +242,28 @@
     }
   }
 
+  // Assinaturas vivas em escopo de módulo. Locais dentro de iniciarFila(), uma
+  // segunda chamada não conseguia encerrar as anteriores — ficavam órfãs.
+  let pararPedidos = null;
+  let pararApoios = null;
+  let pararShow = null;
+
+  function pararAssinaturas() {
+    [pararShow, pararPedidos, pararApoios].forEach(parar => {
+      if (!parar) return;
+      // Assinatura já cancelada pelo SDK lança ao ser chamada: não é erro nosso.
+      try { parar(); } catch (err) { /* já morta */ }
+    });
+    pararShow = null;
+    pararPedidos = null;
+    pararApoios = null;
+  }
+
   function iniciarFila() {
-    let pararPedidos = null;
+    pararAssinaturas();
+
     function assinarPedidos() {
-      if (pararPedidos) pararPedidos();
+      if (pararPedidos) { try { pararPedidos(); } catch (err) {} }
       pararPedidos = db.collection('pedidos')
         .where('show', '==', showAtual)
         .onSnapshot(snap => {
@@ -245,13 +271,19 @@
           avisarNovosPedidos();
           renderTudo();
         }, err => {
-          document.getElementById('fila').innerHTML =
-            '<p class="vazio">Erro ao carregar a fila. Recarregue a página.</p>';
+          console.error('Falha ao ler a fila:', err);
+          // Sair da mesa derruba as assinaturas com permission-denied. Pintar
+          // erro nesse instante era o que aparecia congelado no re-login.
+          if (!painelAberto) return;
+          document.getElementById('fila').innerHTML = err && err.code === 'permission-denied'
+            ? '<p class="vazio">Sem permissão para ler a fila. Entre de novo na mesa.</p>'
+            : '<p class="vazio">Erro ao carregar a fila. Recarregue a página.</p>';
+          document.getElementById('fila').dataset.html = '';
         });
     }
-    let pararApoios = null;
+
     function assinarApoios() {
-      if (pararApoios) pararApoios();
+      if (pararApoios) { try { pararApoios(); } catch (err) {} }
       pararApoios = db.collectionGroup('apoios')
         .where('show', '==', showAtual)
         .onSnapshot(snap => {
@@ -265,9 +297,12 @@
           renderTudo();
         }, err => {
           console.error('Falha ao ler apoios:', err);
-          toast('Não consegui carregar os apoios. Recarregue a página.', 'erro');        });
+          if (!painelAberto) return;
+          toast('Não consegui carregar os apoios. Recarregue a página.', 'erro');
+        });
     }
-    db.doc('show/atual').onSnapshot(doc => {
+
+    pararShow = db.doc('show/atual').onSnapshot(doc => {
       showAtual = doc.exists ? doc.data().numero : 1;
       idsConhecidos = null;   // troca de show: a primeira carga não deve bipar
       assinarPedidos();
@@ -275,9 +310,9 @@
       renderTudo();
       carregarShowsAnteriores();
     }, () => {
+      if (!painelAberto) return;
       toast('Não consegui ler o show atual. Recarregue a página.', 'erro');
     });
-
   }
 
   // ===== Shows anteriores: acordeão, 5 shows por vez, vários setlists abertos =====
