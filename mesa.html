@@ -43,7 +43,7 @@
     </div>
     <div id="busca-fila-wrap" class="busca-fila-wrap" hidden>
       <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila">
-      <button type="button" id="btn-busca-limpar" class="busca-limpar" aria-label="Apagar o filtro" hidden>×</button>
+      <button type="button" id="btn-busca-limpar" class="busca-limpar" aria-label="Apagar o filtro" disabled>×</button>
     </div>
     <div id="fila" class="fila"></div>
     <p id="fila-filtro-vazio" class="vazio" hidden>Nenhum pedido corresponde ao filtro.</p>
@@ -466,7 +466,7 @@
   btnBuscaLimpar.addEventListener('click', () => {
     campoBuscaFila.value = '';
     filtroFila = '';
-    btnBuscaLimpar.hidden = true;
+    btnBuscaLimpar.disabled = true;
     aplicarFiltroFila();
     campoBuscaFila.focus();
   });
@@ -481,7 +481,9 @@
   });
   campoBuscaFila.addEventListener('input', () => {
     filtroFila = campoBuscaFila.value;
-    btnBuscaLimpar.hidden = !filtroFila;
+    // Sem hidden: o botão existe desde a abertura do filtro e só perde a força
+    // quando não há o que apagar. Antes ele "nascia" no primeiro caractere.
+    btnBuscaLimpar.disabled = !filtroFila;
     aplicarFiltroFila();
   });
   let histMostrando = 10;
@@ -532,10 +534,14 @@
       return;
     }
     if (btn && btn.dataset.op === 'apoiadores') {
-      const nomes = apoiadores[btn.dataset.id] || [];
+      const idApoio = btn.dataset.id;
+      // Segundo toque no mesmo coração fecha: é o gesto que o músico tenta
+      // naturalmente para tirar o painel da frente dos cards.
+      if (apoiosAbertoId === idApoio) { esconderApoiadores(); return; }
+      const nomes = apoiadores[idApoio] || [];
       if (!nomes.length) { toast('Nenhum apoio ainda.'); return; }
-      const pedido = todosPedidos.find(p => p.id === btn.dataset.id);
-      toastApoiadores(nomes, pedido ? pedido.requester : '');
+      const pedido = todosPedidos.find(p => p.id === idApoio);
+      toastApoiadores(nomes, pedido ? pedido.requester : '', idApoio);
       return;
     }
     if (!btn) {
@@ -757,11 +763,22 @@
   // ===== Apoiadores: painel fixo, sem cronômetro =====
   // O toast de 3 s com "e mais N" obrigava o músico a reabrir o coração para
   // terminar de ler — e a lista serve para dedicar a música, nome por nome.
-  function toastApoiadores(nomes, dono) {
+  let apoiosAbertoId = null;
+  // "Toque fora" com guarda de alvo. O bug do v36: o listener era { once: true }
+  // em document e o próprio toque no coração subia até lá e o consumia — o
+  // painel abria e fechava no mesmo toque. Agora ele ignora cliques no toast e
+  // no botão que o abre, e é removido explicitamente ao esconder.
+  function foraApoiadores(e) {
+    if (e.target.closest('#toast')) return;
+    if (e.target.closest('button[data-op="apoiadores"]')) return;
+    esconderApoiadores();
+  }
+  function toastApoiadores(nomes, dono, pedidoId) {
     const t = document.getElementById('toast');
     clearTimeout(toastTimer);
     t.className = 'toast mostrar apoiadores';
     t.innerHTML = '';
+    apoiosAbertoId = pedidoId;
     const titulo = document.createElement('p');
     titulo.className = 'toast-titulo';
     // Quem apoiou e a quem: o músico dedica a música olhando os dois lados.
@@ -783,18 +800,25 @@
     fechar.textContent = '×';
     fechar.addEventListener('click', e => { e.stopPropagation(); esconderApoiadores(); });
     t.append(fechar, titulo, lista);
-    // Fecha no próximo toque fora. O listener entra no tick seguinte para não
-    // capturar o próprio toque que abriu o painel.
-    setTimeout(() => document.addEventListener('click', esconderApoiadores, { once: true }), 0);
+    // Registrado no tick seguinte para não disputar com o evento que abriu o
+    // painel; o guarda de alvo cobre o caso de o mesmo toque chegar em document.
+    document.removeEventListener('click', foraApoiadores);
+    setTimeout(() => document.addEventListener('click', foraApoiadores), 0);
   }
   function esconderApoiadores() {
     const t = document.getElementById('toast');
     t.className = 'toast';
     t.textContent = '';
+    apoiosAbertoId = null;
+    document.removeEventListener('click', foraApoiadores);
   }
   let toastTimer = null;
   function toast(msg, tipo, acao) {
     const t = document.getElementById('toast');
+    // O toast comum substitui o painel de apoiadores: o estado dele precisa
+    // morrer junto, senão o próximo toque no coração vira "fechar".
+    apoiosAbertoId = null;
+    document.removeEventListener('click', foraApoiadores);
     t.textContent = msg;
     t.className = 'toast mostrar' + (tipo ? ' ' + tipo : '');
     clearTimeout(toastTimer);

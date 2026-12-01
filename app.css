@@ -508,8 +508,6 @@ span.agora-tag {
 .pedido .q-info > span { font-size: .9rem; }
 /* Tocada é a ação primária: mais larga que Pular, no mesmo eixo. */
 .pedido .acoes > button[data-op="tocada"] { flex: 1.4; }
-/* Tocada é a ação primária: mais larga que Pular, no mesmo eixo. */
-.pedido .acoes > button[data-op="tocada"] { flex: 1.4; }
 .pedido .acoes > button:hover { transform: none; }
 /* Lixeira dentro da linha de ação. Deixou de ser absoluta: o canto superior
    direito do card é hoje território exclusivo do expandir. flex:none impede
@@ -628,7 +626,10 @@ span.agora-tag {
 @media (hover: hover) and (pointer: fine) {
     .busca-limpar:hover { border-color: var(--danger); color: var(--danger); transform: none; }
 }
-.busca-limpar:active { border-color: var(--danger); color: var(--danger); }
+.busca-limpar:active:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+/* Vazio: continua visível, mas apagado. Mesmo padrão do ✓ do nome no convidado
+   (.nome-ok:disabled, opacidade .35). */
+.busca-limpar:disabled { opacity: .35; cursor: default; }
 .busca-limpar[hidden] { display: none; }
 .pedido[hidden] { display: none; }
 
@@ -1184,4 +1185,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v36; }
+:root { --build-app-css: v37; }
