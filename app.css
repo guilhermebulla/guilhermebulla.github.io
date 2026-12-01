@@ -320,7 +320,8 @@ footer {
 /* Fita diagonal no canto superior esquerdo. O texto "VOCÊ" continua no DOM —
    leitor de tela lê a marcação. O recorte é o overflow:hidden do card, não um
    pseudo-elemento: só o triângulo do canto fica visível. */
-.musica.eu .me-tag {
+.musica.eu .me-tag,
+.musica.junta .me-tag {
     position: absolute;
     top: 11px;
     left: -40px;
@@ -562,11 +563,80 @@ span.agora-tag {
    longe do número de pedidos. margin-left:auto empurra sem depender de spacer. */
 .fila-show {
     margin-left: auto;
+    /* Nome de evento é livre: 40 caracteres de "Bar do Zé — aniversário da
+       Marta" estourariam a linha e empurrariam a lupa. Trunca, não quebra. */
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-family: 'Inter', sans-serif;
     font-size: .85rem;
     font-weight: 400;
     color: var(--text-muted);
     white-space: nowrap;
+}
+/* ===== INDICADOR DE SOM MUDO (mesa.html) ===== */
+/* O AudioContext nasce suspenso e só sai disso com um gesto na tela. Sem esse
+   gesto o bipe de pedido novo não sai — e nada na tela dizia isso. O ícone é
+   informação de estado, não alvo: sem caixa, sem 44px. */
+.som-aviso {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    color: var(--warn);
+}
+.som-aviso[hidden] { display: none; }
+.som-aviso svg { width: 14px; height: 14px; }
+/* ===== MODAL DO SHOW NOVO (mesa.html) ===== */
+/* Substitui o confirm() nativo, que bloqueia a thread, não aceita texto e no
+   iOS exibe o domínio. Fecha no Cancelar, no Esc e no toque no fundo. */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, .72);
+}
+.modal[hidden] { display: none; }
+.modal-caixa {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-elevated);
+}
+.modal-titulo {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+.modal-nota {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: .85rem;
+    line-height: 1.45;
+}
+.modal-caixa input { margin-bottom: 16px; }
+.modal-acoes { display: flex; gap: 8px; }
+.modal-acoes button { flex: 1; }
+.modal-acoes .btn-sec { flex: .85; }
+/* ===== "DEV" NO CABEÇALHO DA MESA ===== */
+/* Fonte script nova: Great Vibes, carregada só em mesa.html. A regra do §2
+   ("não invente fontes") vale até aqui — a exceção precisa estar documentada. */
+.logo sup.dev {
+    font-family: 'Great Vibes', cursive;
+    font-style: normal;
+    font-weight: 400;
+    font-size: .7em;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--gold);
+    margin-left: .2em;
 }
 .lupa-btn svg { width: 12px; height: 12px; }
 .lupa-btn.ativo {
@@ -669,6 +739,10 @@ span.agora-tag {
     border-left: 3px solid var(--gold);
 }
 .musica.eu strong { color: var(--gold); }
+/* Pedido que virou apoio: a fita é a mesma, o card NÃO é. O pedido nasceu da
+   mão do convidado, mas quem pediu primeiro foi outra pessoa — pintar o card de
+   dourado contradiria a linha "quem pediu" impressa nele. Só a fita. */
+.musica.junta { position: relative; overflow: hidden; }
 .musica > .col-num {
     display: flex;
     flex-direction: column;
@@ -1364,4 +1438,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v43; }
+:root { --build-app-css: v44; }

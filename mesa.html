@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%231a1a1a'/><stop offset='1' stop-color='%230f0f0f'/></linearGradient><linearGradient id='gold' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23d4a853'/><stop offset='1' stop-color='%23b88d3e'/></linearGradient></defs><rect width='100' height='100' rx='20' fill='url(%23bg)'/><rect x='3' y='3' width='94' height='94' rx='18' fill='none' stroke='%23d4a853' stroke-opacity='.6' stroke-width='2.5'/><rect x='9' y='9' width='82' height='82' rx='13' fill='none' stroke='%23d4a853' stroke-opacity='.25' stroke-width='1.5'/><text x='50' y='77' font-family='Playfair Display, Georgia, serif' font-size='74' font-weight='700' fill='url(%23gold)' text-anchor='middle'>B</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="app.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -21,7 +21,7 @@
   <div id="tela-pin">
     <header class="app-header">
       <p class="hero-tag">Voz &amp; Violão</p>
-      <h1 class="logo">Bulla<span>Acoustic</span></h1>
+      <h1 class="logo">Bulla<span>Acoustic</span><sup class="dev">Dev</sup></h1>
       <p class="tagline">Mesa do músico — acesso restrito</p>
     </header>
     <p class="erro-pin" id="erro-pin"></p>
@@ -33,12 +33,15 @@
   <div id="painel" hidden>
     <header class="app-header">
       <p class="hero-tag">Voz &amp; Violão</p>
-      <h1 class="logo">Bulla<span>Acoustic</span></h1>
+      <h1 class="logo">Bulla<span>Acoustic</span><sup class="dev">Dev</sup></h1>
       <p class="tagline">Mesa do músico — fila ao vivo</p>
     </header>
     <div class="fila-topo">
       <h2 id="fila-titulo">Fila</h2>
       <button type="button" id="btn-busca-fila" class="info-btn lupa-btn" aria-label="Filtrar a fila" aria-expanded="false" aria-controls="busca-fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></button>
+      <span id="som-aviso" class="som-aviso" role="img" aria-label="Som dos avisos desativado — toque na tela" title="Toque na tela para ativar o som dos avisos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M17 9l4 6"/><path d="M21 9l-4 6"/></svg>
+      </span>
       <span id="fila-show" class="fila-show"></span>
     </div>
     <div id="busca-fila-wrap" class="busca-fila-wrap" hidden>
@@ -199,16 +202,29 @@
   // ---- Fila + histórico em tempo real ----
   let todosPedidos = [];
   let showAtual = 1;
+  // Nome do show atual. Vazio nos shows antigos: cai em "show N".
+  let showTitulo = '';
   let apoios = {};
   let apoiadores = {};
   // ---- Aviso de pedido novo (bipe curto + vibração) ----
   // Sem isso, a mesa só descobre pedido novo se o músico olhar a tela.
   let idsConhecidos = null;
   let audioCtx = null;
+  // ===== Indicador de som mudo (ao lado do nome do show) =====
+  // 'running' é o único estado em que o bipe sai. Safari pode devolver
+  // 'interrupted' com o contexto vivo; qualquer coisa fora de running mostra o
+  // aviso, que é informação de estado, não erro.
+  const somAviso = document.getElementById('som-aviso');
+  function atualizarIconeSom() {
+    somAviso.hidden = !!audioCtx && audioCtx.state === 'running';
+  }
+  atualizarIconeSom();
   // ===== Aviso visual de pedido novo =====
   const avisoPedido = document.getElementById('aviso-pedido');
   const avisoBorda = document.getElementById('aviso-borda');
   let avisoTimer = null;
+  let bordaTimer = null;
+  let observadorAviso = null;
   function mostrarAvisoPedido(novos) {
     // O mais recente é o que interessa. createdAt em segundos, com 0 de reserva
     // para o snapshot que ainda não trouxe o serverTimestamp.
@@ -219,22 +235,60 @@
     const extra = novos.length > 1 ? ` +${novos.length - 1}` : '';
     avisoPedido.innerHTML =
       `<strong>${esc(p.title)}${extra}</strong><span>${esc(p.requester)}</span>`;
+    // Dois canais com prazos diferentes. A FAIXA é notificação: 6 s e some.
+    // A BORDA é estado: "existe pedido que você ainda não viu". Ela só apaga
+    // quando o card entra em vista — aviso que some antes de ser visto é
+    // notificação perdida, e no palco o músico está olhando para a plateia.
     avisoPedido.hidden = false;
-    avisoBorda.classList.add('ativo');
     clearTimeout(avisoTimer);
-    avisoTimer = setTimeout(esconderAvisoPedido, 6000);
+    avisoTimer = setTimeout(() => { avisoPedido.hidden = true; }, 6000);
+    avisoBorda.classList.add('ativo');
+    clearTimeout(bordaTimer);
+    bordaTimer = setTimeout(pararBordaAviso, 90000);   // teto: nunca pulsa sem fim
+    observarAteVer(novos.map(x => x.id));
+  }
+  function observarAteVer(ids) {
+    if (observadorAviso) { observadorAviso.disconnect(); observadorAviso = null; }
+    // render() escreve os cards logo depois desta chamada: consultar o DOM no
+    // mesmo tick devolveria nada. O timeout de 0 joga a leitura para o fim da fila.
+    setTimeout(() => {
+      const alvos = ids
+        .map(id => document.querySelector(`#fila [data-id="${id}"]`))
+        .filter(Boolean);
+      if (!alvos.length || !('IntersectionObserver' in window)) { pararBordaAviso(); return; }
+      const vistos = new Set();
+      observadorAviso = new IntersectionObserver(entradas => {
+        entradas.forEach(en => {
+          if (en.isIntersecting) vistos.add(en.target);
+          else vistos.delete(en.target);
+        });
+        // TODOS: com dois pedidos novos, metade vista ainda é metade perdida.
+        if (vistos.size === alvos.length) pararBordaAviso();
+      }, { threshold: 0.6 });
+      alvos.forEach(a => observadorAviso.observe(a));
+    }, 0);
+  }
+  function pararBordaAviso() {
+    clearTimeout(bordaTimer);
+    if (observadorAviso) { observadorAviso.disconnect(); observadorAviso = null; }
+    avisoBorda.classList.remove('ativo');
   }
   function esconderAvisoPedido() {
     clearTimeout(avisoTimer);
     avisoPedido.hidden = true;
-    avisoBorda.classList.remove('ativo');
+    pararBordaAviso();
   }
   avisoPedido.addEventListener('click', esconderAvisoPedido);
   document.addEventListener('click', () => {
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        // resume() é assíncrono: sem o .then o ícone seria lido antes de o
+        // contexto realmente sair de suspenso e continuaria aceso.
+        audioCtx.resume().then(atualizarIconeSom).catch(() => {});
+      }
     } catch (err) { /* áudio indisponível: o aviso visual continua */ }
+    atualizarIconeSom();
     manterTelaAtiva();
   }, { passive: true });
   function avisarNovosPedidos() {
@@ -334,6 +388,9 @@
 
     pararShow = db.doc('show/atual').onSnapshot(doc => {
       showAtual = doc.exists ? doc.data().numero : 1;
+      // show/atual sempre teve só 'numero'. Shows anteriores a esta versão não
+      // têm 'titulo': cai em "show N" sem inventar nada.
+      showTitulo = (doc.exists && doc.data().titulo) || '';
       idsConhecidos = null;   // troca de show: a primeira carga não deve bipar
       assinarPedidos();
       assinarApoios();
@@ -556,7 +613,8 @@
     // show é âncora do show, não da fila, e vive na borda direita (P1/P7).
     document.getElementById('fila-titulo').innerHTML =
       `Fila${itens.length ? ` <span class="contagem">· ${itens.length}</span>` : ''}`;
-    document.getElementById('fila-show').textContent = 'show ' + showAtual;
+    document.getElementById('fila-show').textContent =
+      showTitulo || ('show ' + showAtual);
     if (!itens.length) {
       const vazio = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
       if (alvo.dataset.html === vazio) return;
@@ -896,7 +954,7 @@
     }
   }
   let arquivando = false;
-  async function encerrarShow() {
+  async function encerrarShow(tituloNovo) {
     const botao = document.getElementById('btn-novo-show');
     if (arquivando) return;
     arquivando = true;
@@ -932,12 +990,17 @@
           numero: showAtual,
           concluidas: concluidas,
           pedidos: pedidos.size,
-          encerradoEm: firebase.firestore.FieldValue.serverTimestamp()
+          encerradoEm: firebase.firestore.FieldValue.serverTimestamp(),
+          // O título do show ENCERRADO é o que estava valendo até aqui.
+          titulo: showTitulo
         });
       } catch (err) {
         console.error('Falha ao gravar índice do show:', err);
       }
-      await db.doc('show/atual').set({ numero: showAtual + 1 });
+      await db.doc('show/atual').set({
+        numero: showAtual + 1,
+        titulo: tituloNovo || ''
+      });
       expandidos.clear();
       histMostrando = 10;
       // O filtro não sobrevive ao show: sem isso, o primeiro pedido do novo show
@@ -960,12 +1023,44 @@
       botao.textContent = 'Iniciar novo show';
     }
   }
-  document.getElementById('btn-novo-show').addEventListener('click', () => {
+  const modalShow = document.getElementById('modal-show');
+  const campoNovoTitulo = document.getElementById('novo-show-titulo');
+  const notaModalShow = document.getElementById('modal-show-nota');
+  function abrirModalShow() {
     if (arquivando) return;
     const alvo = showAtual + 1;
-    if (!confirm('Encerrar o show ' + showAtual + '?\n\nTodos os pedidos e apoios deste show serão arquivados e o rodízio recomeça do zero no show ' + alvo + '. Não há como desfazer pela interface.')) return;
-    encerrarShow();
+    notaModalShow.textContent = 'Todos os pedidos e apoios do show ' + showAtual +
+      ' serão arquivados e o rodízio recomeça do zero no show ' + alvo +
+      '. Não há como desfazer pela interface.';
+    campoNovoTitulo.value = '';
+    modalShow.hidden = false;
+    // Foco no campo abre o teclado na hora em que o músico ainda lembra o nome
+    // do evento. Nome vazio continua válido: cai em "show N".
+    campoNovoTitulo.focus();
+  }
+  function fecharModalShow() {
+    modalShow.hidden = true;
+    campoNovoTitulo.value = '';
+  }
+  document.getElementById('btn-novo-show-cancelar').addEventListener('click', fecharModalShow);
+  // Toque no fundo fecha. Só no alvo exato: um clique em qualquer filho do
+  // .modal-caixa não pode derrubar o modal.
+  modalShow.addEventListener('click', e => { if (e.target === modalShow) fecharModalShow(); });
+  campoNovoTitulo.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('btn-novo-show-confirmar').click();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      fecharModalShow();
+    }
   });
+  document.getElementById('btn-novo-show-confirmar').addEventListener('click', () => {
+    const titulo = campoNovoTitulo.value.trim();
+    fecharModalShow();
+    encerrarShow(titulo);
+  });
+  document.getElementById('btn-novo-show').addEventListener('click', abrirModalShow);
 
   // ===== Apoiadores: painel fixo, sem cronômetro =====
   // O toast de 3 s com "e mais N" obrigava o músico a reabrir o coração para

@@ -48,6 +48,17 @@
     <h2>Já rolaram</h2>
   <div id="historico-publico"></div>
   </main>
+  <div id="modal-show" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-show-titulo" hidden>
+    <div class="modal-caixa">
+      <p class="modal-titulo" id="modal-show-titulo">Encerrar o show e começar outro</p>
+      <p class="modal-nota" id="modal-show-nota"></p>
+      <input id="novo-show-titulo" type="text" maxlength="40" placeholder="Nome do novo show (ex.: Bar do Zé)" aria-label="Nome do novo show" autocomplete="off">
+      <div class="modal-acoes">
+        <button type="button" id="btn-novo-show-cancelar" class="btn-sec">Cancelar</button>
+        <button type="button" id="btn-novo-show-confirmar" class="btn-perigo">Encerrar e iniciar</button>
+      </div>
+    </div>
+  </div>
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
@@ -107,6 +118,30 @@
   let filaPublica = [];
   let aguardandoPosicao = null;
   let barraId = null;
+  // ===== Pedidos que viraram apoio (a música já estava na fila) =====
+  // Os dados NÃO guardam essa distinção: a Rule de create de apoios usa
+  // keys().hasOnly([...]) e um campo novo derrubaria a escrita até as Rules
+  // serem republicadas no console. Por isso a marca vive no navegador, por show.
+  // Custo aceito: limpar dados de sites apaga a fita, não o apoio.
+  let juntas = new Set();
+  function lerJuntas() {
+    try {
+      const bruto = JSON.parse(localStorage.getItem('bullaJuntas') || '{}');
+      const ids = bruto[String(showAtual)];
+      return new Set(Array.isArray(ids) ? ids : []);
+    } catch (err) { return new Set(); }
+  }
+  function marcarJunta(pedidoId) {
+    try {
+      const bruto = JSON.parse(localStorage.getItem('bullaJuntas') || '{}');
+      const chave = String(showAtual);
+      const ids = Array.isArray(bruto[chave]) ? bruto[chave] : [];
+      if (!ids.includes(pedidoId)) ids.push(pedidoId);
+      bruto[chave] = ids;
+      localStorage.setItem('bullaJuntas', JSON.stringify(bruto));
+    } catch (err) { /* sem storage: a fita não aparece, nada quebra */ }
+    juntas = lerJuntas();
+  }
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     btnNomeOk.disabled = !campoNome.value.trim();
@@ -277,6 +312,7 @@
   }
   db.doc('show/atual').onSnapshot(doc => {
     showAtual = doc.exists ? doc.data().numero : 1;
+    juntas = lerJuntas();   // a marca é por show: virou o show, zera
     histMostrando = 10;
     assinarPedidos();
     assinarApoios();
@@ -313,6 +349,10 @@
     const html = itens.length
       ? itens.map((p, i) => {
           const eu = !!meuNome && (p.requesterKey || '') === meuNome;
+          // O convidado pediu esta música e ela virou apoio porque já estava na
+          // fila. A fita é VOCÊ: ele pediu. O tinte dourado NÃO: o card é de
+          // outra pessoa, e pintá-lo contradiria o nome impresso nele.
+          const junta = !eu && !!meuNome && juntas.has(p.id);
           const apoiadores = apoiosPorPedido[p.id] || [];
           const jaApoiei = !!meuNome && apoiadores.includes(meuNome);
           // No próprio card o coração é leitura, não ação: apoiar a si mesmo é o
@@ -324,8 +364,8 @@
           const coracao = eu
             ? `<span class="apoio-count" title="Apoios ao seu pedido" aria-label="${apoiadores.length} apoio(s) ao seu pedido">${apoiadores.length ? '\u2665\uFE0E' : '\u2661'} ${apoiadores.length}</span>`
             : `<button type="button" class="apoio-btn" data-pid="${p.id}" aria-pressed="${jaApoiei}" aria-label="${jaApoiei ? 'Retirar seu apoio de ' : 'Apoiar '}${esc(p.title)}: ${apoiadores.length} apoio(s)" title="${jaApoiei ? 'Retirar seu apoio' : 'Apoiar esta música'}">\u2665\uFE0E ${apoiadores.length}</button>`;
-          return `<div class="musica${eu ? ' eu' : ''}" data-card="${p.id}">` +
-          `<div class="col-num"><span class="num">${i + 1}</span>${eu ? '<div class="me-tag">VOCÊ</div>' : ''}</div>` +
+          return `<div class="musica${eu ? ' eu' : (junta ? ' junta' : '')}" data-card="${p.id}">` +
+          `<div class="col-num"><span class="num">${i + 1}</span>${(eu || junta) ? '<div class="me-tag">VOCÊ</div>' : ''}</div>` +
           `<div class="info"><strong>${esc(p.title)}</strong>` +
           `<span>${esc(p.artist)}</span></div>` +
           `<div class="lado"><span class="pede">${esc(p.requester)}</span>` +
@@ -615,6 +655,7 @@
       if (pendente) {
         const ok = await apoiar(pendente.id, nome);
         if (ok) {
+          marcarJunta(pendente.id);   // habilita a fita "VOCÊ" naquele card
           const pos = filaPublica.findIndex(p => p.id === pendente.id) + 1;
           // O convidado precisa entender que o pedido dele VALE e onde a música
           // está. O nome vem antes da posição; a posição fecha a frase.
