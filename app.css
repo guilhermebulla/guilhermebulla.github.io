@@ -136,10 +136,25 @@ button {
     min-height: 48px;
     transition: all 0.2s ease;
 }
-button:hover {
-    background: var(--gold-hover);
-    transform: translateY(-2px);
+/* Hover só onde existe cursor de verdade. No iOS o estado :hover GRUDA no
+   elemento depois do toque, e este seletor (0,1,1) vence .chev-btn (0,1,0):
+   era ele que pintava de dourado sólido o botão do card que subia para o lugar
+   do dedo. pointer:fine exclui dedo e caneta. */
+@media (hover: hover) and (pointer: fine) {
+    button:hover {
+        background: var(--gold-hover);
+        transform: translateY(-2px);
+    }
 }
+/* Feedback de toque: :active morre quando o dedo sai, então não herda estado. */
+.pedido .chev-btn:active { background: var(--gold-soft); }
+.pedido .q-col .ord:active:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-soft);
+}
+.pedido .ver-apoios:active { background: var(--gold-soft); }
+.pedido .acoes > button.lixeira:active { background: rgba(220, 38, 38, 0.12); }
 button:active {
     transform: translateY(0);
 }
@@ -261,18 +276,21 @@ footer {
     overflow-y: auto;
     pointer-events: auto;
 }
+/* Você pediu fonte legível para dedicar a música com o celular no suporte, a um
+   metro do rosto. O título deixou de ser caixa alta de 12px e virou frase em
+   0.95rem; os nomes subiram para 1.15rem — maior que o corpo do card. */
 .toast.apoiadores .toast-titulo {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     color: var(--gold);
-    font-size: .78rem;
+    font-size: .95rem;
     font-weight: 600;
-    letter-spacing: .6px;
-    text-transform: uppercase;
+    letter-spacing: .2px;
 }
 .toast.apoiadores .toast-nomes {
     margin: 0;
     color: var(--text);
-    font-size: 1rem;
+    font-size: 1.15rem;
+    line-height: 1.55;
     overflow-wrap: break-word;
 }
 .toast.apoiadores .toast-x {
@@ -448,11 +466,13 @@ span.agora-tag {
     line-height: 1;
     transform: none;
 }
-.pedido .q-col .ord:hover:not(:disabled) {
-    border-color: var(--gold);
-    color: var(--gold);
-    background: var(--gold-soft);
-    transform: none;
+@media (hover: hover) and (pointer: fine) {
+    .pedido .q-col .ord:hover:not(:disabled) {
+        border-color: var(--gold);
+        color: var(--gold);
+        background: var(--gold-soft);
+        transform: none;
+    }
 }
 .pedido .q-col .ord:disabled { opacity: .3; cursor: default; }
 /* O card "Now" não tem ▲. Sem reservar o bloco dele, a coluna [nº][▼] fica
@@ -516,9 +536,11 @@ span.agora-tag {
     width: 17px;
     height: 17px;
 }
-.pedido .acoes > button.lixeira:hover {
-    background: rgba(220, 38, 38, 0.12);
-    transform: none;
+@media (hover: hover) and (pointer: fine) {
+    .pedido .acoes > button.lixeira:hover {
+        background: rgba(220, 38, 38, 0.12);
+        transform: none;
+    }
 }
 .pedido.travado {
     opacity: .6;
@@ -580,24 +602,33 @@ span.agora-tag {
 /* Apagar o filtro. Fica FORA do input, com alvo de 44px: um × desenhado dentro
    do campo fica com 20px e o dedo no palco erra. Sem ele, apagar letra por
    letra era o único caminho. */
+/* Círculo, como a lixeira e o × do nome do convidado: quadrado com borda cinza
+   ao lado de um input de mesmo raio parecia dois retângulos colados. O fundo
+   --bg-card separa o botão do campo quando o input está com borda dourada de
+   foco — que é o estado em que ele sempre aparece. */
 .busca-limpar {
     flex: none;
     width: 44px;
+    height: 44px;
     min-height: 44px;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    background: transparent;
+    border-radius: 50%;
+    background: var(--bg-card);
     color: var(--text-muted);
-    font-size: 1.1rem;
+    font-size: 1.35rem;
+    font-weight: 400;
     line-height: 1;
     transform: none;
     -webkit-tap-highlight-color: transparent;
 }
-.busca-limpar:hover { border-color: var(--danger); color: var(--danger); transform: none; }
+@media (hover: hover) and (pointer: fine) {
+    .busca-limpar:hover { border-color: var(--danger); color: var(--danger); transform: none; }
+}
+.busca-limpar:active { border-color: var(--danger); color: var(--danger); }
 .busca-limpar[hidden] { display: none; }
 .pedido[hidden] { display: none; }
 
@@ -740,7 +771,9 @@ input:disabled {
     border: 1px solid var(--gold);
     transform: none;
 }
-.pedido .ver-apoios:hover { background: var(--gold-soft); transform: none; }
+@media (hover: hover) and (pointer: fine) {
+    .pedido .ver-apoios:hover { background: var(--gold-soft); transform: none; }
+}
 /* ===== COLUNA DA DIREITA DO CARD: apoios em cima, expandir embaixo ===== */
 /* A divisória separa o fim dos botões de ação (Pular, Tocada, lixeira) da zona
    de navegação. O expandir fica sempre no mesmo ponto, nos dois estados — o
@@ -837,11 +870,9 @@ input:disabled {
     color: var(--text-muted);
     transform: none;
 }
-/* Hover só onde existe cursor. No iOS o :hover GRUDA no elemento depois do
-   toque: o card de baixo sobe para o lugar do dedo e herda o quadrado dourado,
-   que fica na tela como se fosse estado. tap-highlight remove o realce cinza. */
+/* Hover só com cursor (ver P1: o culpado era o button:hover global). */
 .chev-btn { -webkit-tap-highlight-color: transparent; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
     .chev-btn:hover { background: var(--gold-soft); transform: none; }
 }
 .chev-btn .chev {
@@ -1153,4 +1184,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v35; }
+:root { --build-app-css: v36; }

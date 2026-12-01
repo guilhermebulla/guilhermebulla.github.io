@@ -534,7 +534,8 @@
     if (btn && btn.dataset.op === 'apoiadores') {
       const nomes = apoiadores[btn.dataset.id] || [];
       if (!nomes.length) { toast('Nenhum apoio ainda.'); return; }
-      toastApoiadores(nomes);
+      const pedido = todosPedidos.find(p => p.id === btn.dataset.id);
+      toastApoiadores(nomes, pedido ? pedido.requester : '');
       return;
     }
     if (!btn) {
@@ -756,16 +757,22 @@
   // ===== Apoiadores: painel fixo, sem cronômetro =====
   // O toast de 3 s com "e mais N" obrigava o músico a reabrir o coração para
   // terminar de ler — e a lista serve para dedicar a música, nome por nome.
-  function toastApoiadores(nomes) {
+  function toastApoiadores(nomes, dono) {
     const t = document.getElementById('toast');
     clearTimeout(toastTimer);
     t.className = 'toast mostrar apoiadores';
     t.innerHTML = '';
     const titulo = document.createElement('p');
     titulo.className = 'toast-titulo';
-    titulo.textContent = nomes.length === 1
-      ? 'Apoiou esta música'
-      : 'Apoiaram esta música (' + nomes.length + ')';
+    // Quem apoiou e a quem: o músico dedica a música olhando os dois lados.
+    // "Apoiaram Fulano" diz de quem é o pedido antes de ler os nomes.
+    if (nomes.length === 1) {
+      titulo.textContent = dono ? `Apoiou ${dono}` : 'Apoiou esta música';
+    } else {
+      titulo.textContent = dono
+        ? `Apoiaram ${dono} (${nomes.length})`
+        : `Apoiaram esta música (${nomes.length})`;
+    }
     const lista = document.createElement('p');
     lista.className = 'toast-nomes';
     lista.textContent = nomes.join(' · ');
