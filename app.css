@@ -600,10 +600,10 @@ span.agora-tag {
 /* Apagar o filtro. Fica FORA do input, com alvo de 44px: um × desenhado dentro
    do campo fica com 20px e o dedo no palco erra. Sem ele, apagar letra por
    letra era o único caminho. */
-/* Círculo, como a lixeira e o × do nome do convidado: quadrado com borda cinza
-   ao lado de um input de mesmo raio parecia dois retângulos colados. O fundo
-   --bg-card separa o botão do campo quando o input está com borda dourada de
-   foco — que é o estado em que ele sempre aparece. */
+/* Círculo sem preenchimento: só borda e glifo, igual ao × do nome do convidado
+   e à lixeira. O fundo --bg-card (usado no v37) criava um retângulo mais claro
+   que o fundo da página — um "box" que não existia em nenhum outro botão.
+   Sem ele, quem separa o botão do campo é a própria borda do círculo. */
 .busca-limpar {
     flex: none;
     width: 44px;
@@ -615,7 +615,7 @@ span.agora-tag {
     justify-content: center;
     border: 1px solid var(--border);
     border-radius: 50%;
-    background: var(--bg-card);
+    background: transparent;
     color: var(--text-muted);
     font-size: 1.35rem;
     font-weight: 400;
@@ -1185,4 +1185,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v37; }
+:root { --build-app-css: v38; }
