@@ -192,9 +192,11 @@ button:focus-visible {
     color: var(--gold);
     border: 1px solid var(--gold);
 }
-.btn-sec:hover {
-    background: var(--gold-soft);
-    transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+    .btn-sec:hover {
+        background: var(--gold-soft);
+        transform: translateY(-2px);
+    }
 }
 .hist.pulada strong { color: var(--text-muted); text-decoration: line-through; }
 .vazio { text-align: center; color: var(--text-muted); padding: 24px 0; }
@@ -1121,7 +1123,9 @@ body.tem-pos .toast { bottom: 84px; }
     color: var(--danger);
     border: 1px solid var(--danger);
 }
-.btn-perigo:hover { background: rgba(220, 38, 38, 0.12); }
+@media (hover: hover) and (pointer: fine) {
+    .btn-perigo:hover { background: rgba(220, 38, 38, 0.12); }
+}
 
 /* ===== AJUDA DA ORDEM DA FILA (pedidos.html) ===== */
 /* O "?" saiu de dentro do h2: o leitor de tela anunciava "Fila agora, botão".
@@ -1185,4 +1189,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v38; }
+:root { --build-app-css: v39; }

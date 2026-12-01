@@ -145,6 +145,9 @@
   }
 
   let painelAberto = false;
+  // Distingue saída deliberada de sessão caída. Vive fora do callback porque
+  // onAuthStateChanged roda de novo no re-login e no logout.
+  let saiuSozinho = false;
   auth.onAuthStateChanged(user => {
     if (user && user.uid === UID_MUSICO) {
       abrirPainel();
@@ -152,6 +155,8 @@
       auth.signOut();
       document.getElementById('erro-pin').textContent = 'Conta sem permissão.';
     } else if (painelAberto) {
+      const intencional = saiuSozinho;
+      saiuSozinho = false;
       // Sessão caiu. NÃO recarregar: os listeners continuam vivos e voltam a
       // funcionar no re-login. Numa queda de rede, recarregar arrancava o músico
       // da mesa em silêncio, no meio do show.
@@ -159,12 +164,14 @@
       document.getElementById('painel').hidden = true;
       document.getElementById('tela-pin').hidden = false;
       document.getElementById('senha').value = '';
-      document.getElementById('erro-pin').textContent =
-        'Sessão encerrada. Entre de novo para retomar a mesa — a fila continua no ar.';
+      document.getElementById('erro-pin').textContent = intencional
+        ? 'Saiu da mesa. A fila continua no ar para os convidados.'
+        : 'Sessão encerrada. Entre de novo para retomar a mesa — a fila continua no ar.';
     }
   });
   document.getElementById('btn-sair').addEventListener('click', () => {
     if (!confirm('Sair da mesa? A fila continua no ar para os convidados.')) return;
+    saiuSozinho = true;
     auth.signOut();
   });
   function abrirPainel() {
@@ -739,7 +746,9 @@
       // podia nascer escondido por um filtro do show anterior.
       filtroFila = '';
       document.getElementById('busca-fila').value = '';
-      document.getElementById('btn-busca-limpar').hidden = true;
+      // disabled, não hidden: hidden nunca é desfeito em nenhum caminho da mesa
+      // e o × desaparecia para sempre depois do primeiro show encerrado.
+      document.getElementById('btn-busca-limpar').disabled = true;
       abrirFiltro(false);   // esconde o wrapper, o campo e o × de uma vez
       toast('Show ' + showAtual + ' encerrado. Aguardando o primeiro pedido do próximo.');
     } catch (err) {
