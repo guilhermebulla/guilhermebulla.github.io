@@ -42,7 +42,6 @@
       <span id="som-aviso" class="som-aviso" role="img" aria-label="Som dos avisos desativado — toque na tela" title="Toque na tela para ativar o som dos avisos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M17 9l4 6"/><path d="M21 9l-4 6"/></svg>
       </span>
-      <span id="fila-show" class="fila-show"></span>
     </div>
     <div id="busca-fila-wrap" class="busca-fila-wrap" hidden>
       <input id="busca-fila" class="busca-fila" placeholder="Filtrar por música, artista ou nome…" autocomplete="off" aria-label="Filtrar a fila">
@@ -624,12 +623,12 @@
     // show é âncora do show, não da fila, e vive na borda direita (P1/P7).
     document.getElementById('fila-titulo').innerHTML =
       `Fila${itens.length ? ` <span class="contagem">· ${itens.length}</span>` : ''}`;
-    // Uma informação, um lugar. O NOME do evento vive só na tagline; o
-    // #fila-show guarda a referência curta que cabe na linha operacional.
-    // Repetir o nome nos dois lugares obrigava a rolar até o topo para ler o
-    // mesmo texto duas vezes.
-    document.getElementById('fila-show').textContent = 'show ' + showAtual;
-    taglineShow.textContent = showTitulo || 'Mesa do músico — fila ao vivo';
+    // Uma informação, um lugar. A identidade do show — nome ou número — vive
+    // só na tagline do cabeçalho. A linha da Fila carrega só o que se opera:
+    // título, contagem, lupa e o aviso de som.
+    // Sem nome (shows anteriores a esta versão), o número assume: melhor um
+    // número no cabeçalho do que show nenhum.
+    taglineShow.textContent = showTitulo || ('Mesa do músico · show ' + showAtual);
     if (!itens.length) {
       const vazio = '<p class="vazio">Nenhum pedido na fila ainda.</p>';
       if (alvo.dataset.html === vazio) return;

@@ -34,18 +34,36 @@ body {
        quando há fila rolando por baixo e ele precisa cobrir de verdade. */
     background: transparent;
 }
-/* Véu de saída: 24px de gradiente logo abaixo da borda, opaco no topo e
-   transparente no fim. Só no ENCOLHIDO — no expandido ele pintaria um borrão
-   sobre o primeiro card sem ter nada para dissolver. A linha dourada do ::after
-   continua: ela é o fio que fecha o cabeçalho, não a caixa cinza removida. */
-.app-header.encolhido::before {
+/* Textura do estado EXPANDIDO. Trama diagonal de 1px a cada 8px em --gold com
+   4% de alfa, sob um gradiente vertical de 7% que vem de cima — a mesma luz do
+   body::before, agora explícita no cabeçalho. Em 4% a trama desaparece a 30 cm
+   e aparece como superfície a 1 m, que é a distância da mesa.
+   Só fora do .encolhido: ali o fundo sólido do estado já cumpre o papel, e
+   trama sob preto a 97% seria sujeira sem função. */
+.app-header:not(.encolhido) {
+    background-image:
+        linear-gradient(to bottom, rgba(212, 168, 83, 0.07), rgba(212, 168, 83, 0) 70%),
+        repeating-linear-gradient(135deg, rgba(212, 168, 83, 0.04) 0 1px, transparent 1px 8px);
+}
+/* Sombra de saída do cabeçalho, em TODOS os estados. Duas camadas porque cada
+   uma resolve um caso:
+   1) DOURADA — halo de 28px que cai do fio dourado do ::after. É a única que
+      aparece no EXPANDIDO: o fundo da página já é #0f0f0f, então qualquer
+      gradiente preto ali é preto sobre preto. O calor do --gold em 9% é o que
+      se vê, e é ele que separa a marca do conteúdo.
+   2) PRETA — dissolve o conteúdo que passa por baixo no ENCOLHIDO. No
+      expandido não tem o que dissolver; fica inerte, sem custo visual.
+   Nenhuma cor nova: --gold em rgba, mesmo mecanismo do --gold-soft. */
+.app-header::before {
     content: '';
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    height: 24px;
-    background: linear-gradient(to bottom, rgba(15, 15, 15, 0.97), rgba(15, 15, 15, 0));
+    height: 28px;
+    background:
+        linear-gradient(to bottom, rgba(212, 168, 83, 0.09), rgba(212, 168, 83, 0) 45%),
+        linear-gradient(to bottom, rgba(15, 15, 15, 0.97), rgba(15, 15, 15, 0));
     pointer-events: none;
 }
 .app-header .hero-tag { display: none; }
@@ -590,21 +608,7 @@ span.agora-tag {
     margin: 28px 0 12px;
 }
 .fila-topo h2 { margin: 0; }
-/* O show é âncora de versão do show, não da fila: fica na borda direita,
-   longe do número de pedidos. margin-left:auto empurra sem depender de spacer. */
-.fila-show {
-    margin-left: auto;
-    /* Nome de evento é livre: 40 caracteres de "Bar do Zé — aniversário da
-       Marta" estourariam a linha e empurrariam a lupa. Trunca, não quebra. */
-    max-width: 55%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-family: 'Inter', sans-serif;
-    font-size: .85rem;
-    font-weight: 400;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
+
 /* ===== INDICADOR DE SOM MUDO (mesa.html) ===== */
 /* O AudioContext nasce suspenso e só sai disso com um gesto na tela. Sem esse
    gesto o bipe de pedido novo não sai — e nada na tela dizia isso. O ícone é
@@ -613,6 +617,10 @@ span.agora-tag {
     flex: none;
     display: inline-flex;
     align-items: center;
+    /* O ícone herdou a âncora da direita que era do #fila-show. Sem esta linha
+       ele encosta na lupa, e o aviso de som deixa de ser periférico — que é
+       justamente o que ele precisa ser. */
+    margin-left: auto;
     color: var(--warn);
 }
 .som-aviso[hidden] { display: none; }
@@ -1477,4 +1485,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v46; }
+:root { --build-app-css: v47; }
