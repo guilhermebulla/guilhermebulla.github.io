@@ -1,5 +1,5 @@
 # SITE.md — estado técnico do repositório BullaAcoustic
-Base: commit 84480591 · 01/12/2026 01:10 UTC · app.css v38 · fila.js v7
+Base: commit dfa7854 · 01/12/2026 13:58 UTC · app.css v42 · fila.js v7
 Repo: guilhermebulla/guilhermebulla.github.io (main = site publicado)
 Este arquivo descreve só o código. Negócio, carreira e posicionamento: base 5.5.
 Se o código divergir daqui, o código vence. Corrija este arquivo.
@@ -76,7 +76,7 @@ Duas classes perderam cor e tamanho para regras genéricas mais específicas.
 ## 3. Cache e versão
 - app.css e fila.js carregam SEM parâmetro de versão. Não reintroduza ?v=N.
 - Cada arquivo declara a própria versão: --build-app-css no app.css
-  (atual v38) e BullaFila.versao no fila.js (atual v7).
+  (atual v42) e BullaFila.versao no fila.js (atual v7).
 - Não existe bust para .html. O Pages serve HTML com cache curto e o navegador
   guarda por cima.
 - Rodapé das duas telas: lê document.lastModified, --build-app-css e
@@ -428,13 +428,22 @@ Ordem no DOM: .q-col · .q-info · .card-lado.
   recebem só { arquivado: true }.
   O filtro arquivado !== true torna a operação idempotente.
   Só depois dos lotes grava show/{numero} e avança show/atual. Depois limpa
-  #lista-show, expandidos, reseta histMostrando e limpa filtroFila + input +
-  abrirFiltro(false).
+  expandidos, reseta histMostrando para 10, zera filtroFila, limpa o input,
+  aplica btn-busca-limpar.disabled = true e chama abrirFiltro(false).
   Falha: toast que declara a parcialidade e manda repetir. Repetir é seguro.
-- Shows anteriores: lê o índice em show/{numero}
-  ({ numero, concluidas, pedidos, encerradoEm }), decrescente, rótulo
-  "Show N · X concluída(s)". show/atual é ignorado por não ter numero.
-  Sem índice, cai na varredura legada. Abre em modo leitura.
+- Shows anteriores: acordeão de dois níveis. O PRÓPRIO h2 é o botão-controle
+  (#btn-shows-anteriores, .secao-toggle) com chevron que inverte por
+  aria-expanded; não existe botão extra na seção. Cada show é um .show-btn
+  cujo rótulo é a data (dd/mm/aaaa, de encerradoEm) + "(X de Y)" e cai em
+  "Show N" quando não há índice. O setlist abre logo abaixo do botão, com fio
+  vertical, e VÁRIOS podem ficar abertos ao mesmo tempo. Botão ativo é
+  preenchido de dourado. Não existe #lista-show.
+- Lê o índice em show/{numero} ({ numero, concluidas, pedidos, encerradoEm }),
+  decrescente; show/atual é ignorado por não ter numero. Sem índice, cai na
+  varredura legada.
+- Dois níveis de paginação independentes: 5 shows (SHOWS_POR_PAGINA) e 10
+  músicas por setlist (SETLIST_POR_PAGINA). Cache por show em setlists[],
+  invalidado por showsCacheShow na virada.
 - Cabeçalho encolhe ao rolar, igual a pedidos.html.
 
 ## 11. Firebase
@@ -528,7 +537,8 @@ Ordem no DOM: .q-col · .q-info · .card-lado.
   pendência pós-Fase 2. Não construir antes de a Fase 2 fechar.
 
 ## 13. Pendências (ordem de trabalho)
-1. Fase 2 do roteiro: mesa. Validadas 2.1 a 2.11. Faltam 2.12 a 2.18. Ver §13.5.
+1. Fase 2 do roteiro: mesa. Validadas 2.1 a 2.17. Falta revalidar 2.18 no
+   aparelho. Ver §13.5.
 2. Fase 3 (dois aparelhos): pedido cruzado, bipe, tocada refletindo no convidado,
    "Juntos somos mais!".
 3. Fase 4 (laboratório): encerrar show, incluindo o índice em show/{numero} e a
@@ -544,7 +554,10 @@ Ordem no DOM: .q-col · .q-info · .card-lado.
    toggle do convidado morre. Só faria sentido com login anônimo.
 
 ## 13.5 Roteiro de validação — mesa (Fase 2)
-Placar em 01/12/2026, app.css v38. Print de rodapé exigido em cada item.
+Placar em 01/12/2026, app.css v42 · fila.js v7.
+Evidência: 2.1 a 2.17 foram aceitos por palavra do dono, SEM print de rodapé.
+A prova de build desses itens é tirada uma única vez na abertura da Fase 3
+(item 3.0). Print sem a linha do rodapé visível não prova versão.
 
 CONCLUÍDOS
 2.1 Login. Só o e-mail do músico entra. Senha errada mostra "E-mail ou senha
@@ -567,18 +580,24 @@ CONCLUÍDOS
 2.11 Tocada → Desfazer. Restaura a ordem manual e a música NÃO aparece em
      "Já rolaram".
 
-PENDENTES
+CONCLUÍDOS EM 01/12/2026 (aceitos por palavra do dono, sem print — ver 3.0)
 2.12 Pular. Mesmo fluxo do 2.11; no histórico o título sai riscado.
 2.13 Devolver à fila. Botão ocupado até concluir; dois "Devolver" de músicas
      diferentes são independentes; durante a devolução, ▲ na fila funciona.
      Se um bloquear o outro, as travas voltaram a ser acopladas.
-2.14 Lixeira. Confirmação nativa, card some, apoios apagados. Alvo agora está
-     na linha de ação, ao lado de Tocada — testar com o dedo, não com mouse.
-2.15 Shows anteriores. Abre em modo leitura; tocar em outro substitui a lista.
+2.14 Lixeira. Confirmação nativa, card some, apoios apagados. Alvo na linha
+     de ação, ao lado de Tocada.
+2.15 Shows anteriores. Acordeão de dois níveis; botão ativo preenchido de
+     dourado; dois setlists abertos ao mesmo tempo; paginação independente.
 2.16 Zona de perigo. Borda, título e botão em vermelho, separados de "Sair".
 2.17 Sair da mesa. Confirmação, volta ao login; a fila continua no ar.
-2.18 Sessão caída. Modo avião por 30 s com o painel aberto: volta ao login SEM
-     recarregar, com "Sessão encerrada… a fila continua no ar".
+PENDENTE — ÚNICO BLOQUEIO DA FASE 2
+2.18 Sessão caída. Com o painel aberto, derrubar a sessão (ver 3.0 para o
+     método confiável). Esperado: volta ao login SEM recarregar, com "Sessão
+     encerrada… a fila continua no ar". Re-login: "Carregando a fila…" e a
+     fila volta sozinha, sem F5 e sem "Erro ao carregar a fila".
+     Correção em 72f7615e (painelAberto nas guardas de erro, pararAssinaturas
+     no ramo de queda, reassinatura em abrirPainel). Não revalidado.
 
 CONCLUÍDO ANTES (convidado)
 Fase 0 e itens 1.1 a 1.16 fechados em 30/11/2026 com print de rodapé.
@@ -612,12 +631,9 @@ salvo (nome já gravado), não só em aba anônima.
   (pointer: fine). Restam .btn-sec, .nome-limpar, .info-btn, .musica[data-idx]
   e .toast-acao fora da media query — verificados como inofensivos até aqui,
   mas a regra vale para todos.
-- `encerrarShow()` ainda executa
-  `document.getElementById('btn-busca-limpar').hidden = true;`. O botão passou
-  a usar `disabled` no v37, então essa linha não controla mais nada. Código
-  morto; remover na próxima passagem por esse trecho.
-- `.pedido.compacto > button.lixeira { display: none; }` não casa mais: a
-  lixeira vive dentro de `.acoes`, que já está oculto no compacto. Código morto.
+- (removido no v42) `encerrarShow()` não usa mais `.hidden` no btn-busca-limpar.
+- (removido no v42) `.pedido.compacto > button.lixeira` foi apagada do app.css
+  junto com `.pedido.compacto .q-info { padding-right: 0 }`.
 - O console do navegador é a via de limpeza de dados de teste. Comandos em
   DEV.md.
 - app.css continua sem newline no fim.
