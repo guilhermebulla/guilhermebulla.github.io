@@ -22,7 +22,12 @@ body {
 .app-header {
     text-align: center;
     margin: 0 0 16px;
-    padding: 12px 0;
+    /* 26px de topo, 12px de base. O véu da trama cobre os primeiros 22px: com
+       padding simétrico de 12px o logo nascia DENTRO da faixa escura, e a luz
+       do cabeçalho ficava atrás dele. Descendo 14px, marca e tagline passam a
+       viver na faixa iluminada — que é o que dá a impressão de estarem no teto
+       iluminado em vez de colados na borda. */
+    padding: 26px 0 12px;
     /* background-color entra na transição: a troca de transparente para sólido
        acontece no mesmo tempo do encolhimento, sem corte seco. */
     transition: padding .2s ease, background-color .2s ease;
@@ -1061,13 +1066,44 @@ input:disabled {
 }
 .chev-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); }
 /* ===== CABEÇALHO DO CONVIDADO: marca centrada, nome em linha própria ===== */
+/* Grade de três colunas com as duas laterais em 1fr. É isso que resolve o
+   pedido: as laterais têm SEMPRE a mesma largura, então o chip fica no centro
+   exato do cabeçalho e continua sob o BullaAcoustic, independente de quanto
+   texto exista à esquerda ou à direita. Com flex + space-between o centro
+   andaria junto com o contador ("1 de 3" vs "4 — acima do limite"). */
 .nome-slot {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: flex-start;
-    flex-wrap: wrap;
     gap: 8px;
     margin-top: 6px;
+}
+/* Lado esquerdo: borda da linha, never centraliza. */
+.nome-slot > .tagline {
+    grid-column: 1;
+    justify-self: start;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nome-slot > .topo-nome {
+    grid-column: 2;
+    justify-self: center;
+}
+/* × e contador no MESMO grupo. Sem o wrapper, cada um seria um item da grade e
+   o contador cairia na coluna 1 — à esquerda do nome. */
+.nome-slot > .nome-lado {
+    grid-column: 3;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.nome-slot > .nome-inline {
+    grid-column: 1 / -1;
+    justify-self: center;
 }
 /* A tagline só existe quando há nome: sem nome, o placeholder do #nome já
    instrui e repetir a instrução na linha de cima é ruído. */
@@ -1103,7 +1139,10 @@ input:disabled {
 .nome-slot .topo-nome {
     display: block;
     width: auto;
-    max-width: 60%;
+    /* 60% não serve mais: numa coluna `auto` a porcentagem se resolve contra a
+       largura do próprio conteúdo, o que é circular. Em vw o truncamento é
+       previsível e o chip nunca empurra as laterais. */
+    max-width: min(50vw, 220px);
     height: 24px;
     min-height: 24px;
     padding: 0 10px;
@@ -1180,6 +1219,10 @@ input:disabled {
    nada depende de shrink-to-fit. Os filhos do meio (×, form, tagline) estão
    ocultos, então space-between só move chip e contador. */
 .app-header.encolhido .nome-slot {
+    /* No encolhido quem manda é o par chip ↔ contador nas bordas, não a
+       centralização da grade. Sem este display:flex explícito a grade herdada
+       do estado expandido desmonta a faixa de 24px. */
+    display: flex;
     position: absolute;
     top: 50%;
     left: 8px;
@@ -1540,4 +1583,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v48; }
+:root { --build-app-css: v49; }
