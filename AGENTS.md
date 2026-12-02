@@ -4,131 +4,191 @@ Instruções para qualquer agente de IA que trabalhe neste repositório. Leia es
 arquivo inteiro antes de propor qualquer coisa. Ele não descreve o código: diz
 como trabalhar nele.
 
-## 1. Regra zero — não afirme nada sobre o repositório sem ler o repositório
+**Orçamento deste arquivo: 10 KB.** Ele precisa ser legível pinado sempre. Se
+chegar a 10 KB, pare de crescer e mova detalhe para `docs/`.
 
-Nenhuma afirmação sobre o estado do código vale sem leitura nesta sessão. Vale
-para "o arquivo tem", "a função faz", "a versão é".
+## 1. A linha de base — obrigatória, na primeira linha, sem exceção
 
-Duas chamadas, em lote:
+Toda resposta que afirme algo sobre o repositório começa com exatamente:
 
-1. `https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/commits?per_page=5&sha=main`
-2. `https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/git/trees/{HEAD}?recursive=1`
+```
+Base: {sha curto} ({data UTC}) · fonte: {API/tree/raw/txt} · leitura: {integral | truncada em <ponto>} · não verificado: {o quê}
+```
 
-Leia sempre pinado no SHA confirmado, pela URL crua:
+Sem essa linha, a resposta está inválida e deve ser refeita. Se a conferência
+não foi executada nesta sessão, escreva `não verificado` e **pare antes de
+montar ANTES**.
 
-`https://raw.githubusercontent.com/guilhermebulla/guilhermebulla.github.io/{SHA}/{arquivo}`
+**Por que esta regra existe.** O modo de falha mais comum deste projeto é a IA
+responder de memória antes de conferir. Isso já aconteceu várias vezes. Uma
+instrução que diz "confira o repositório" não pode ser auditada; uma linha de
+base pode — em um segundo, olhando a primeira linha. Não é burocracia: é o
+único ponto de checagem que existe.
 
-Nunca leia por branch. Nunca use `/main/` no caminho. Nunca trate a listagem
-`commits?per_page=5` como prova de HEAD: ela já devolveu SHA defasado com HEAD
-mais novo existindo. A prova de HEAD é a árvore de `{HEAD}` responder.
+## 2. Conferência — duas chamadas, em lote
 
-O campo `truncated` da árvore e o campo `size` de cada arquivo dizem o que se
-pode ler direto. Acima de ~12 KB espere corte na leitura por URL: peça o `.txt`
-ao dono em vez de trabalhar com leitura parcial.
+```
+https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/commits?per_page=5&sha=main
+https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/git/trees/{HEAD}?recursive=1
+```
 
-## Limites de leitura — derivados da árvore do HEAD
+- **A árvore prova o HEAD.** A listagem `commits?per_page=5` já devolveu SHA
+  defasado com HEAD mais novo existindo. Ela é ponto de partida, nunca prova.
+- Se o dono citar um SHA, confirme em `commits/{sha}`. Se existir e não for o
+  HEAD, declare e informe o mais novo.
+- O campo `truncated` da árvore diz se a listagem está completa. **Não afirme
+  ausência de arquivo com base em leitura parcial.**
+- `patch` vem truncado com "…" e a mensagem de commit não é fonte de estado.
+  **Nunca conclua conteúdo a partir de patch.** Se a alteração importa, leia o
+  arquivo.
 
-Nunca memorize esta lista: ela sai do campo `size` do `git/trees/{HEAD}`.
-Em `5660eef` (02/12/2026), a divisão é:
+Leitura sempre pinada no SHA confirmado:
 
-Legíveis pinados: README.md · fila.js · Rules do Firestore.md ·
-docs/PENDENCIAS.md · conecte-se.css · AGENTS.md · docs/DADOS.md ·
-docs/HISTORICO.md · conecte-se.html · DEV.md · docs/OPERACAO.md ·
-docs/ESTILO.md · base.css
+```
+https://raw.githubusercontent.com/guilhermebulla/guilhermebulla.github.io/{SHA}/{caminho}
+```
 
-Truncam (peça o .txt ao dono): script.js · repertorio.html · repertorio.css ·
-index.css · docs/ARQUITETURA.md · index.html · pedidos.html · app.css ·
-SITE.md · repertorio.js · mesa.html · repertorio.json
+Nunca por branch. Nunca com `/main/` no caminho. Caminho é case-sensitive e
+espaço vira `%20`.
+
+## 3. Limites de leitura — derivados da árvore, nunca memorizados
+
+A lista sai do campo `size` de `git/trees/{HEAD}` e envelhece a cada commit.
+Em `3e777a4` (02/12/2026), a divisão é:
+
+- **Legíveis pinados** (≤ ~12 KB): `README.md` · `fila.js` · `Rules do
+  Firestore.md` · `docs/PENDENCIAS.md` · `conecte-se.css` · `AGENTS.md` ·
+  `docs/DADOS.md` · `docs/HISTORICO.md` · `conecte-se.html` · `DEV.md` ·
+  `docs/OPERACAO.md` · `docs/ESTILO.md` · `base.css`
+- **Truncam** (peça o `.txt`): `script.js` · `repertorio.html` ·
+  `repertorio.css` · `index.css` · `docs/ARQUITETURA.md` · `index.html` ·
+  `pedidos.html` · `app.css` · `SITE.md` · `repertorio.js` · `mesa.html` ·
+  `repertorio.json`
 
 `base.css` está a 920 bytes do limiar. Se crescer, passa a truncar.
+Na dúvida, **meça pela árvore**, não por esta lista.
 
-Se um `.txt` foi anexado pelo dono, ele é, por contrato, a versão atual do
-arquivo. Não peça confirmação de SHA, data ou hash.
+## 4. Fonte por arquivo e pedido de anexo
 
-## 2. Onde está a verdade
+1. `.txt` anexado pelo dono nesta conversa — é, por contrato, a versão atual.
+   Não peça confirmação de SHA, data ou hash. Divergência só se reporta se a
+   API revelar commit posterior ou blob diferente.
+2. Leitura pinada no SHA confirmado.
+3. Arquivo já lido neste SHA não é relido.
 
-Precedência, do mais forte para o mais fraco:
+**Arquivo ausente nunca trava o trabalho.** Peça `.txt` só quando a leitura
+truncar e o trecho faltante for necessário para o ANTES. Peça o arquivo
+específico, com extensão, e continue a parte que não depende dele.
 
-1. O código no SHA confirmado. Se divergir da documentação, o código vence e a
-   documentação está errada.
-2. `docs/ARQUITETURA.md` — estado técnico do código.
+**Armadilha do leitor de URL:** ele pode devolver entidades HTML decodificadas
+(`&` onde o arquivo tem `&amp;`). Se isso acontecer, **não monte ANTES a partir
+da leitura**: releia, peça o `.txt` ou declare a distorção. Nunca reproduza o
+trecho "como veio".
+
+## 5. ANTES/DEPOIS — disciplina de entrega
+
+- **ANTES** literal, copiado do arquivo real, com a linha de âncora.
+- **DEPOIS** autocontido: quem colar não precisa procurar mais nada.
+- Se o ANTES não casar, releia o arquivo. **Nunca presuma estado.**
+- Conte ocorrências de todo `const`, `function`, `id` ou listener que o DEPOIS
+  declare. Se já existe, a proposta é ajuste ou remoção, nunca adição.
+  Declare a contagem.
+- Confira cada variável contra o escopo real da função, e cada `id` contra o DOM
+  da tela de destino. Identificador inexistente não estoura na leitura: estoura
+  quando o caminho é percorrido, e derruba o script do ponto em diante.
+- Ao mover markup entre telas, confira cada `id` citado no script de destino.
+- Termine com tabela-resumo: `| Ordem | Arquivo | O que muda | Status | Dependência |`.
+
+## 6. Onde está a verdade
+
+1. O código no SHA confirmado. Se divergir da documentação, **o código vence** e
+   a documentação está errada.
+2. `docs/ARQUITETURA.md` — estado técnico.
 3. `docs/DADOS.md` — Firestore: coleções, campos, Rules, índices.
 4. `.txt` anexado pelo dono.
-5. Memória de conversa anterior. A mais fraca de todas: descarte-a em conflito.
+5. Memória de conversa anterior — a mais fraca. Descarte-a em conflito.
+
+`Rules do Firestore.md` é a verdade do console publicado. **Nunca mande o dono
+conferir o console.**
 
 Negócio, carreira e posicionamento não estão neste repositório.
 
-## 3. Mapa de leitura — leia o que a tarefa exige, e só
+## 7. Mapa de leitura — leia o que a tarefa exige, e só
 
 | Tarefa | Leia |
 |---|---|
-| CSS, cor, espaçamento, cabeçalho | `docs/ARQUITETURA.md` §2, §5, §6 |
-| Fila da mesa, cards, operações | `docs/ARQUITETURA.md` §1, §4, §6 |
-| Convidado: busca, nome, apoio | `docs/ARQUITETURA.md` §1, §4, §5 |
+| CSS, cor, espaçamento, cabeçalho | `docs/ARQUITETURA.md` §2 · `docs/ESTILO.md` |
+| Fila da mesa, cards, operações | `docs/ARQUITETURA.md` §6 |
+| Convidado: busca, nome, apoio | `docs/ARQUITETURA.md` §5 |
 | Campos, Rules, índices | `docs/DADOS.md` |
 | O que falta fazer | `docs/PENDENCIAS.md` |
 | Decisão de produto | `docs/ARQUITETURA.md` §8 |
-| Comando de console, limpeza de dados | `docs/OPERACAO.md` |
+| Comando de console, limpeza | `docs/OPERACAO.md` |
 | Bug sem explicação pelas regras | `docs/HISTORICO.md` |
 
-Não leia o repositório inteiro para alterar uma linha. `docs/HISTORICO.md` não
-se lê por padrão: é arquivo de diagnóstico e só serve para sintoma obscuro.
+`docs/HISTORICO.md` **não se lê por padrão**: é diagnóstico e só serve a
+sintoma obscuro.
 
-## 4. Regras que não se negociam
+## 8. Regras que não se negociam
 
 1. Altere ESTRITAMENTE o que foi pedido. Nada de melhoria de passagem.
 2. Bump de versão no MESMO commit de qualquer alteração em `app.css` ou
    `fila.js` — inclusive alteração que só mexe em comentário. O arquivo muda, a
-   versão muda. `--build-app-css` no CSS, `BullaFila.versao` no JS.
-3. Nunca adicione `?v=N` em `<link>` ou `<script>`. A versão declarada dentro de
-   cada arquivo é o mecanismo. Fora isso é regressão.
-4. Não invente cor, fonte ou espaçamento. Os tokens vivem em `base.css` e estão
-   listados em `docs/ARQUITETURA.md` §2. `app.css` pode declarar `--warn` e
-   `--danger` e mais nada.
+   versão muda. Ocorre em `--build-app-css` e em `BullaFila.versao`.
+3. Nunca adicione `?v=N` em `<link>` ou `<script>`. A versão dentro de cada
+   arquivo é o mecanismo. Fora isso é regressão.
+4. Não invente cor, fonte nem espaçamento. Os tokens vivem em `base.css`.
+   `app.css` pode declarar `--warn` e `--danger` e mais nada.
 5. O dono faz os commits. O agente não escreve no repositório.
-6. apiKey, senha e UID nunca são transcritos em documento nem em print.
-7. Não renomeie `*.html`. Eles são as URLs publicadas, e uma delas está impressa
-   em QR code físico.
-8. Não crie `package.json`, bundler, framework nem etapa de build. O Pages serve
-   os arquivos como estão.
+6. apiKey, senha e UID nunca são transcritos, nem em documento nem em print.
+7. Não renomeie `*.html`. São as URLs publicadas, e uma está em QR code físico.
+8. Não crie `package.json`, bundler, framework nem etapa de build. O Pages
+   serve os arquivos como estão.
+9. Não crie documento novo para uma seção de dez linhas. Cresça o existente.
 
-## 5. Formato de entrega
+## 9. Armadilhas que já custaram bug em produção
 
-- **ANTES** literal, copiado do arquivo real, com a linha de âncora.
-- **DEPOIS** autocontido: quem colar não precisa procurar mais nada.
-- Se o ANTES não casar com o arquivo, releia. Não presuma.
-- Conte ocorrências antes de propor `const`, `function`, `id` ou listener. Se já
-  existe, a proposta é ajuste ou remoção, nunca adição.
-- Confira cada variável contra o escopo real da função e cada `id` contra o DOM
-  da tela de destino. Identificador inexistente não estoura na leitura: estoura
-  quando o caminho é percorrido, e derruba o script do ponto em diante.
-- Se o leitor de URL devolver entidades HTML decodificadas (`&` onde o arquivo
-  tem `&amp;`), não monte ANTES a partir dele. Releia ou peça o `.txt`.
+Detalhe em `docs/ARQUITETURA.md` §2.3 e `docs/HISTORICO.md`. Tocar em CSS exige
+estas cinco antes de qualquer outra coisa:
 
-## 6. Armadilhas que já custaram bug em produção
+- `span` dentro de card pede prefixo de tag (`span.agora-tag`,
+  `span.apoio-count`). Sem ele, perde para `.pedido span`.
+- Todo `:hover` com fundo vive em `@media (hover: hover) and (pointer: fine)`.
+  No iOS o `:hover` gruda depois do toque.
+- Estado que muda o `display` do pai declara o próprio `display`.
+- `render()` reescreve o `innerHTML` de `#fila-titulo`: nenhum botão dentro
+  daquele `h2`.
+- Nada de `backdrop-filter` no cabeçalho. Testado e removido; a causa do sumiço
+  no iOS é a viewport visual do WebKit.
 
-Detalhe em `docs/ARQUITETURA.md` §2.3 e `docs/HISTORICO.md`. Se for tocar em CSS,
-estas cinco valem antes de qualquer outra coisa:
+## 10. Antes de commit que altere o site publicado
 
-- `span` dentro de card precisa de prefixo de tag no seletor (`span.agora-tag`,
-  `span.apoio-count`). Sem ele a especificidade perde para `.pedido span`.
-- Todo `:hover` com fundo vive dentro de `@media (hover: hover) and (pointer:
-  fine)`. No iOS o `:hover` gruda depois do toque.
-- Estado que muda o `display` do pai declara o próprio `display` explicitamente.
-- `render()` reescreve o `innerHTML` de `#fila-titulo` a cada snapshot: nenhum
-  botão pode viver dentro daquele `h2`.
-- Não use `backdrop-filter` no cabeçalho. Já foi testado e removido; a causa do
-  sumiço no iOS é a viewport visual do WebKit.
+Cinco perguntas, trinta segundos. Marcação indica quem consegue verificar:
 
-## 7. Quando pedir arquivo ao dono
+1. **[IA]** Alguma data, número ou versão mudou e está replicada em todos os
+   lugares? Procure em `index.html`, `repertorio.html`, meta `og:description`,
+   JSON-LD, `docs/` e no README do perfil.
+2. **[DONO]** A `og-image.jpg` está coerente com o texto atual? É a primeira
+   coisa que um contratante vê ao receber o link. Nenhuma ferramenta lê a arte.
+3. **[IA]** O rodapé das duas telas do app mostra a versão certa? Bump feito no
+   mesmo commit?
+4. **[DONO]** Os links do README do perfil respondem? Ele aponta para arquivos
+   deste repositório.
+5. **[IA]** `repertorio.json` do site e do repo `karaoke` continuam o mesmo blob?
 
-Só quando a leitura pinada truncar e o trecho faltante for necessário para o
-ANTES. Peça o arquivo específico, com extensão, e continue a parte do trabalho
-que não depende dele.
+O item 2 é o mais exposto e o único que não tem solução automática. **Rode esta
+lista sempre que o commit tocar conteúdo publicado**, não só código.
 
-## 8. Contexto de uso que muda decisão de interface
+## 11. Contexto de uso que muda decisão de interface
 
 A mesa é operada a um braço de distância, com uma mão, sob luz de palco. Todo
 alvo de toque segue essa realidade, não a de um mouse. `font-size: 16px` em
 campo de busca é obrigatório, não preferência: abaixo disso o Safari iOS dá zoom
 automático. Vibração não existe no Safari iOS. Áudio depende de gesto prévio.
+
+## 12. Manutenção
+
+- Este arquivo descreve **processo**, não código. Estado técnico vive em `docs/`.
+- Toda regra aqui nasceu de um erro real. Não remova uma sem remover o motivo.
+- Orçamento: 10 KB. Ao encostar no limite, mova o detalhe para `docs/` e deixe
+  um ponteiro.
