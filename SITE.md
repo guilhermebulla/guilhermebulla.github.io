@@ -1,37 +1,39 @@
 # SITE.md — estado técnico do repositório BullaAcoustic
-
-Base de código: 2cfdcd96 · 01/12/2026 · app.css v49 · fila.js v7
-Este documento publicado em: a2dd3ad
+Último commit de código conferido: dfa7854 (01/12/2026)
+app.css v49 · fila.js v7 — tamanhos conferidos na árvore de main em 02/12/2026
 Repo: guilhermebulla/guilhermebulla.github.io (main = site publicado)
-
-Escopo: só código. Negócio, carreira, posicionamento → base 5.6.
+Escopo: só código. Negócio, carreira, posicionamento → base 5.7.
 Se o código divergir daqui, o código vence. Corrija este arquivo.
 Redação: frases curtas, voz ativa, presente. Este arquivo guarda ESTADO, não
 história. Incidente vira uma cláusula de regra; a narrativa vive no Apêndice A.
 Nenhuma regra é escrita em dois lugares. A segunda menção é ponteiro (§N).
+NENHUM SHA DESTE PRÓPRIO DOCUMENTO É REGISTRADO AQUI. Todo commit deste arquivo
+gera um SHA novo; registrar o anterior garante número errado. Origem: A3.
 
 ## 0. MAPA DE LEITURA
-
 | Vou mexer em                  | Leia        |
 |-------------------------------|-------------|
 | CSS, visual, cor, cabeçalho   | §2, §5, §6  |
 | Fila da mesa, cards, operações| §1, §4, §6  |
 | Convidado, busca, nome, apoio | §1, §4, §5  |
 | Dados, Rules, índices         | §4, §7      |
-| Decidir produto               | §8 + base 5.6 §15 |
+| Decidir produto               | §8 + base 5.7 §15 |
 | Saber o que falta             | §9, §10     |
+| Cache, versão, leitura truncada | §2.4, §11 |
 | Bug obscuro já ocorrido       | Apêndice A  |
-
 Não leia o arquivo inteiro para editar uma linha. Leia §1 e a seção do alvo.
 
 ## 1. CHECKLIST PRÉ-EDIÇÃO
-
-1. Confirme o HEAD em `commits/{sha}`. Nunca leia por branch. Nunca confie em
-   `commits?per_page=5`: pode devolver SHA defasado com HEAD mais novo já
-   existente.
-2. Fonte por arquivo: .txt do dono > leitura pinada no SHA. O .txt só vale se
-   foi exportado DEPOIS do commit. Exportar primeiro, commitar depois,
-   declarar o SHA na mensagem.
+O protocolo operacional é o das skills do projeto: "#2 - Conferência GitHub à
+prova de cache" (duas chamadas em lote + leitura pinada) e "#1 - Revisão de
+Código ANTES/DEPOIS". Esta seção resume o que não pode faltar.
+1. Confirme o HEAD. `commits?per_page=5` é ponto de partida, não prova: pode
+   devolver SHA defasado com HEAD mais novo já existente. A confirmação vem da
+   árvore do HEAD (`git/trees/{HEAD}?recursive=1`). Nunca leia por branch.
+2. Fonte por arquivo: .txt do dono > leitura pinada no SHA. O .txt anexado É,
+   por contrato, a versão atual do arquivo: não peça confirmação de SHA nem
+   data. O .txt só perde validade se a API revelar commit posterior que o
+   alterou ou blob sha divergente.
 3. Conte ocorrências de todo `const`, `function`, `id` ou listener que o DEPOIS
    declare. Se já existe, a proposta é ajuste ou remoção, nunca adição.
 4. Confira cada variável do DEPOIS contra o escopo real da função, e cada id
@@ -42,15 +44,19 @@ Não leia o arquivo inteiro para editar uma linha. Leia §1 e a seção do alvo.
 7. O dono faz os commits. A IA não escreve no repo.
 8. apiKey, senha e UID nunca saem de print e nunca são transcritos aqui.
 9. Aplique a regra 24/06/2026: altere ESTRITAMENTE o solicitado.
+10. Não atualize cabeçalho, SHA, placeholder ou pendência deste arquivo durante
+    correção técnica. Cada commit de documento invalida o SHA e gera laço.
+    Documento vivo se atualiza a pedido explícito, no fim da conversa, com o
+    SHA do último commit de código.
+11. Se o leitor de URL decodificar entidades HTML (aparece `&` onde o arquivo
+    tem `&amp;`), não monte ANTES a partir dele. Releia no repo ou peça o .txt.
 
 ## 2. TOKENS, CASCATA E CACHE
-
 ### 2.1 Tokens (fonte: base.css — não invente hex nem fontes)
 `--bg #0f0f0f` · `--bg-elevated #171717` · `--bg-card #1a1a1a` ·
 `--border #2a2a2a` · `--text #f5f5f5` · `--text-muted #a3a3a3` ·
 `--gold #d4a853` · `--gold-hover #b88d3e` · `--gold-soft rgba(212,168,83,.12)`
 Fontes: Inter (corpo), Playfair Display (títulos e logo).
-
 Só app.css define `--warn #F59E0B` e `--danger #CE3A4E`.
 - `--danger` é bordô de alerta, não vermelho puro: 3,98:1 sobre #0f0f0f, o
   mesmo contraste do #DC2626 com o matiz no vinho. Bordô real (~#8B1A2B) cai
@@ -62,15 +68,12 @@ Só app.css define `--warn #F59E0B` e `--danger #CE3A4E`.
   .btn-perigo).
 - Tinta do rail do card: `rgba(212,168,83,.05)`, divisória
   `rgba(212,168,83,.28)`. É `--gold` com alfa.
-
 EXCEÇÃO DECLARADA: Great Vibes (script) carrega SÓ em mesa.html, usada SÓ em
 `.logo sup.dev`. Não existe em pedidos.html de propósito: a diferença de fonte
 é o sinal de que se está na mesa. Não propague sem decisão do dono.
-
 Estética: essencial bem executado. Sóbrio, premium. Sem emoji em rótulo.
 Canal canônico: https://youtube.com/MrGuilhermeBulla. Favicon SVG em data URI
 nas cinco páginas.
-
 ### 2.2 Cabeçalho — dois estados (mesa e convidado)
 Um estado (`.encolhido`) comanda quatro efeitos: fundo, véu, tamanho do logo e
 ocultação da tagline.
@@ -95,7 +98,6 @@ ocultação da tagline.
 - NÃO use `backdrop-filter`. Removido em 30/11 e a hipótese caiu: sem ele o
   cabeçalho continua sumindo com o teclado no iOS. A causa é a viewport visual
   do WebKit. Não reintroduza.
-
 ### 2.3 Armadilhas de cascata confirmadas
 - `.musica span, .pedido span, .hist span` é (0,1,1). Qualquer classe simples
   (0,1,0) perde, mesmo vindo depois. Por isso existem `span.agora-tag` e
@@ -111,7 +113,6 @@ ocultação da tagline.
   display.
 - Regra: span dentro de card usa prefixo de tag; hover com fundo usa media
   query de cursor; sobrescrita de layout de estado declara `display`.
-
 ### 2.4 Cache e versão
 - app.css e fila.js carregam SEM parâmetro de versão. Não reintroduza `?v=N`.
 - Cada arquivo declara a própria versão: `--build-app-css` no app.css (v49) e
@@ -124,7 +125,9 @@ ocultação da tagline.
   versão é a versão do CSS e do JS.
 - Print sem a linha do rodapé visível não prova versão.
 - app.css continua sem newline no fim.
-
+- Não existe hard refresh no iPhone. Sem bust, a versão só chega ao aparelho
+  pelo procedimento abaixo. Bump esquecido é invisível até alguém abrir a aba
+  privada.
 Procedimento por plataforma:
 - Desktop: hard refresh (Ctrl+Shift+R).
 - iOS/Safari, nesta ordem: (1) abrir em ABA PRIVADA; (2) privada mostra versão
@@ -133,7 +136,6 @@ Procedimento por plataforma:
 - Android/Chrome: Configurações do site → Armazenamento → Limpar e recarregar.
 
 ## 3. ARQUIVOS E FLUXO
-
 | Arquivo | Bytes no HEAD | Papel |
 |---|---|---|
 | index.html / index.css / script.js | 30.851 / 21.082 / 12.705 | portfólio; script.js em módulos init* |
@@ -148,7 +150,6 @@ Procedimento por plataforma:
 | DEV.md | 9.835 | comandos de console para dados de teste |
 | "Rules do Firestore.md" | 4.115 | verdade publicada no console |
 | hero-bg.webp / og-image.jpg | 69.906 / 112.912 | index e conecte-se |
-
 - base.css aplica `header { position: fixed }`. `.app-header` sobrescreve com
   `sticky`. O cabeçalho de pedidos.html é filho direto de body; o da mesa vive
   em `main > #painel`. Funciona nos dois.
@@ -161,18 +162,21 @@ Procedimento por plataforma:
 - repertorio.json: campos musica, artista, estilo[], idioma, ano.
 - mesa.html tem `<body class="mesa">`. Sem a classe, `.mesa h2`, `.mesa .vazio`
   e `.mesa .num` não aplicam.
-
+- BASE DE DADOS FORA DA ÁRVORE: conferido na API em 02/12/2026. A árvore de
+  main tem 20 arquivos e nenhum .txt de base. O commit "Delete 5.5 Base de
+  dados.txt" é 1177536, de 01/12/2026 13:47 UTC. O arquivo deixou de ser
+  servido, mas o histórico do Git NÃO foi reescrito e o conteúdo continua
+  recuperável por SHA. Remover da árvore não é apagar do histórico. Não trate
+  a remoção como cumprimento da pendência de privacidade (§9.11).
 Fluxo: QR impresso → conecte-se.html → pedidos.html (sem login) → Firestore
 bulla-pedidos (southamerica-east1) → mesa.html (login e-mail/senha).
 
 ## 4. MODELO DE DADOS
-
 ### 4.1 Coleção `pedidos`
 Create exige 9 campos: `songId` (int ≥ 0), `title` (1-100), `artist` (1-80),
 `requester` (1-40), `requesterKey` (1-40), `status = 'fila'`,
 `createdAt` (timestamp), `show` (int ≥ 1), `arquivado = false`.
 `aparelho` é opcional (string 8-64).
-
 - `status`: `fila | tocada | pulada | encerrada`. `encerrada` só nasce no
   arquivamento. fila.js a exclui da fila e do rodízio; o histórico filtra só
   `tocada` e `pulada`.
@@ -185,7 +189,6 @@ Create exige 9 campos: `songId` (int ≥ 0), `title` (1-100), `artist` (1-80),
 - Devolver à fila: volta a `status: 'fila'`, apaga `ordem` e `finishedAt`,
   recebe novo `createdAt`, mantém apoios e aparelho. NÃO confere o limite de 3.
 - Identidade do convidado no cliente = aparelho + requesterKey.
-
 ### 4.2 Subcoleção `pedidos/{id}/apoios/{chave}`
 Campos: `requester, requesterKey, show, createdAt, arquivado`.
 O ID é o nome normalizado: um apoio por nome por pedido.
@@ -199,20 +202,17 @@ O ID é o nome normalizado: um apoio por nome por pedido.
   novo (ex.: `viaPedido`) faria o Firestore NEGAR a escrita até as Rules serem
   republicadas. Por isso a distinção "pedido que virou apoio" vive no
   localStorage, não no documento.
-
 ### 4.3 Normalização (`normalizar`, fila.js)
 NFD, remove diacríticos, minúsculas, "/" vira espaço, trim, colapsa espaços.
 Usada em busca, selo VOCÊ, duplicidade, requesterKey, ID do apoio, filtro da
 fila da mesa e identidade do convidado (`chaveNomeAtual`).
 
 ## 5. PEDIDOS.HTML (convidado)
-
 Ordem do DOM: `header.app-header` → `#toast` → `#pos-bar` → `main` → `footer`.
 Boot: `const db = BullaFila.db`. Se faltar, injeta aviso `.erro-pin` e lança
 erro. Depois `normalizar` e `esc` do BullaFila.
 Nós do DOM em consts no topo: campoNome, btnNome, btnNomeLimpar, formNome,
 btnNomeOk, busca, resultadoStatus, resultado, contadorPedidos, nomeSlot.
-
 ### 5.1 Cabeçalho do convidado
 - `.nome-slot` é GRADE de três colunas: `minmax(0,1fr) auto minmax(0,1fr)`.
   `.tagline` na coluna 1 (`justify-self: start`); `.topo-nome` na 2 (centro);
@@ -230,7 +230,6 @@ btnNomeOk, busca, resultadoStatus, resultado, contadorPedidos, nomeSlot.
   `space-between` (chip à esquerda, contador à direita). O × desaparece.
 - Chip (`#btn-nome`): SÓ o primeiro nome; `title` e `aria-label` com o
   completo. 24px de altura, `max-width: min(50vw, 220px)`.
-
 ### 5.2 Nome — três estados, um visível por vez
 - Sem nome salvo: `#form-nome` visível (input `#nome`, placeholder "Informe seu
   nome para pedir", ✓ `#btn-nome-ok` desabilitado).
@@ -241,7 +240,6 @@ btnNomeOk, busca, resultadoStatus, resultado, contadorPedidos, nomeSlot.
   form chamam `confirmarNome(false)`, que nunca apaga. O `pointerdown` no
   documento existe porque no iOS tocar em área inerte não dispara blur.
 - Digitar chama só `atualizarContador()`. Não re-renderiza a fila.
-
 ### 5.3 Contador, limite e busca
 - `chaveNomeAtual()` = `normalizar(localStorage.bullaNome)`.
   `meusNaFila()` conta `filaPublica` com `aparelho === APARELHO &&
@@ -254,35 +252,31 @@ btnNomeOk, busca, resultadoStatus, resultado, contadorPedidos, nomeSlot.
 - Busca oculta sem nome. Todos os termos precisam bater, máximo 20 resultados,
   ignora acento e caixa, mínimo 2 letras. Canal ÚNICO de mensagem em
   `#resultado-status` (aria-live); `#resultado` só carrega botão clicável.
-
+- Tolerância a erro de digitação na busca: FORA por enquanto. Decisão
+  registrada, não implementar sem pedido do dono (ver §8, D48).
 ### 5.4 Ajuda da ordem
 `.fila-cabecalho > .fila-cabecalho-topo` com `<h2>Fila agora</h2>` +
 `#fila-count` + `#btn-ajuda-fila` (`.info-btn`) como IRMÃO do h2. Abre
 `#ajuda-fila` no fluxo, fecha ao tocar fora. Sem timer.
-
 ### 5.5 Ordem de checagem ao escolher música
 1. Mesma música do mesmo nome no show → "Você já pediu esta música".
 2. Mesma música pendente de outra pessoa → vira apoio.
 3. Limite do aparelho + nome → aviso.
 4. Grava o pedido com aparelho.
-
 ### 5.6 Apoio
 Coração exige nome. Clicar registra, clicar de novo retira. Estado em
 `aria-pressed`. Não conta no limite. Glifo com U+FE0E: vazado (U+2661) sem
 apoio, preenchido (U+2665) com apoio.
 No card do PRÓPRIO pedido o coração é LEITURA (`span.apoio-count`);
 `alternarApoio` recusa o autoapoio.
-
 **"Juntos somos mais!"** — ao virar apoio, `marcarJunta()` grava o id em
 localStorage e o toast informa dono e posição: "Juntos somos mais! Seu pedido se
 juntou ao de <nome> — essa música está em Nº na fila." (ou "— ela já está na
 fila." quando a posição é desconhecida).
-
 `bullaJuntas` = `{ "<show>": ["idPedido", ...] }`. Lida por `lerJuntas()` no
 snapshot de show/atual, escrita por `marcarJunta()`. Existe porque a Rule de
 create de apoios não aceita campo novo (§4.2). Custo aceito: limpar dados de
 sites apaga a fita, não o apoio.
-
 ### 5.7 Fila pública
 Show atual, `status: fila`, `arquivado: false`. Card `div.musica` com
 `data-card={id}`.
@@ -293,7 +287,6 @@ Show atual, `status: fila`, `arquivado: false`. Card `div.musica` com
   nele.
 - `.musica > .lado .pede` usa `max-width: 28vw` com ellipsis.
 - Guarda de re-render: compara o HTML com `dataset.html` antes de escrever.
-
 ### 5.8 Barra de posição (`#pos-bar`)
 Fixa no rodapé. "Suas músicas" = pedido próprio (aparelho + nome) OU apoio
 registrado — um pedido que virou apoio é, na essência, um pedido, e o convidado
@@ -303,7 +296,6 @@ pedido" de "Ir para a música que você apoiou". O CONTADOR não muda: o limite
 continua contando só pedido próprio.
 Tocar rola até o card e aplica `.destacado` por 1,6 s. `body.tem-pos` reserva
 padding e sobe o toast.
-
 ### 5.9 Já rolaram e erros
 Tocadas e puladas do show atual. Teto de 10 com "Ver mais N de M", 10 em 10, no
 cliente.
@@ -311,7 +303,6 @@ Falha de apoio mostra toast; falha da fila mostra aviso no lugar da lista e
 esconde a barra de posição.
 
 ## 6. MESA.HTML (músico)
-
 Login e-mail/senha, persistência SESSION. Só o UID do músico entra.
 Boot: `const db = BullaFila.db` com a mesma guarda, depois `firebase.auth()`.
 `onAuthStateChanged`: UID do músico → `abrirPainel()`; outra conta → `signOut` e
@@ -320,7 +311,6 @@ esconde o painel, volta ao login, limpa a senha, avisa e NÃO recarrega.
 Todo callback de erro começa com `if (!painelAberto) return;`.
 Não reintroduza `filaIniciada`: `abrirPainel()` reassina sempre.
 Wake Lock: `manterTelaAtiva()` em `abrirPainel()` e no clique global.
-
 ### 6.1 Identidade do show
 Vive SÓ na tagline (`#tagline-show .tagline-texto`). Não existe `#fila-show`.
 `render()` escreve em `#tagline-texto`, nunca no pai — o pai abriga o botão.
@@ -328,13 +318,11 @@ Texto: `showTitulo` quando existe, senão "Mesa do músico · show N".
 Lápis (`#btn-editar-show`, 24px) abre `#modal-show` em modo "nomear".
 `salvarTituloShow()` grava `show/atual` com `set({ numero, titulo }, { merge: true })`.
 O lápis herda a visibilidade da tagline: some no encolhido (§9.5).
-
 ### 6.2 Linha do título da fila
 `.fila-topo`: `<h2 id="fila-titulo">` + lupa (`#btn-busca-fila`) + `#som-aviso`
 (`margin-left: auto`). `render()` reescreve o innerHTML do h2 a cada snapshot:
 nenhum botão pode viver dentro dele. O h2 carrega só "Fila" + "· N"; a contagem
 é o TOTAL, não o número de cards visíveis com filtro.
-
 ### 6.3 Filtro da fila
 `#busca-fila-wrap` (div, `hidden`) contém `#busca-fila` (input) e
 `#btn-busca-limpar`. O `hidden` vive no WRAPPER, não no input.
@@ -356,7 +344,6 @@ nenhum botão pode viver dentro dele. O h2 carrega só "Fila" + "· N"; a contag
   COM filtro ativo, o card "Now" TAMBÉM é escondido. `#fila-filtro-vazio`
   aparece quando `q && visiveis === 0`.
 - O filtro é limpo no "Iniciar novo show".
-
 ### 6.4 Card da fila
 Ordem no DOM: `.q-col` · `.q-info` · `.card-lado`.
 - `.pedido`: flex, `align-items: center`, `position: relative`,
@@ -383,7 +370,6 @@ Ordem no DOM: `.q-col` · `.q-info` · `.card-lado`.
 - Estado de expansão em `expandidos` (Set), limpo no novo show.
 - Guarda de re-render em `render()`: compara com `alvo.dataset.html` e devolve o
   foco ao `.chev-btn` do mesmo `data-id`.
-
 ### 6.5 Painel de apoiadores
 "♥ N" chama `toastApoiadores(nomes, dono, pedidoId)`. Nomes vêm de `apoiadores`;
 contagem de `apoios`.
@@ -393,7 +379,6 @@ Fecha no × (`.toast-x`, 32x32) ou em toque fora. O listener de fora é
 `foraApoiadores`, com guarda de alvo. Segundo toque no MESMO coração fecha
 (`apoiosAbertoId`). `toast()` comum zera `apoiosAbertoId` e remove
 `foraApoiadores`.
-
 ### 6.6 Operações da fila
 - ▲▼ grava `ordem` em lote (k = índice) para a fila inteira.
 - Tocada/Pular: grava `status`, `show`, `contouRodizio: true` e `finishedAt`;
@@ -405,7 +390,6 @@ Fecha no × (`.toast-x`, 32x32) ou em toque fora. O listener de fora é
   `travados` (Set) aplica `.travado` (opacity .6, pointer-events none).
 - Devolver à fila: o estado "ocupado" vive no Set `devolvendo`.
 - "Sair da mesa": confirmação e `auth.signOut()`.
-
 ### 6.7 Aviso de pedido novo
 `avisarNovosPedidos()` compara o Set de ids da fila com `idsConhecidos`. Na
 primeira carga do show não avisa. Canal PRIMÁRIO é visual, porque vibração não
@@ -423,7 +407,6 @@ som depende de gesto prévio.
 - `#som-aviso`: ícone de mudo na linha da Fila. Aparece enquanto `audioCtx` não
   está `running` e some no primeiro toque na tela (`atualizarIconeSom()` após
   `resume()`).
-
 ### 6.8 Modal do show (`#modal-show`) — dois modos
 Um markup, um input, um `modoModal`.
 - "encerrar": título "Encerrar o show e começar outro", botão "Encerrar e
@@ -435,7 +418,6 @@ Um markup, um input, um `modoModal`.
   `salvarTituloShow(titulo)`.
 Fecha no Cancelar, no Esc, no toque no fundo (só no alvo exato) e no Enter do
 campo.
-
 ### 6.9 Encerrar o show
 `encerrarShow(tituloNovo)`: guarda `arquivando`, desabilita o botão, rótulo
 "Encerrando…".
@@ -453,7 +435,6 @@ limpa o input, aplica `btn-busca-limpar.disabled = true` e chama
 Falha: toast que declara a parcialidade e manda repetir. Repetir é seguro.
 Zona de perigo: `.zona-perigo` isola "Iniciar novo show", borda e título em
 `--danger`.
-
 ### 6.10 Já rolaram e Shows anteriores
 "Já rolaram": tocadas e puladas do show atual, horário à direita, "Devolver à
 fila" abaixo. Teto de 10 com "Ver mais", 10 em 10.
@@ -472,7 +453,6 @@ ativo é preenchido de dourado. Não existe `#lista-show`.
 - Shows anteriores são só leitura.
 
 ## 7. FIREBASE
-
 - Projeto: `bulla-pedidos`. Região: southamerica-east1.
 - Authentication: só e-mail/senha. Anônimo, Google e GitHub desativados. Existe
   UMA conta no projeto: o ramo "conta sem permissão" não é testável sem criar
@@ -506,9 +486,7 @@ ativo é preenchido de dourado. Não existe `#lista-show`.
   roda no console da MESA, logado. Comando em DEV.md.
 
 ## 8. DECISÕES FECHADAS
-
 Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
-
 | ID | Decisão | Detalhe |
 |---|---|---|
 | D01 | Sem drag & drop. Reordenar por ▲▼. Remover só pela lixeira, com confirmação. | §6.6 |
@@ -558,9 +536,10 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D45 | Todo `:hover` com fundo vive em `@media (hover: hover) and (pointer: fine)`. | §2.3 |
 | D46 | Migrar o apoio para aparelho: NÃO FAZER. O delete não carrega payload; com o ID sendo o aparelho, a Rule não prova o dono e o toggle morre. | §4.2 |
 | D47 | Swipe no card (padrão Mail, revelar ação e nunca apagar direto) só depois da Fase 3. | §9.6 |
+| D48 | Tolerância a erro de digitação na busca: FORA por enquanto. Não implementar sem pedido do dono. | §5.3 |
+| D49 | Documento vivo não se atualiza durante correção técnica. Atualização só a pedido do dono, no fim, com o SHA do último commit de código. | §1.10 |
 
 ## 9. PENDÊNCIAS (ordem de trabalho)
-
 1. Fase 3, item 3.7: fita "VOCÊ" (`.junta`) no aparelho do convidado que virou
    apoio, incluindo o caso de limpar dados de sites (a fita some, o apoio
    permanece).
@@ -579,9 +558,17 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 7. Fase B de cor (`.btn-sec` neutro): só depois de a Fase A ser vista em tela.
    Depende de conversa própria e teste visual.
 8. Migração do apoio para aparelho: NÃO FAZER (D46).
-
+9. Reprocessar as pendências 6 a 10 do v3.0: prints SSL, toggle de busca,
+   separador e patch debug-2. Estado NÃO VERIFICADO. Fechar ou cancelar.
+10. Unificar tokens do conecte-se.css com base.css. Fase futura, com teste
+    visual. Não faça sem o dono ver em tela. Enquanto não unificar, dois
+    conjuntos de token convivem.
+11. Base de dados removida da árvore em 01/12/2026 (commit 1177536), conferido
+    na API em 02/12/2026: a árvore de main não tem nenhum .txt de base. O
+    histórico do Git NÃO foi reescrito e o conteúdo continua recuperável por
+    SHA. Pendência de decisão do dono: reescrever histórico, recriar o repo ou
+    aceitar o risco residual.
 Arquivamento em show real: não testado. Só existe teste de laboratório.
-
 ### 9.5 Roteiro de validação — estado atual
 - Convidado: Fase 0 e itens 1.1 a 1.16 fechados em 30/11/2026, com print de
   rodapé. Regra: teste com estado salvo (nome já gravado), não só em aba
@@ -590,12 +577,14 @@ Arquivamento em show real: não testado. Só existe teste de laboratório.
   2.18 (sessão caída) validado pelo caminho confiável —
   `firebase.auth().signOut()` no console com o painel aberto. O método do modo
   avião é fraco: o token dura ~1 h e a sessão muitas vezes não cai.
-  Evidência de build: prints de rodapé com app.css v42 e v49.
 - Mesa, Fase 3: itens 3.1 a 3.6 concluídos. Falta 3.7.
+- Evidência de versão: ENCERRADA. Existem prints de rodapé com app.css v42
+  (fechamento da Fase 2) e v49 (validação do cabeçalho em grade). Os itens 2.12
+  a 2.17, aceitos por palavra do dono na primeira rodada, ficaram cobertos pelo
+  print de build de 3.0.
 - Regra de evidência: print sem a linha do rodapé visível não prova versão.
 
 ## 10. DÍVIDA TÉCNICA
-
 - A mesa tem dois `h1` (um em `#tela-pin`, um em `#painel`). `hidden` remove o
   nó da árvore de acessibilidade, então só um fica exposto.
 - `songId` é o índice do repertorio.json: reordenar o arquivo desloca a
@@ -621,36 +610,35 @@ Arquivamento em show real: não testado. Só existe teste de laboratório.
   `.nome-limpar`, `.info-btn`, `.musica[data-idx]`, `.toast-acao`,
   `.nome-slot .topo-nome`. Verificados inofensivos, mas a regra D45 vale para
   todos.
+- `.btn-sec` ainda não é neutro (Fase B de cor pendente, §9.7).
+- Sem hard refresh no iPhone e sem bust: a propagação de versão depende de bump
+  correto e do procedimento §2.4. Bump esquecido é invisível.
+- Arquivos acima de ~12 KB dependem do .txt do dono para leitura integral (§11).
+  É dependência humana dentro do fluxo técnico, não defeito de ferramenta.
 - O console do navegador é a via de limpeza de dados de teste. Comandos no
   DEV.md.
 - `app.css` continua sem newline no fim.
 
 ## 11. LIMITES DE LEITURA POR URL
-
-Hipótese, não garantia: a leitura por URL corta a partir de ~12 KB. Os bytes
-abaixo são os reais no HEAD `a2dd3ad`.
-
-Truncam (use o .txt do dono):
-repertorio.json 209.486 · mesa.html 58.027 · app.css 50.984 · repertorio.js
-48.056 · SITE.md 41.225 · pedidos.html 32.470 · index.html 30.851 · index.css
-21.082 · repertorio.css 21.005 · repertorio.html 13.987 · script.js 12.705.
-
-Cabem na leitura direta:
-base.css 11.080 · DEV.md 9.835 · conecte-se.html 6.504 · conecte-se.css 5.265 ·
-"Rules do Firestore.md" 4.115 · fila.js 2.608.
-
+Hipótese, não garantia: a leitura por URL corta a partir de ~12 KB.
+Os tamanhos vigentes estão na tabela de §3. Não repita tamanhos aqui: dois
+números para o mesmo arquivo divergem em uma revisão. Origem: A3.
+Regra de decisão, sem memória:
+- Arquivo que aparece em §3 com mais de ~12 KB: espere truncamento. Use o .txt
+  do dono.
+- Arquivo com menos de ~12 KB: leia pinado no SHA.
+- Na dúvida, meça pela árvore do HEAD (`size` no `git/trees`), nunca por este
+  parágrafo.
 Não verificado: por tamanho, `app.css` (50.984) excede o limiar de ~12 KB, mas
 leituras anteriores dele chegaram íntegras. Se truncar, use o .txt. Não trate a
 leitura parcial como estado.
-
-Regra: .txt do dono é a fonte preferencial, desde que exportado após o commit.
+Regra: .txt do dono é a fonte preferencial. O mapa de truncamento é decidido
+pelos tamanhos da árvore do HEAD, não por memória.
 
 ## APÊNDICE A — HISTÓRICO DE INCIDENTES
-
 Não leia por padrão. Consulte só quando um sintoma não fizer sentido pelas
 regras acima. Cada item existe porque a regra que ele sustenta já custou um bug
 em produção.
-
 A1. 30/11/2026 — `!editing` no lugar de `!editando` derrubou a tela inteira
     para todo convidado com nome salvo, e passou em aba anônima. Origem da
     regra §1.4.
@@ -679,3 +667,16 @@ A7. 30/11/2026 — `backdrop-filter` no header sticky: removido, e o cabeçalho
 A8. v37 — `.busca-limpar` com fundo `--bg-card` criava um retângulo mais claro
     que a página: um "box" que não existia em nenhum outro botão. Origem do
     círculo só com borda.
+A9. 02/12/2026 — a base 5.6 mandava ler "SITE.md §12" e "§13/§13.5", seções que
+    nunca existiram. Origem da regra de ponteiro conferido: todo "ver §N" é
+    verificado no destino antes de ser escrito.
+A10. 30/11 a 01/12/2026 — reescrita visual do app em nove versões de app.css:
+    card da fila com fita diagonal no card em execução, coluna de navegação à
+    direita, três linhas fixas no recolhido e lista completa de apoiadores em
+    painel fixo; "Shows anteriores" virou acordeão de dois níveis com data e
+    fração "X de Y" no lugar do "Show N"; títulos perderam o dourado e ganharam
+    barra dourada; o vermelho virou bordô medido; o cabeçalho ganhou dois
+    estados; o nome do evento substituiu o número do show; o aviso de pedido
+    novo deixou de depender de som. Nada disso mudou a mecânica do app. Esta
+    narrativa vivia na base de dados e foi movida para cá: é história de código,
+    não fato de carreira. As regras que ela produziu estão em §2, §6 e §8.
