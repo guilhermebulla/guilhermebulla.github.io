@@ -137,6 +137,16 @@
     // Renderizar aqui fecha a corrida — o snapshot seguinte não muda nada.
     renderFilaPublica();
   }
+  function desmarcarJunta(pedidoId) {
+    try {
+      const bruto = JSON.parse(localStorage.getItem('bullaJuntas') || '{}');
+      const chave = String(showAtual);
+      const ids = Array.isArray(bruto[chave]) ? bruto[chave] : [];
+      bruto[chave] = ids.filter(x => x !== pedidoId);
+      localStorage.setItem('bullaJuntas', JSON.stringify(bruto));
+    } catch (err) { /* sem storage: nada a limpar */ }
+    juntas = lerJuntas();
+  }
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
     btnNomeOk.disabled = !campoNome.value.trim();
@@ -604,6 +614,11 @@
       const existe = await ref.get();
       if (existe.exists) {
         await ref.delete();
+        // Retirar o apoio apaga a fita "VOCÊ": sem isto o card segue afirmando
+        // um vínculo que o convidado acabou de desfazer.
+        desmarcarJunta(pedidoId);
+        // Mesma corrida do marcarJunta: o snapshot de apoios pode chegar antes.
+        renderFilaPublica();
         return 'retirado';
       }
       await ref.set(dadosApoio(nomeApoiador, chave));
