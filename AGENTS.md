@@ -15,9 +15,18 @@ Toda resposta que afirme algo sobre o repositório começa com exatamente:
 Base: {sha curto} ({data UTC}) · fonte: {API/tree/raw/txt} · leitura: {integral | truncada em <ponto>} · não verificado: {o quê}
 ```
 
-Sem essa linha, a resposta está inválida e deve ser refeita. Se a conferência
-não foi executada nesta sessão, escreva `não verificado` e **pare antes de
-montar ANTES**.
+Sem essa linha, a resposta está inválida e deve ser refeita.
+
+Esta regra separa dois verbos que não são o mesmo:
+
+- **Trabalhar** — propor ANTES/DEPOIS, corrigir, explicar — exige o arquivo,
+  não a conferência. O `.txt` anexado pelo dono basta (§4.1). Conferência não
+  é pré-requisito para trabalhar.
+- **Afirmar estado** — "o arquivo está assim", "o HEAD é X", "a versão é Y" —
+  exige leitura pinada nesta sessão. Sem ela, marque `não verificado` no campo
+  correspondente e **continue trabalhando** com o que tem.
+
+Sem conferência, a linha de base fica assim — e o trabalho segue:
 
 **Por que esta regra existe.** O modo de falha mais comum deste projeto é a IA
 responder de memória antes de conferir. Isso já aconteceu várias vezes. Uma
@@ -54,19 +63,23 @@ espaço vira `%20`.
 ## 3. Limites de leitura — derivados da árvore, nunca memorizados
 
 A lista sai do campo `size` de `git/trees/{HEAD}` e envelhece a cada commit.
-Em `3e777a4` (02/12/2026), a divisão é:
+Em `fec0cd0` (02/12/2026), a divisão é:
 
 - **Legíveis pinados** (≤ ~12 KB): `README.md` · `fila.js` · `Rules do
-  Firestore.md` · `docs/PENDENCIAS.md` · `conecte-se.css` · `AGENTS.md` ·
-  `docs/DADOS.md` · `docs/HISTORICO.md` · `conecte-se.html` · `DEV.md` ·
-  `docs/OPERACAO.md` · `docs/ESTILO.md` · `base.css`
+  Firestore.md` · `docs/PENDENCIAS.md` · `conecte-se.css` · `docs/DADOS.md` ·
+  `docs/HISTORICO.md` · `conecte-se.html` · `AGENTS.md` · `docs/OPERACAO.md` ·
+  `docs/ESTILO.md` · `base.css`
 - **Truncam** (peça o `.txt`): `script.js` · `repertorio.html` ·
   `repertorio.css` · `index.css` · `docs/ARQUITETURA.md` · `index.html` ·
-  `pedidos.html` · `app.css` · `SITE.md` · `repertorio.js` · `mesa.html` ·
+  `pedidos.html` · `app.css` · `repertorio.js` · `mesa.html` ·
   `repertorio.json`
 
-`base.css` está a 920 bytes do limiar. Se crescer, passa a truncar.
-Na dúvida, **meça pela árvore**, não por esta lista.
+`SITE.md` e `DEV.md` foram apagados em 02/12/2026. Se algum texto ainda os
+citar, o texto está velho.
+
+`AGENTS.md` está a 2,7 KB do limiar e `base.css` a 920 bytes. Se qualquer um
+crescer, passa a truncar — e um contrato que não pode ser lido inteiro não
+serve. Na dúvida, **meça pela árvore**, não por esta lista.
 
 ## 4. Fonte por arquivo e pedido de anexo
 
