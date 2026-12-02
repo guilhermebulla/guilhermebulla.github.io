@@ -26,6 +26,22 @@ O campo `truncated` da árvore e o campo `size` de cada arquivo dizem o que se
 pode ler direto. Acima de ~12 KB espere corte na leitura por URL: peça o `.txt`
 ao dono em vez de trabalhar com leitura parcial.
 
+## Limites de leitura — derivados da árvore do HEAD
+
+Nunca memorize esta lista: ela sai do campo `size` do `git/trees/{HEAD}`.
+Em `5660eef` (02/12/2026), a divisão é:
+
+Legíveis pinados: README.md · fila.js · Rules do Firestore.md ·
+docs/PENDENCIAS.md · conecte-se.css · AGENTS.md · docs/DADOS.md ·
+docs/HISTORICO.md · conecte-se.html · DEV.md · docs/OPERACAO.md ·
+docs/ESTILO.md · base.css
+
+Truncam (peça o .txt ao dono): script.js · repertorio.html · repertorio.css ·
+index.css · docs/ARQUITETURA.md · index.html · pedidos.html · app.css ·
+SITE.md · repertorio.js · mesa.html · repertorio.json
+
+`base.css` está a 920 bytes do limiar. Se crescer, passa a truncar.
+
 Se um `.txt` foi anexado pelo dono, ele é, por contrato, a versão atual do
 arquivo. Não peça confirmação de SHA, data ou hash.
 
