@@ -44,10 +44,24 @@ como aviso. **Não escureça sem medir.**
 
 ## 2. Tipografia
 
-Duas famílias, carregadas do Google Fonts:
+Duas famílias, carregadas do Google Fonts. **Cada página pede um subconjunto
+diferente de pesos** — isto é estado real, conferido no `<head>` das cinco
+páginas:
 
-- **Inter** — corpo, rótulos, metadados. Pesos 400 e 600.
-- **Playfair Display** — títulos e o logo. Pesos 400, 500, 600 e 700.
+| Página | Inter | Playfair Display |
+|---|---|---|
+| `index.html` | 400·500·600·700 | 0,400 · 0,600 · 0,700 · 1,400 · 1,600 |
+| `repertorio.html` | 400·500·600 | 400·700 |
+| `conecte-se.html` | 300·400·500·600 | 400·500·600·700 |
+| `pedidos.html` | 400·600 | 400·500·600·700 |
+| `mesa.html` | 400·600 | 400·500·600·700 + Great Vibes |
+
+**Peso não carregado na página é sintetizado pelo navegador.** Usar Inter 500 em
+`mesa.html` ou Playfair 500 em `repertorio.html` "funciona", mas o desenho da
+letra muda sem ninguém entender a causa. Antes de usar um peso novo em uma
+página, confira se ele está no `<link>` daquela página — ou adicione.
+
+Itálico de Playfair existe **só** no `index.html`, para o `em` do hero.
 
 **Exceção declarada:** **Great Vibes** (script) carrega só em `mesa.html` e é
 usada só em `.logo sup.dev`. Existe para a tela do músico dizer "você está na

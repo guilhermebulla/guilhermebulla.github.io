@@ -33,10 +33,32 @@ Cinco páginas, e cada uma carrega só o que precisa:
 | Página | CSS | JS | Extras |
 |---|---|---|---|
 | `index.html` | `base.css` + `index.css` | `script.js` | `hero-bg.webp`, `og-image.jpg` |
-| `repertorio.html` | `repertorio.css` | `repertorio.js` | consome `repertorio.json` |
-| `conecte-se.html` | `conecte-se.css` | inline | tokens próprios |
+| `repertorio.html` | `base.css` + `repertorio.css` | `repertorio.js` | `og-image.jpg`; consome `repertorio.json` |
+| `conecte-se.html` | `conecte-se.css` **apenas** | inline | `og-image.jpg` |
 | `pedidos.html` | `base.css` + `app.css` | `fila.js` + inline | — |
-| `mesa.html` | `base.css` + `app.css` | `fila.js` + inline | Google Fonts Great Vibes |
+| `mesa.html` | `base.css` + `app.css` | `fila.js` + inline | Great Vibes |
+
+**`conecte-se.html` é a exceção do sistema:** não carrega `base.css` e define os
+próprios tokens em `conecte-se.css`. Consequência prática: a pendência "unificar
+tokens" não é reconciliar dois arquivos — é **adicionar** `<link base.css>` na
+página e reescrever o CSS dela para consumir os tokens. É maior do que parece.
+Enquanto isso, mexer num token do `base.css` **não** se propaga ao
+`conecte-se.html`.
+
+**`repertorio.html` tem cabeçalho próprio** (`.rep-header` com "← Voltar" e o
+logo), sem `.app-header` e sem estado encolhido. Não tente reaproveitar as
+regras do cabeçalho do app ali.
+
+### 1.3 `repertorio.json` é compartilhado com outro repositório
+
+O arquivo do site e o `repertorio.json` do repo `guilhermebulla/karaoke` são o
+**mesmo blob** (`456082db…`, 209.486 B) em 02/12/2026. Qualquer alteração em um
+exige a do outro.
+
+Isso agrava a dívida do `songId`: ele é o **índice** do arquivo. Reordenar,
+inserir ou remover uma linha desloca a referência de todo pedido antigo — e
+agora desloca também o mapeamento de letras do karaokê, que casa por
+título+artista exato.
 
 `app.css` é exclusivo das duas telas do app e carrega depois do `base.css`.
 `conecte-se.css` ainda mantém tokens próprios — unificação pendente
