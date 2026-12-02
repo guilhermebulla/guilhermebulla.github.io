@@ -132,6 +132,10 @@
       localStorage.setItem('bullaJuntas', JSON.stringify(bruto));
     } catch (err) { /* sem storage: a fita não aparece, nada quebra */ }
     juntas = lerJuntas();
+    // A fita não pode depender de o snapshot de apoios chegar DEPOIS desta
+    // escrita: se ele chegar antes, renderiza sem juntas e não volta mais.
+    // Renderizar aqui fecha a corrida — o snapshot seguinte não muda nada.
+    renderFilaPublica();
   }
   campoNome.value = localStorage.getItem('bullaNome') || '';
   campoNome.addEventListener('input', () => {
