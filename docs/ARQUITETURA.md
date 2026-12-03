@@ -222,9 +222,12 @@ resultadoStatus, resultado, contadorPedidos, nomeSlot`.
   `#resultado-status`**; `#resultado` só carrega botão clicável.
 
 ### 5.4 Ajuda da ordem
+`#btn-ajuda-fila` (`.info-btn`) é **irmão** do `<h2>`, nunca filho.
+`#ajuda-fila` é **popover** (`popover` + `popovertarget`), ancorado no botão por
+`anchor-name`/`position-area`. Light dismiss e Esc são do navegador: não existe
+listener de clique no documento nem timer. `aria-expanded` é espelhado no evento
+`toggle`. Vive no top layer, então não briga com toast (2000) nem modal (1700).
 
-`#btn-ajuda-fila` (`.info-btn`) é **irmão** do `<h2>`, nunca filho. Abre
-`#ajuda-fila` no fluxo, fecha ao tocar fora. Sem timer.
 
 ### 5.5 Ao escolher uma música, nesta ordem
 
@@ -493,7 +496,7 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D21 | Tagline "Peça a sua" só com nome confirmado, filha do `.nome-slot`. | §5.1 |
 | D22 | Busca oculta sem nome. Canal único em `#resultado-status`. | §5.3 |
 | D23 | Limite recalculado a cada leitura (`noLimite`). Sem flag global. | §5.3 |
-| D24 | Explicação da ordem em painel "?" sob demanda, no fluxo, sem timer, fora do h2. | §5.4 |
+| D24 | Explicação da ordem em popover nativo ancorado no "?", sem timer, fora do h2. **Revisada em 03/12/2026** (era "no fluxo"): o top layer resolve a disputa de z-index com toast e modal sem número mágico, e o light dismiss e o Esc passam a ser do navegador. Reaberta pelo dono. | §5.4 |
 | D25 | Filtro da mesa em lupa sob demanda, sticky em top 28px, z-index 101, × sempre visível e desabilitado quando vazio. | §6.3 |
 | D26 | Com filtro ativo, o card "Now" é escondido. | §6.3 |
 | D27 | Apoiadores em painel fixo, sem cronômetro, com todos os nomes. | §6.5 |
