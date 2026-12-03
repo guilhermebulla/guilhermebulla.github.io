@@ -1242,16 +1242,19 @@ input:disabled {
     background: rgba(15, 15, 15, 0.97);
 }
 .app-header.encolhido .logo { font-size: var(--fs-md); }
-/* A linha do nome muda de posicionamento por layout: no expandido é a segunda
-   linha da grade, abaixo da marca; no encolhido é absoluta, na faixa de 28px.
-   Layout não interpola: a pílula salta para a esquerda no primeiro frame, com a
-   marca ainda grande, e as duas se sobrepõem durante todo o encolhimento.
-   Solução: não mostrar a linha durante a troca. Ela dissolve, o layout assenta,
-   ela volta no lugar novo. Na expansão não há sobreposição (a linha vive abaixo
-   da marca), então a animação existe só no encolhido. prefers-reduced-motion
-   zera a animação pelo bloco global e o resultado é o comportamento de hoje. */
-.app-header .nome-slot { transition: opacity .1s ease; }
-.app-header.encolhido .nome-slot { animation: nomeAssenta .2s .16s both; }
+/* A linha do nome muda de posicionamento por layout nos DOIS sentidos. No
+   expandido é a segunda linha da grade, abaixo da marca; no encolhido é
+   absoluta, na faixa de 28px. Layout não interpola: a pílula salta para o
+   destino no primeiro frame, com a marca ainda no tamanho do outro estado, e as
+   duas se sobrepõem durante todo o trânsito de 200ms.
+   Na expansão é o pior caso: a linha volta ao fluxo dentro de uma caixa de 28px
+   e transborda sobre a marca, sem animação nenhuma que a esconda.
+   Um keyframe preso a `.encolhido` cobre só a ida. Como o CSS não tem como
+   saber que a troca começou, a classe `.trocando` vem do JS e vale nos dois
+   sentidos: apaga a linha de imediato (fill backwards) e a devolve depois que o
+   cabeçalho assenta. prefers-reduced-motion zera a duração pelo bloco global;
+   a linha reaparece no ponto certo, sem animação. */
+.app-header.trocando .nome-slot { animation: nomeAssenta .18s .2s both; }
 @keyframes nomeAssenta {
     from { opacity: 0; }
     to   { opacity: 1; }
@@ -1697,4 +1700,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v60; }
+:root { --build-app-css: v61; }

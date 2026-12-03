@@ -732,14 +732,33 @@
   // no encolhido), véu de saída, tamanho do logo e ocultação da tagline. Um
   // estado, um lugar que decide.
   let cabecalhoEncolhido = null;   // null força a aplicação na primeira chamada
+  let trocaCabecalho = null;
   function atualizarCabecalho() {
     // 8px, não 40: entre 0 e o limiar o cabeçalho é sticky E transparente, ou
     // seja, conteúdo passa por baixo dele sem cobertura. Quanto menor a janela,
     // menor o tempo em que um card fica legível por trás do logo.
     const encolher = window.scrollY > 8;
     if (encolher === cabecalhoEncolhido) return;
+    // A primeira aplicação é o estado inicial da página, não uma troca. Marcar
+    // .trocando ali apagaria a linha do nome no carregamento.
+    const primeira = cabecalhoEncolhido === null;
     cabecalhoEncolhido = encolher;
-    document.querySelectorAll('.app-header').forEach(h => h.classList.toggle('encolhido', encolher));
+    document.querySelectorAll('.app-header').forEach(h => {
+      h.classList.toggle('encolhido', encolher);
+      if (primeira) return;
+      // Remover, forçar reflow e re-adicionar reinicia a animação mesmo quando o
+      // sentido inverte antes dos 420ms. A leitura de offsetWidth custa um
+      // layout, mas só acontece na travessia do limiar, nunca a cada scroll.
+      h.classList.remove('trocando');
+      void h.offsetWidth;
+      h.classList.add('trocando');
+    });
+    if (primeira) return;
+    // 420ms = 200ms da transição do cabeçalho + 180ms da animação + folga.
+    clearTimeout(trocaCabecalho);
+    trocaCabecalho = setTimeout(() => {
+      document.querySelectorAll('.app-header').forEach(h => h.classList.remove('trocando'));
+    }, 420);
   }
   window.addEventListener('scroll', atualizarCabecalho, { passive: true });
   // Restauração de rolagem abre a página já rolada sem disparar 'scroll':
