@@ -91,6 +91,39 @@ Letter-spacing usado: `.2px` (título de apoiadores), `.3px` (build), `.5px`
 (barra de posição), `.6px` (fitas e rótulos de zona), `2px` (hero-tag).
 Rótulos em caixa alta com tracking: só `.zona-titulo`, `.hero-tag` e a fita NOW.
 
+### 2.1 Escala tipográfica — decisão D54, 03/12/2026
+A escala em uso nasceu por acúmulo: quinze tamanhos distintos, muitos separados
+por 0,05rem. Não é escala, é lista — cada valor novo virou mais uma decisão
+avulsa. A decisão é reduzir a oito degraus gerados por razão única de 1.2
+(terça menor), base 1rem.
+
+| Degrau | rem | px | Uso |
+| :-- | :-- | :-- | :-- |
+| −3 | .579 | 9,3 | Fita diagonal (NOW, VOCÊ) |
+| −2 | .694 | 11,1 | Build, hora, apoio-mini — **sobe ao piso de 12px** |
+| −1 | .833 | 13,3 | Tagline, chip, metadados de card |
+| 0 | 1 | 16 | Corpo, input, toast, barra de posição |
+| +1 | 1.2 | 19,2 | Botão, título de card, nomes de apoiadores |
+| +2 | 1.44 | 23 | h2, logo do app |
+| +3 | 1.728 | 27,7 | reservado |
+| +4 | 2.074 | 33,2 | Logo base |
+
+Duas exceções que a razão não governa, pelo mesmo critério das exceções de alvo
+de toque da §4:
+- **Piso de 12px** para texto lido a um metro, na mesa. .694rem = 11,1px fica
+  abaixo. Hora do histórico, `.apoio-mini` e contador do convidado mantêm .75rem.
+- **Campo de formulário em 16px** é piso funcional, não estético: abaixo disso o
+  Safari iOS dá zoom automático (`AGENTS.md` §11). O degrau 0 cobre.
+
+**Por que 1.2 e não 1.618.** A razão precisa caber na faixa de tamanhos do
+produto. 1.618 leva 16px a 25,9px e depois a 41,9px — dois degraus e o layout de
+640px acabou. Razão grande serve a título grande; UI pequena pede razão pequena.
+Nenhuma razão garante "vibe": garante coerência.
+
+**Estado:** decidida, não aplicada. A conversão mexe em ~40 declarações e alcança
+o card da fila, que é decisão fechada (D18, D19). Rodada própria, com print antes
+e depois.
+
 ## 3. Espaçamento
 
 Não existe escala formal. Os valores em uso são deliberados e este é o

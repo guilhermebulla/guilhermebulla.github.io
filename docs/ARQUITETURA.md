@@ -166,6 +166,11 @@ ocultação da tagline.
   Remover tudo); versão velha = deploy atrasado.
 - **Bump vale para toda alteração do arquivo, inclusive comentário.** Já falhou
   uma vez (`HISTORICO.md` A11).
+- **Exceção declarada ao `AGENTS.md` §8.4:** `app.css` reescreve `--border` e
+  `--text-muted` dentro de `@media (prefers-contrast: more)`. É o único ponto em
+  que `app.css` toca token do `base.css`. Motivo: a preferência vale só nas duas
+  telas do app, e mover para o `base.css` gastaria bytes num arquivo no teto
+  (`PENDENCIAS.md` item 4).
 
 ## 3. Segurança no cliente
 
@@ -531,6 +536,7 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D51 | Encerrar show vazio é recusado pela interface, para impedir que o retry encerre o show seguinte. Noite sem pedidos não fecha pela tela. | §6.9 |
 | D52 | A virada do show tem contenção em duas varreduras (`arquivarSobras`) em vez de transação no create do convidado. O custo de rede no gesto de pedir vale mais que o resíduo. | §6.9 |
 | D53 | Toda sobra arquivada pela varredura é informada em toast com o número. Operação silenciosa esconde o próprio furo. | §6.9 |
+| D54 | Escala tipográfica de oito degraus, razão 1.2, base 1rem, com piso de 12px na mesa e 16px em campo. Aplicação pendente: alcança D18/D19. | `ESTILO.md` §2.1 |
 
 ## 9. Seções migradas
 
