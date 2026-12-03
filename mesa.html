@@ -983,6 +983,9 @@
   // o avanço de show/atual fica com show = N e 'fila', invisível na mesa e no
   // convidado, sem nunca ser arquivado. Best-effort por definição: falhar aqui
   // não desfaz o encerramento, e o show já virou.
+  // Devolve quantos pedidos foram pegos nesta passada. O número é a única
+  // testemunha de que o buraco da virada existiu: sem ele, um órfão arquivado
+  // pela varredura some sem ninguém saber que aconteceu (HISTORICO A17).
   async function arquivarSobras(numero) {
     try {
       const snap = await db.collection('pedidos').where('show', '==', numero).get();
@@ -994,9 +997,12 @@
             ? { arquivado: true, status: 'encerrada' }
             : { arquivado: true }
         }));
-      if (operacoes.length) await arquivarEmLotes(operacoes);
+      if (!operacoes.length) return 0;
+      await arquivarEmLotes(operacoes);
+      return operacoes.length;
     } catch (err) {
       console.error('Falha ao arquivar sobras da virada:', err);
+      return 0;
     }
   }
   let arquivando = false;
@@ -1061,8 +1067,16 @@
       // Duas passadas: a primeira pega o que já estava gravado, a segunda a
       // cauda que chega nos segundos seguintes. Se a aba fechar antes do
       // segundo passe, a sobra fica — limite conhecido.
-      await arquivarSobras(showEncerrado);
-      setTimeout(() => arquivarSobras(showEncerrado), 8000);
+      const sobrasJa = await arquivarSobras(showEncerrado);
+      setTimeout(async () => {
+        const sobrasTarde = await arquivarSobras(showEncerrado);
+        if (sobrasTarde > 0) {
+          toast(sobrasTarde + (sobrasTarde === 1
+            ? ' pedido chegou depois de o show virar e foi arquivado.'
+            : ' pedidos chegaram depois de o show virar e foram arquivados.'),
+            'aviso');
+        }
+      }, 8000);
       expandidos.clear();
       histMostrando = 10;
       // O filtro não sobrevive ao show: sem isso, o primeiro pedido do novo show
@@ -1073,7 +1087,11 @@
       // e o × desaparecia para sempre depois do primeiro show encerrado.
       document.getElementById('btn-busca-limpar').disabled = true;
       abrirFiltro(false);   // esconde o wrapper, o campo e o × de uma vez
-      toast('Show ' + showEncerrado + ' encerrado. Aguardando o primeiro pedido do próximo.');
+      toast('Show ' + showEncerrado + ' encerrado. Aguardando o primeiro pedido do próximo.'
+        + (sobrasJa > 0
+          ? ' ' + sobrasJa + (sobrasJa === 1
+            ? ' pedido atrasado arquivado.' : ' pedidos atrasados arquivados.')
+          : ''));
     } catch (err) {
       console.error('Falha ao iniciar show:', err);
       // A parti daqui o estado pode estar parcialmente arquivado. Dizer isso é obrigatório:
