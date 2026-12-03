@@ -5,7 +5,7 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 03/12/2026 · código `3142a2b0` · base.css v1 · app.css v54 · fila.js v7
+Última revisão: 03/12/2026 · código `6c9bbe8f` · base.css v3 · app.css v61 · fila.js v7
 
 ## Fila ativa
 
@@ -23,13 +23,13 @@ vezes: é bug de janela, e uma rodada limpa não prova nada.
 
 ### 2. Cabeçalho no iOS com o teclado aberto
 O cabeçalho desaparece quando o teclado abre no iPhone. A hipótese do
-`backdrop-filter` já caiu; a causa apontada é a viewport visual do WebKit.
-A linha extra abaixo do logo no encolhido da mesa era outro defeito, corrigido
-em v51. Testar em Android antes de escrever CSS novo, para saber se o problema
-é do iOS ou do layout.
+`backdrop-filter` caiu em 30/11; a causa apontada é a viewport visual do WebKit.
+O cabeçalho mudou muito desde então (altura fixada em `min-height: 28px`, classe
+`.trocando`, `font-size` em token). Testar em Android antes de escrever CSS
+novo, para saber se o problema é do iOS ou do layout.
 
 **Concluído quando:** comportamento descrito nos dois sistemas, com print de
-cada um.
+cada um, **com a linha do rodapé visível** — sem ela o print não prova versão.
 
 ### 3. Nome longo no botão de show aberto
 O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. Falta
@@ -48,14 +48,24 @@ ser sobrescrito por camada de menor prioridade; (c) `header { position: fixed }`
 genérico, que o app precisa derrubar com `position: sticky` — só funciona por
 ordem de carregamento.
 
-RESTRIÇÃO: `base.css` tem ~11.890 B desde 03/12/2026 (a escala tipográfica da
-D54 consumiu 306 B dos ~700 B de folga), a ~390 B do limiar de truncamento da
-leitura por URL. A revisão tem de ser líquida-neutra ou **reduzir** bytes. Não é
-preferência: acima do limiar o arquivo de fundação deixa de ser legível pinado.
+RESTRIÇÃO: `base.css` tem 12.205 B desde 03/12/2026 e **já passou** do limiar de
+truncamento da leitura por URL. A revisão tem de **reduzir** bytes, não apenas
+não crescer. Enquanto isso não acontece, `base.css` só é legível em `.txt`.
 
 **Concluído quando:** `@layer` declarado na primeira linha, reset restrito a
-tipos de elemento em vez de `*`, arquivo com ≤ 11.583 B, e `index.html` e
+tipos de elemento em vez de `*`, arquivo abaixo de 12 KB, e `index.html` e
 `repertorio.html` conferidas em tela. Não se faz junto de funcionalidade.
+
+### 5. Transição do cabeçalho — validar em aparelho
+A sobreposição da pílula sobre a marca foi resolvida em `45b8f0c6` com a classe
+`.trocando`, que apaga a linha do nome durante a troca. O mecanismo depende de
+um timer de 420ms e de `void offsetWidth` para reiniciar a animação quando o
+sentido inverte. Funcionou em tela de teste; falta ver em aparelho real, com
+rolagem rápida para cima e para baixo no meio da travessia.
+
+**Concluído quando:** rolagem rápida alternando direção três vezes, no iPhone e
+no Android, sem nenhum frame com a pílula sobre a marca e sem a linha do nome
+sumida por mais de 0,5 s.
 
 ## Decisões pendentes do dono
 
@@ -81,13 +91,15 @@ tipos de elemento em vez de `*`, arquivo com ≤ 11.583 B, e `index.html` e
   apagando direto.
 - Tolerância a erro de digitação na busca: fora por enquanto.
 - Arquivamento em show real: **deixou de ser risco de palco**. O dono encerra o
-  show fora do palco, com a fila fria. A operação foi validada em laboratório em
-  02/12/2026 (fila mista, índice com data e "X de Y", filtro limpo). Não volta
-  como pendência.
+  show fora do palco, com a fila fria.
 - Encerrar show vazio é recusado pela interface. A trava existe para impedir que
   um retry encerre o show seguinte, que já está vazio por definição. Consequência
   aceita: uma noite sem nenhum pedido não fecha pela tela. Saída de emergência:
   criar um pedido de teste e encerrar.
+- A linha do nome fica invisível ~380ms a cada travessia do limiar do cabeçalho.
+  É o preço de não reescrever o modelo do cabeçalho (A24). Só se reabre se
+  alguém trocar `padding`/`font-size` por `transform`/`opacity` — o que reabre
+  D34.
 
 ## Como manter este arquivo
 

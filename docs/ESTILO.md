@@ -41,12 +41,12 @@ dourado; o que só se lê é neutro.
 
 ### 2.1 Escala — D54
 
-Sete degraus em token, razão 1.2, base 1rem.
+Seis degraus em token, razão 1.2, base 1rem. O degrau −3 (.579) foi removido
+com o `--fs-xs`: as fitas subiram para `--fs-micro` e o token ficou sem leitor.
 
 | Token | rem | px | Uso |
 |---|---|---|---|
-| `--fs-xs` | .579 | 9,3 | Fita diagonal (NOW, VOCÊ) |
-| `--fs-micro` | .75 | 12 | Build, hora, `.apoio-mini`, contador. **Piso de 12px** |
+| `--fs-micro` | .75 | 12 | Build, hora, `.apoio-mini`, contador, **fitas**. **Piso de 12px** |
 | `--fs-sm` | .833 | 13,3 | Tagline, chip, metadado de card, toast |
 | `--fs-md` | 1 | 16 | Corpo, campo, botão, título de card |
 | `--fs-lg` | 1.2 | 19,2 | Nome de apoiador, card em execução |
@@ -149,10 +149,13 @@ Ordem no DOM: `.q-col` · `.q-info` · `.card-lado`. Não reordene.
 
 - `.musica.eu`: fundo `--gold-soft` + `border-left: 3px solid var(--gold)`.
 - `.musica.junta`: só a fita, sem o tinte.
-- `.me-tag`: fita diagonal, `top 11px; left -20px; width 72px; padding 4px 0;
-  rotate(-45deg)`. O recorte vem do `overflow: hidden` do card.
-  `span.agora-tag` tem a mesma geometria com `left -14px; width 60px`.
-  Centro das duas em x=16.
+- `.me-tag` e `span.agora-tag`: mesma geometria, `top 11px; left -34px;
+  width 100px; padding 3px 0; rotate(-45deg)`. O recorte vem do `overflow:
+  hidden` do card. Centro das duas em x=16.
+  Comprimento é geométrico: precisa exceder a diagonal do canto, senão as pontas
+  entram para dentro do card e aparece corte reto. 100px garante os quatro
+  vértices fora do primeiro quadrante. Espessura é tipográfica: `--fs-micro`
+  com `line-height: 1` mais 6px de padding.
 
 ### 5.3 Chip do nome
 
@@ -183,6 +186,14 @@ No iOS o `:hover` gruda depois do toque. Feedback de toque é `:active`.
 **3. Estado que muda o `display` do pai declara o próprio `display`.**
 `.app-header.encolhido .nome-slot` precisa declarar `display: flex`: sem isso a
 grade herdada do expandido desmonta a faixa de 24px.
+
+**4. Layout não interpola.** `position`, `display` e `float` saltam no primeiro
+frame. Elemento que muda de posicionamento entre dois estados aparece no destino
+antes de a origem terminar a transição. Para não se sobrepor ao que está ao
+lado, ele precisa sumir antes e voltar depois — com uma classe de troca vinda do
+JS, porque o CSS não sabe que a troca começou. E altura documentada (28px do
+cabeçalho encolhido) se declara em `min-height`, nunca se deixa derivar de
+métrica de fonte.
 
 ## 7. Estados e acessibilidade
 

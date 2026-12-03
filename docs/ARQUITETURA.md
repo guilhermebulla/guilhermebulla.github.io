@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 03/12/2026 · código `3142a2b0` · base.css v1 · app.css v54 · fila.js v7
+Última revisão: 03/12/2026 · código `6c9bbe8f` · base.css v3 · app.css v61 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
@@ -131,13 +131,21 @@ ocultação da tagline.
 - `.app-header::before`: 28px, dourada 9% até 45% (a única visível no expandido;
   preto sobre `#0f0f0f` é inerte) e preta 97% (dissolve o conteúdo no
   encolhido). `.app-header::after`: fio de 1px com gradiente lateral.
-- **Encolhido** (`scrollY > 8`): `rgba(15,15,15,.97)`, `padding: 4px`, logo
-  1.05rem, tagline em `max-height: 0` **e `display: none`**. O `display: none`
-  não é redundância: `inline-flex` continua inline-level com altura zerada, e o
-  parágrafo gera uma linha de strut mesmo sem conteúdo. Era a linha extra abaixo
-  do logo na mesa (`HISTORICO.md` A15), corrigida em v51.
-  **28px é a altura desse estado e é o mesmo número do `top` do filtro sticky:
-  se um mudar, mude os dois.**
+- **Encolhido** (`scrollY > 8`): `rgba(15,15,15,.97)`, `padding: 4px`,
+  `min-height: 28px` com `display: flex` e centralização, logo em `--fs-md`,
+  tagline em `max-height: 0` **e `display: none`**. O `display: none` não é
+  redundância: `inline-flex` continua inline-level com altura zerada, e o
+  parágrafo gera uma linha de strut mesmo sem conteúdo.
+  **A altura de 28px é declarada em `min-height`, nunca derivada.** O `text-box`
+  da marca corta a caixa do `h1` para a altura das maiúsculas e o estado
+  encolhia para ~20px, fazendo a pílula de 24px vazar 2px acima da viewport
+  (`HISTORICO.md` A19).
+  **28px é o mesmo número do `top` do filtro sticky: se um mudar, mude os dois.**
+- **Troca de estado:** `atualizarCabecalho()` adiciona `.trocando` ao
+  `.app-header` nas duas direções e a remove por timer de 420ms. A classe apaga
+  `.nome-slot` de imediato e o devolve depois que o layout assenta, porque
+  `position` e `display` não animam (`HISTORICO.md` A24). A primeira aplicação,
+  no carregamento, não marca `.trocando`.
 - `atualizarCabecalho()` roda no `scroll` **e** no `load`. Sem a chamada no
   load, a restauração de rolagem abre a página já rolada e o cabeçalho nasce
   transparente sobre os cards.
@@ -148,9 +156,11 @@ ocultação da tagline.
 
 - `app.css` e `fila.js` carregam **sem** parâmetro de versão. Não reintroduza
   `?v=N`.
-- Versão declarada uma vez por arquivo: `--build-base-css` no `base.css` (v1),
-  `--build-app-css` no `app.css`, `BullaFila.versao` no JS (v7). Os três são
-  independentes: o token que muda é o do arquivo que mudou.
+- Versão declarada uma vez por arquivo: `--build-base-css` no `base.css` (v3),
+  `--build-app-css` no `app.css` (v61), `BullaFila.versao` no JS (v7). Os três
+  são independentes: o token que muda é o do arquivo que mudou.
+- Falta de token vira `?` no rodapé, e a linha ganha `· cache?` uma vez no fim.
+  O fallback nunca repete o rótulo (`HISTORICO.md` A21).
 - Não existe bust para `.html`. O Pages serve HTML com cache curto.
 - O rodapé das duas telas lê `document.lastModified`, `--build-base-css`,
   `--build-app-css` e `BullaFila.versao`, numa única leitura de
@@ -204,6 +214,10 @@ resultadoStatus, resultado, contadorPedidos, nomeSlot`.
 - **A ordem no DOM importa**: tagline → chip → `.nome-lado` → form. O flex do
   encolhido respeita a ordem do código.
 - Estado do slot em classe (`.pronto`), não em `:has()`.
+- Tagline em `justify-self: center` na coluna 1 e `.nome-lado` em
+  `justify-self: stretch`: o × encosta na pílula, o contador centraliza no
+  espaço restante por `margin-inline: auto`. As duas colunas seguem em 1fr, então
+  o chip não se move (`HISTORICO.md` A23).
 - Encolhido: `.nome-slot` declara `display: flex` explicitamente e distribui com
   `space-between`. O × desaparece.
 - Chip: só o primeiro nome; 24px de altura, `max-width: min(50vw, 220px)`.
@@ -536,7 +550,9 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D51 | Encerrar show vazio é recusado pela interface, para impedir que o retry encerre o show seguinte. Noite sem pedidos não fecha pela tela. | §6.9 |
 | D52 | A virada do show tem contenção em duas varreduras (`arquivarSobras`) em vez de transação no create do convidado. O custo de rede no gesto de pedir vale mais que o resíduo. | §6.9 |
 | D53 | Toda sobra arquivada pela varredura é informada em toast com o número. Operação silenciosa esconde o próprio furo. | §6.9 |
-| D54 | Escala tipográfica de sete degraus em token (`--fs-*` no `base.css`), razão 1.2, base 1rem, com piso de 12px na mesa e 16px em campo. **Aplicada em 03/12/2026** (`app.css` v56). | `ESTILO.md` §2.1 |
+| D54 | Escala tipográfica de seis degraus em token, razão 1.2, base 1rem, com piso de 12px na mesa e 16px em campo. **Aplicada em 03/12/2026** (`app.css` v56). D18 e D19 reabertas só para a conversão; desenho inalterado. | `ESTILO.md` §2.1 |
+| D55 | Transição do cabeçalho por classe `.trocando` vinda do JS, nos dois sentidos, com timer de 420ms. Aceito que a linha do nome fique invisível ~380ms na travessia. Trocar `padding`/`font-size` por `transform`/`opacity` reabriria D34. | §2.2, `HISTORICO.md` A24 |
+
 
 ## 9. Seções migradas
 
