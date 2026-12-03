@@ -17,7 +17,6 @@
     /* Escala tipográfica — D54, ESTILO.md §2.1. Razão 1.2, base 1rem.
        Só o app.css consome: index.html e repertorio.html mantêm os tamanhos
        próprios e não são afetados por este bloco. */
-    --fs-xs: .579rem;     /*  9,3 — fita diagonal */
     --fs-sm: .833rem;     /* 13,3 — metadado, tagline, chip */
     --fs-md: 1rem;        /* 16   — corpo, campo, toast */
     --fs-lg: 1.2rem;      /* 19,2 — título de card, nome de apoiador */
@@ -506,6 +505,6 @@ footer {
    alteração que só mexe em comentário (AGENTS.md §8.2).
    Sem leitor em index.html, repertorio.html e conecte-se.html: essas páginas não
    têm rodapé de build, e token sem leitor é código morto. */
-:root { --build-base-css: v2; }
+:root { --build-base-css: v3; }
 
 /* ===== FIM BASE.CSS ===== */
