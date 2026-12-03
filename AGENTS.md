@@ -109,7 +109,9 @@ Aprovação etapa por etapa é o gargalo, não a garantia. Por padrão, entregue
 15–20 blocos numerados de uma vez, cada um com ANTES/DEPOIS autocontido, ordem
 e dependência. O dono aplica num commit, testa em tela e reverte só o bloco que
 reprovar. Bloco que reabre decisão fechada (`ARQUITETURA.md` §8) vai separado
-e marcado. Antes do lote, declare: arquivos que precisam vir em `.txt`
+e marcado. Todo conjunto que toca `app.css` ou `fila.js` termina com o bloco de
+bump, numerado — mesmo que a mudança seja só um comentário. Antes do lote,
+declare: arquivos que precisam vir em `.txt`
 (§3), contagem de ocorrências e o que fica fora com o motivo.
 
 ## 6. Onde está a verdade
