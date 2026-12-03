@@ -1,6 +1,10 @@
 /* ===== APP.CSS — Pedidos ao vivo + Mesa do músico ===== */
 /* Só consome tokens do base.css. Nunca redefinir hex aqui. */
 :root {
+    /* Sem color-scheme o navegador desenha scrollbar, caret, autofill e menu
+       nativo no tema claro sobre o fundo #0f0f0f. Não é cor nova: é declarar
+       que a página é escura. */
+    color-scheme: dark;
     --warn: #F59E0B;
     /* Bordô de alerta, medido: 3,98:1 sobre #0f0f0f. Bordô mais escuro cai para
        ~2,3:1 e o aviso deixa de ler como aviso. Não escureça sem medir. SITE §2.1. */
@@ -16,6 +20,11 @@ body {
 .app-header {
     text-align: center;
     margin: 0 0 16px;
+    /* base.css pinta `header { backdrop-filter: blur(14px) }` e nenhuma regra
+       desfazia isso aqui: o cabeçalho do app carregava o filtro que a decisão
+       proíbe. Reset explícito, antes de qualquer outra declaração. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     /* Topo 26px porque o véu da trama cobre os primeiros 22px: com padding
        simétrico a marca nasce dentro da faixa escura. */
     padding: 26px 0 12px;
@@ -1483,4 +1492,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v51; }
+:root { --build-app-css: v52; }
