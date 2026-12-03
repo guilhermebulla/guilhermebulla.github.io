@@ -212,6 +212,9 @@ h2 {
     color: var(--text-muted);
     font-size: .9rem;
     margin-bottom: 24px;
+    /* Frase de estado ("Fila indisponível agora…"), não título: pretty evita a
+       última linha com uma palavra só, o caso que o balance do h2 não cobre. */
+    text-wrap: pretty;
 }
 /* ===== FORMULÁRIOS ===== */
 input {
@@ -230,7 +233,14 @@ input:focus {
 }
 /* Reserva a altura do cabeçalho no cálculo de rolagem do foco: sem a margem, o
    Safari rola o campo para o topo visível e leva o cabeçalho junto. */
-#busca { scroll-margin-top: 64px; }
+#busca {
+    scroll-margin-top: 64px;
+    /* type="search" traz o desenho nativo do Safari iOS: cantos próprios e
+       altura diferente do resto. appearance:none devolve o campo ao visual
+       do app; o × nativo fica, porque aqui não existe × externo. */
+    -webkit-appearance: none;
+    appearance: none;
+}
 /* ===== BOTÕES ===== */
 button {
     width: 100%;
@@ -243,6 +253,9 @@ button {
     font-weight: 600;
     cursor: pointer;
     min-height: 48px;
+    /* manipulation remove a espera por duplo-toque antes de disparar o click.
+       Não bloqueia pinch-zoom: só o duplo-toque, que aqui não tem função. */
+    touch-action: manipulation;
     transition: all 0.2s ease;
 }
 /* Hover só com cursor de verdade. No iOS o :hover GRUDA depois do toque, e este
@@ -341,14 +354,11 @@ footer {
     z-index: 2000;
     opacity: 0;
     pointer-events: none;
-    /* allow-discrete deixa a saída animar: hoje o toast some de corte quando a
-       classe sai. */
-    transition:
-        opacity 0.25s ease,
-        transform 0.25s ease,
-        display 0.25s allow-discrete,
-        overlay 0.25s allow-discrete;
-    max-width: 90%;
+    /* Só opacity e transform: o toast não troca display nem entra no top layer,
+       então allow-discrete ali seria declaração inerte. A saída já é animada
+       porque a classe .mostrar muda opacity, não display. */
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    max-width: min(90vw, 480px);
     text-align: center;
 }
 .toast.mostrar {
@@ -861,6 +871,11 @@ span.agora-tag {
 /* ===== FILA PÚBLICA ===== */
 /* .pedido (mesa) fica em flex-start: a coluna ▲/nº/▼ tem empilhamento próprio. */
 #fila-publica .musica { align-items: center; }
+/* Identidade por card para a View Transition: `match-element` gera nome único
+   automático, sem data-id no CSS. Com isso o card se move para a nova posição em
+   vez de a lista inteira piscar. Navegador sem suporte ignora: volta ao root. */
+#fila-publica .musica { view-transition-name: match-element; }
+::view-transition-group(*) { animation-duration: .22s; }
 /* Coração do próprio pedido: leitura, não ação. A borda neutra é o que diz
    "aqui não se toca". Mesmo tamanho do .apoio-btn para o card não mudar de
    altura entre o seu pedido e os outros. */
@@ -1124,9 +1139,9 @@ input:disabled {
     padding: 10px 48px 10px 16px;
     border-radius: 100px;
     font-size: .9rem;
-    /* A pílula acompanha o que se digita, dentro do width do form. Navegador
-       sem suporte ignora a linha e mantém o comportamento atual. */
-    field-sizing: content;
+    /* Sem field-sizing aqui: `input { width: 100% }` vence, e a declaração
+       ficaria inerte. Fazer funcionar exigiria width:auto, que muda a pílula
+       de largura fixa do cabeçalho validado — o ganho não paga o risco. */
 }
 .nome-inline .nome-ok {
     position: absolute;
@@ -1335,9 +1350,11 @@ body.tem-pos .toast { bottom: 84px; }
    Esc são do navegador. Sem `hidden`: quem esconde é o estado de popover. */
 .ajuda-fila {
     position-anchor: --ajuda-fila;
-    /* Abaixo do "?", alinhado pela borda inicial. Sem anchor positioning
-       suportado, o popover cai centralizado — degradação aceitável. */
-    position-area: bottom span-inline-start;
+    /* Abaixo do "?", alinhado à borda esquerda. `span-left` (físico) em vez de
+       `span-inline-start` (lógico): misturar palavra física com lógica no mesmo
+       valor e confiar no parser é aposta, e a página é LTR. Sem anchor
+       positioning suportado, o popover cai centralizado — degradação aceitável. */
+    position-area: bottom span-left;
     margin: 8px 0 0;
     max-width: min(92vw, 420px);
     padding: 12px 14px;
@@ -1371,6 +1388,7 @@ body.tem-pos .toast { bottom: 84px; }
     font-size: .85rem;
     line-height: 1.45;
     text-align: left;
+    text-wrap: pretty;
 }
 /* ===== "VER MAIS" DO HISTÓRICO ===== */
 .ver-mais {
@@ -1563,6 +1581,14 @@ body.tem-pos .toast { bottom: 84px; }
 @media (prefers-reduced-motion: reduce) {
     .aviso-borda.ativo { animation: none; opacity: 1; }
 }
+/* ===== CONTRASTE ALTO: a preferência do sistema hoje é ignorada ===== */
+/* Luz de palco é o extremo oposto: quem ativa isto precisa do oposto do que o
+   palco pede. Não é tema novo, é reforço de borda e de texto secundário. */
+@media (prefers-contrast: more) {
+    :root { --border: #4a4a4a; --text-muted: #cfcfcf; }
+    .musica, .pedido, .hist { border-width: 2px; }
+    .pedido.compacto .card-lado { border-left-width: 2px; }
+}
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v53; }
+:root { --build-app-css: v54; }

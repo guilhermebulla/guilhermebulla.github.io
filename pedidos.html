@@ -380,19 +380,28 @@
         }).join('')
       : '<p class="sub">Nenhum pedido na fila. Seja o primeiro!</p>';
     const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pid : null;
+    // O foco tem de ser devolvido DEPOIS de o DOM novo existir. Com
+    // startViewTransition o callback roda no frame seguinte, então a busca pelo
+    // botão precisa viver aqui dentro — fora dele, não acha nada e o foco some.
+    const devolverFoco = () => {
+      if (!foco) return;
+      const botao = alvo.querySelector(`[data-pid="${foco}"]`);
+      if (botao) botao.focus();
+    };
     if (alvo.dataset.html !== html) {
       alvo.dataset.html = html;
-      // A guarda acima decide SE muda; a transição só envolve a escrita. Sem
-      // view-transition-name por card, a animação é a do root — discreta, que é
-      // o que uma lista ao vivo pede. reduced-motion desliga (base.css global).
+      // A guarda acima decide SE muda; a transição só envolve a escrita.
       if (document.startViewTransition
           && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.startViewTransition(() => { alvo.innerHTML = html; });
+        const transicao = document.startViewTransition(() => { alvo.innerHTML = html; });
+        transicao.updateCallbackDone.then(devolverFoco).catch(devolverFoco);
       } else {
         alvo.innerHTML = html;
+        devolverFoco();
       }
+    } else {
+      devolverFoco();
     }
-    if (foco) { const botao = alvo.querySelector(`[data-pid="${foco}"]`); if (botao) botao.focus(); }
     atualizarBarraPosicao(itens);
     renderHistPublico();
   }

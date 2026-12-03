@@ -61,25 +61,17 @@ Nunca por branch. Nunca com `/main/` no caminho. Caminho é case-sensitive e
 espaço vira `%20`.
 
 ## 3. Limites de leitura — derivados da árvore, nunca memorizados
-
-A lista sai do campo `size` de `git/trees/{HEAD}` e envelhece a cada commit.
-Em `fec0cd0` (02/12/2026), a divisão é:
-
-- **Legíveis pinados** (≤ ~12 KB): `README.md` · `fila.js` · `Rules do
-  Firestore.md` · `docs/PENDENCIAS.md` · `conecte-se.css` · `docs/DADOS.md` ·
-  `docs/HISTORICO.md` · `conecte-se.html` · `AGENTS.md` · `docs/OPERACAO.md` ·
-  `docs/ESTILO.md` · `base.css`
-- **Truncam** (peça o `.txt`): `script.js` · `repertorio.html` ·
-  `repertorio.css` · `index.css` · `docs/ARQUITETURA.md` · `index.html` ·
-  `pedidos.html` · `app.css` · `repertorio.js` · `mesa.html` ·
-  `repertorio.json`
-
+O limiar é ~12 KB: acima disso a leitura por URL trunca e a fonte passa a ser o
+`.txt` do dono. **Meça pelo campo `size` de `git/trees/{HEAD}`**, nunca por
+memória e nunca por lista fixa aqui — uma lista fixa envelhece no commit
+seguinte e já mentiu. Toda proposta de lote declara quais arquivos precisam vir
+em `.txt` (§5.1).
 `SITE.md` e `DEV.md` foram apagados em 02/12/2026. Se algum texto ainda os
 citar, o texto está velho.
+`AGENTS.md` e `base.css` são os dois legíveis mais próximos do limiar. Contrato
+que não se lê inteiro não serve, e CSS de fundação que não se lê inteiro não se
+revisa: se crescerem, o corte é neles.
 
-`AGENTS.md` está a 2,7 KB do limiar e `base.css` a 920 bytes. Se qualquer um
-crescer, passa a truncar — e um contrato que não pode ser lido inteiro não
-serve. Na dúvida, **meça pela árvore**, não por esta lista.
 
 ## 4. Fonte por arquivo e pedido de anexo
 
@@ -111,6 +103,14 @@ trecho "como veio".
   quando o caminho é percorrido, e derruba o script do ponto em diante.
 - Ao mover markup entre telas, confira cada `id` citado no script de destino.
 - Termine com tabela-resumo: `| Ordem | Arquivo | O que muda | Status | Dependência |`.
+
+### 5.1 Lote executável — formato padrão
+Aprovação etapa por etapa é o gargalo, não a garantia. Por padrão, entregue
+15–20 blocos numerados de uma vez, cada um com ANTES/DEPOIS autocontido, ordem
+e dependência. O dono aplica num commit, testa em tela e reverte só o bloco que
+reprovar. Bloco que reabre decisão fechada (§6.1 do ARQUITETURA §8) vai
+separado e marcado. Antes do lote, declare: arquivos que precisam vir em `.txt`
+(§3), contagem de ocorrências e o que fica fora com o motivo.
 
 ## 6. Onde está a verdade
 
