@@ -67,6 +67,60 @@ rolagem rápida para cima e para baixo no meio da travessia.
 no Android, sem nenhum frame com a pílula sobre a marca e sem a linha do nome
 sumida por mais de 0,5 s.
 
+### 6. Documentação acima do limiar — três cortes, em ordem de risco
+Três arquivos não se leem pinados: `ARQUITETURA.md` (31.563 B), `HISTORICO.md`
+(14.782 B) e `base.css` (12.205 B). O `base.css` é o item 4 e não entra aqui.
+Os outros dois são dívida de leitura, não de código: hoje só se consultam em
+`.txt`, e documento que não se lê pinado não pode ser citado com verificação.
+
+Cada subitem é um commit próprio. Não fazer os três na mesma sessão: o 6.3 mexe
+em ponteiros de sete documentos e precisa de rollback por bloco.
+
+#### 6.1 `OPERACAO.md` em redação ASD-STE100
+Procedimento é o único texto deste repositório que o padrão serve: frase curta,
+voz ativa, presente, uma instrução por frase, saída esperada explícita. O
+arquivo já cabe (10.423 B) — o ganho é segurança de execução, não tamanho.
+Nenhum comando muda.
+
+**Concluído quando:** os dez comandos e o checklist seguem idênticos em
+conteúdo, cada um com saída esperada em bloco próprio, e o arquivo continua
+abaixo de 12 KB.
+
+#### 6.2 `HISTORICO.md` dividido em dois
+Duas operações, nenhuma de linguagem: extrair a Parte 2 para `CRONOLOGIA.md`
+(~2 KB) e comprimir A18–A24, que são os incidentes desta fase e ocupam ~4,7 KB
+(o A24 sozinho tem 1,4 KB). A1–A17 não se tocam: já têm ~400 B cada, sem
+gordura. Estimativa: 10,9 KB no `HISTORICO` e 2,2 KB na `CRONOLOGIA`.
+
+Aplicar STE100 aqui foi descartado em 03/12/2026: o arquivo é cadeia causal no
+passado, e a subordinação que carrega o "porquê" é justamente o que o padrão
+proíbe.
+
+**Concluído quando:** os dois abaixo de 12 KB, nenhum incidente perdido e cada
+um com escopo declarado no cabeçalho.
+
+#### 6.3 `ARQUITETURA.md` dividido em quatro
+31.563 B, e dieta de prosa não resolve: quase tudo é fato que a IA precisa. O
+corte é por assunto, não por redação.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `ARQUITETURA.md` | §1 visão geral, §2 tokens/cascata/cache, §3 segurança, §9 ponteiros (~7 KB) |
+| `ARQUITETURA-MESA.md` | §6 e §6.1–6.10 (~9 KB) |
+| `ARQUITETURA-CONVIDADO.md` | §5 e §5.1–5.9 (~7 KB) |
+| `ARQUITETURA-DECISOES.md` | D01–D55 com o registro de revisões (~8 KB) |
+
+Decidido em 03/12/2026: prefixo `ARQUITETURA`, não `HISTORICO` — o agrupamento
+é por assunto, e `ARQUITETURA-MESA` descreve arquitetura, não histórico. Hífen
+sem espaço, porque `Rules do Firestore.md` já paga o atrito do `%20`.
+`ARQUITETURA.md` **não é renomeado**: continua sendo a porta de entrada, e
+assim nenhum dos ponteiros atuais quebra.
+
+**Concluído quando:** os quatro abaixo de 12 KB, `ARQUITETURA.md` apontando para
+os três, e todo "ver §N" conferido no destino — a varredura inclui `AGENTS.md`,
+`DADOS.md`, `ESTILO.md`, `PENDENCIAS.md`, `HISTORICO.md`, `OPERACAO.md` e
+`README.md`.
+
 ## Decisões pendentes do dono
 
 - **Privacidade da base de dados.** Os `.txt` saíram da árvore em 01/12/2026
