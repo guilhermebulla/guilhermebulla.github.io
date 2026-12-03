@@ -5,7 +5,7 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 02/12/2026 · código `512babe4` · app.css v51 · fila.js v7
+Última revisão: 03/12/2026 · código `3142a2b0` · base.css v1 · app.css v54 · fila.js v7
 
 ## Fila ativa
 
@@ -37,6 +37,24 @@ ver um nome de 30 a 40 caracteres em tela real.
 
 **Concluído quando:** print da mesa com um show aberto, nome longo, mostrando o
 nome inteiro e a fração "X de Y" alinhada no teto do botão.
+
+### 4. Revisão do `base.css` — dívida estrutural, com teto de bytes
+Três achados de 03/12/2026, anteriores à funcionalidade de pedidos ao vivo:
+(a) `header { backdrop-filter: blur(14px) }` é global e pintava o `.app-header`
+das duas telas — neutralizado no `app.css` v52, mas a origem continua lá para
+qualquer página que use `<header>`; (b) `* { margin: 0; padding: 0;
+box-sizing }` é reset global, que o guia do Chrome desaconselha porque não pode
+ser sobrescrito por camada de menor prioridade; (c) `header { position: fixed }`
+genérico, que o app precisa derrubar com `position: sticky` — só funciona por
+ordem de carregamento.
+
+RESTRIÇÃO: `base.css` tem 11.583 B, a ~700 B do limiar de truncamento da leitura
+por URL. A revisão tem de ser líquida-neutra ou reduzir bytes. Não é
+preferência: acima do limiar o arquivo de fundação deixa de ser legível pinado.
+
+**Concluído quando:** `@layer` declarado na primeira linha, reset restrito a
+tipos de elemento em vez de `*`, arquivo com ≤ 11.583 B, e `index.html` e
+`repertorio.html` conferidas em tela. Não se faz junto de funcionalidade.
 
 ## Decisões pendentes do dono
 

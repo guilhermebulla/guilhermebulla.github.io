@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 02/12/2026 · código `512babe4` · app.css v51 · fila.js v7
+Última revisão: 03/12/2026 · código `3142a2b0` · base.css v1 · app.css v54 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
@@ -148,11 +148,16 @@ ocultação da tagline.
 
 - `app.css` e `fila.js` carregam **sem** parâmetro de versão. Não reintroduza
   `?v=N`.
-- Versão declarada uma vez por arquivo: `--build-app-css` no CSS (v51),
-  `BullaFila.versao` no JS (v7).
+- Versão declarada uma vez por arquivo: `--build-base-css` no `base.css` (v1),
+  `--build-app-css` no `app.css`, `BullaFila.versao` no JS (v7). Os três são
+  independentes: o token que muda é o do arquivo que mudou.
 - Não existe bust para `.html`. O Pages serve HTML com cache curto.
-- O rodapé das duas telas lê `document.lastModified`, `--build-app-css` e
-  `BullaFila.versao`. Formato: `html DD/MM, HH:MM · app.css vN · fila.js vN`.
+- O rodapé das duas telas lê `document.lastModified`, `--build-base-css`,
+  `--build-app-css` e `BullaFila.versao`, numa única leitura de
+  `getComputedStyle`. Formato:
+  `html DD/MM, HH:MM · base.css vN · app.css vN · fila.js vN`.
+- Token de versão **sem leitor** é código morto: `index.css`, `repertorio.css` e
+  `conecte-se.css` não têm rodapé de build e por isso não declaram versão.
 - A data do rodapé é a data de **modificação do arquivo** servida pelo Pages —
   horário de deploy, não da sessão. Prova de versão é a versão do CSS e do JS.
 - Print sem a linha do rodapé visível **não prova versão**.
