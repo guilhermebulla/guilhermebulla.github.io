@@ -13,6 +13,17 @@
     --gold: #d4a853;
     --gold-hover: #b88d3e;
     --gold-soft: rgba(212, 168, 83, 0.12);
+
+    /* Escala tipográfica — D54, ESTILO.md §2.1. Razão 1.2, base 1rem.
+       Só o app.css consome: index.html e repertorio.html mantêm os tamanhos
+       próprios e não são afetados por este bloco. */
+    --fs-xs: .579rem;     /*  9,3 — fita diagonal */
+    --fs-sm: .833rem;     /* 13,3 — metadado, tagline, chip */
+    --fs-md: 1rem;        /* 16   — corpo, campo, toast */
+    --fs-lg: 1.2rem;      /* 19,2 — título de card, nome de apoiador */
+    --fs-xl: 1.44rem;     /* 23   — h2, logo do cabeçalho */
+    --fs-2xl: 2.074rem;   /* 33,2 — logo base */
+    --fs-micro: .75rem;   /* 12   — piso funcional da mesa (abaixo da razão) */
 }
 
 /* ===== RESET ===== */
@@ -488,5 +499,13 @@ footer {
         scroll-behavior: auto !important;
     }
 }
+
+/* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé de pedidos.html e mesa.html ===== */
+/* Mesmo mecanismo do app.css: a versão vive dentro do arquivo, porque não existe
+   ?v=N (D29) nem etapa de build. Bumpar ao alterar o base.css, inclusive
+   alteração que só mexe em comentário (AGENTS.md §8.2).
+   Sem leitor em index.html, repertorio.html e conecte-se.html: essas páginas não
+   têm rodapé de build, e token sem leitor é código morto. */
+:root { --build-base-css: v2; }
 
 /* ===== FIM BASE.CSS ===== */
