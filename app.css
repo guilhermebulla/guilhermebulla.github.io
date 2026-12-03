@@ -1109,6 +1109,10 @@ input:disabled {
     opacity: 0;
     margin: 0;
     overflow: hidden;
+    /* display:none, igual ao convidado (.nome-slot .tagline). Zerar a altura não
+       basta: inline-flex continua inline-level e o parágrafo gera uma linha com
+       a altura do strut herdado — era a linha extra abaixo do logo na mesa. */
+    display: none;
 }
 /* Encolhido: a caixa é definida por left + right, nunca por shrink-to-fit —
    foi o width:auto em botão dentro de container absoluto sem width que colapsou
@@ -1394,6 +1398,17 @@ body.tem-pos .toast { bottom: 84px; }
     background: var(--gold);
     border-color: var(--gold);
     color: #0f0f0f;
+    /* Aberto, o botão cresce: o nome pode ocupar duas linhas. Alinhamento no
+       topo mantém a fração X de Y no teto, junto da data. */
+    align-items: flex-start;
+}
+/* Recolhido trunca — a lista é varredura, não leitura. Aberto mostra o nome
+   inteiro: quem abriu já escolheu aquele show. */
+.show-btn[aria-expanded="true"] .show-data {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: break-word;
 }
 .show-btn[aria-expanded="true"] .show-contagem { color: rgba(15, 15, 15, .72); }
 /* Fio vertical ligando o botão ao setlist: a hierarquia vem do desenho, não de
@@ -1468,4 +1483,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v50; }
+:root { --build-app-css: v51; }
