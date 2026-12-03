@@ -979,6 +979,26 @@
       await batch.commit();
     }
   }
+  // Fecha o buraco da virada: pedido criado entre a leitura de encerrarShow() e
+  // o avanço de show/atual fica com show = N e 'fila', invisível na mesa e no
+  // convidado, sem nunca ser arquivado. Best-effort por definição: falhar aqui
+  // não desfaz o encerramento, e o show já virou.
+  async function arquivarSobras(numero) {
+    try {
+      const snap = await db.collection('pedidos').where('show', '==', numero).get();
+      const operacoes = snap.docs
+        .filter(d => d.data().arquivado !== true)
+        .map(d => ({
+          ref: d.ref,
+          dados: d.data().status === 'fila'
+            ? { arquivado: true, status: 'encerrada' }
+            : { arquivado: true }
+        }));
+      if (operacoes.length) await arquivarEmLotes(operacoes);
+    } catch (err) {
+      console.error('Falha ao arquivar sobras da virada:', err);
+    }
+  }
   let arquivando = false;
   async function encerrarShow(tituloNovo) {
     const botao = document.getElementById('btn-novo-show');
@@ -988,6 +1008,13 @@
     botao.textContent = 'Encerrando…';
     try {
       const pedidos = await db.collection('pedidos').where('show', '==', showAtual).get();
+      // Trava de show vazio: um retry depois de show/atual já ter avançado
+      // encerraria o show SEGUINTE — vazio — e não há desfazer pelas Rules.
+      // De quebra, evita índice "0 de 0" no acordeão de shows anteriores.
+      if (pedidos.empty) {
+        toast('O show ' + showAtual + ' não tem pedidos. Nada a encerrar.', 'aviso');
+        return;
+      }
       const apoiosDoShow = await db.collectionGroup('apoios').where('show', '==', showAtual).get();
       // O filtro arquivado !== true é o que torna a operação idempotente:
       // repetir depois de uma falha parcial não duplica nem apaga nada.
@@ -1023,10 +1050,19 @@
       } catch (err) {
         console.error('Falha ao gravar índice do show:', err);
       }
+      // Número do show encerrado fixado AQUI: depois do await, showAtual pode
+      // já ter virado N+1 pelo snapshot e tanto o índice quanto o toast
+      // passariam a falar do show errado.
+      const showEncerrado = showAtual;
       await db.doc('show/atual').set({
-        numero: showAtual + 1,
+        numero: showEncerrado + 1,
         titulo: tituloNovo || ''
       });
+      // Duas passadas: a primeira pega o que já estava gravado, a segunda a
+      // cauda que chega nos segundos seguintes. Se a aba fechar antes do
+      // segundo passe, a sobra fica — limite conhecido.
+      await arquivarSobras(showEncerrado);
+      setTimeout(() => arquivarSobras(showEncerrado), 8000);
       expandidos.clear();
       histMostrando = 10;
       // O filtro não sobrevive ao show: sem isso, o primeiro pedido do novo show
@@ -1037,7 +1073,7 @@
       // e o × desaparecia para sempre depois do primeiro show encerrado.
       document.getElementById('btn-busca-limpar').disabled = true;
       abrirFiltro(false);   // esconde o wrapper, o campo e o × de uma vez
-      toast('Show ' + showAtual + ' encerrado. Aguardando o primeiro pedido do próximo.');
+      toast('Show ' + showEncerrado + ' encerrado. Aguardando o primeiro pedido do próximo.');
     } catch (err) {
       console.error('Falha ao iniciar show:', err);
       // A parti daqui o estado pode estar parcialmente arquivado. Dizer isso é obrigatório:
