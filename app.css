@@ -460,22 +460,26 @@ footer {
 .musica.eu .me-tag,
 .musica.junta .me-tag {
     position: absolute;
-    /* "VOCÊ" mede ~25px em 9,26px; uma faixa de 112px deixava 78% dela vazia.
-       72px ainda cruza o canto com folga. O centro da fita fica em x=16,
-       y=20,5 — mesmo ponto da faixa antiga (-40 + 112/2 = 16; -20 + 72/2 = 16),
-       então nada se desloca, só encurta. */
+    /* Comprimento e espessura são eixos diferentes. Comprimento é geométrico:
+       precisa exceder a diagonal do canto, senão as pontas entram para dentro
+       do card e aparece corte reto. Com 100px os quatro vértices da fita caem
+       fora do primeiro quadrante — as duas pontas são cortadas pelas bordas.
+       Espessura é tipográfica: 12px × 1 + 6px de padding = 18px, com o texto
+       ocupando 67% dela. Antes eram 17px de espessura para 9,3px de texto. */
     top: 11px;
-    left: -20px;
-    width: 72px;
-    padding: 4px 0;
+    left: -34px;
+    width: 100px;
+    padding: 3px 0;
     background: var(--gold);
     border: 0;
     border-radius: 0;
     color: #0f0f0f;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: .6px;
-    line-height: 1.2;
+    /* 1, não 1.2: é uma linha só e a espessura da fita é o que define a
+       proporção com o texto. */
+    line-height: 1;
     text-align: center;
     white-space: nowrap;
     writing-mode: horizontal-tb;
@@ -551,19 +555,21 @@ h2 .contagem {
    e sobrescrevia cor e tamanho. Mesma armadilha do span.apoio-count. */
 span.agora-tag {
     position: absolute;
-    /* "NOW" são três letras. Centro preservado em x=16 (-14 + 60/2). */
+    /* Mesma geometria da .me-tag: as duas são fita de canto e precisam do mesmo
+       comprimento para cortar as bordas do mesmo jeito. "NOW" só é mais curto
+       que "VOCÊ", o que dá mais folga, não menos. */
     top: 11px;
-    left: -14px;
-    width: 60px;
-    padding: 4px 0;
+    left: -34px;
+    width: 100px;
+    padding: 3px 0;
     background: var(--gold);
     border: 0;
     border-radius: 0;
     color: #141414;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: .6px;
-    line-height: 1.2;
+    line-height: 1;
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
@@ -1649,4 +1655,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v57; }
+:root { --build-app-css: v58; }
