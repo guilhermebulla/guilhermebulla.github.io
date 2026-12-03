@@ -84,18 +84,21 @@
   <footer>BullaAcoustic · voz e violão <span id="build" class="build"></span></footer>
 <script>
   // Build visível: confirma qual HTML/CSS/JS o aparelho carregou.
-  // Nenhum dado manual: data do HTML via document.lastModified, versão do CSS via
-  // --build-app-css, versão do JS via BullaFila.versao. Nada a bumpar em commit.
+  // Nenhum dado manual: data do HTML via document.lastModified, versões do CSS via
+  // --build-base-css e --build-app-css, versão do JS via BullaFila.versao.
   window.addEventListener('load', () => {
-    const cssVer = getComputedStyle(document.documentElement)
-      .getPropertyValue('--build-app-css').trim() || 'app.css sem versão (cache?)';
+    // Uma leitura de estilo para as duas versões: getComputedStyle é caro e era
+    // chamado uma vez por valor lido.
+    const raiz = getComputedStyle(document.documentElement);
+    const baseVer = raiz.getPropertyValue('--build-base-css').trim() || 'base.css sem versão (cache?)';
+    const cssVer = raiz.getPropertyValue('--build-app-css').trim() || 'app.css sem versão (cache?)';
     const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
     const htmlVer = document.lastModified
       ? new Date(document.lastModified).toLocaleString('pt-BR',
           { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       : 'sem data';
     document.getElementById('build').textContent =
-      'html ' + htmlVer + ' · app.css ' + cssVer + ' · fila.js ' + jsVer;
+      'html ' + htmlVer + ' · base.css ' + baseVer + ' · app.css ' + cssVer + ' · fila.js ' + jsVer;
   });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
