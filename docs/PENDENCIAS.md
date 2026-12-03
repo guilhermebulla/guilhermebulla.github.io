@@ -5,62 +5,37 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 02/12/2026 · código `81f7097` · app.css v50 · fila.js v7
+Última revisão: 02/12/2026 · código `936b5002` · app.css v51 · fila.js v7
 
 ## Fila ativa
 
-### 1. Fase 3, item 3.7 — fita "VOCÊ" no pedido que virou apoio
-O convidado pede uma música que já está na fila. O pedido dele vira apoio e a
-música é a mesma. No aparelho dele, o card precisa mostrar a fita "VOCÊ" — sem
-o tinte dourado, porque o card é de outra pessoa.
+### 1. Pedido órfão na virada — confirmar em dois aparelhos
+A contenção está no código desde `936b5002`: trava de show vazio, número do show
+encerrado fixado antes do `await` e `arquivarSobras()` em duas passadas,
+imediata e 8 s depois. Falta provar em aparelho.
 
-Cobre dois casos:
-- O card existe na fila e o convidado apoia → a fita aparece.
-- O convidado limpa os dados do site → a fita some, o apoio permanece. Aceito.
+**Concluído quando:** com a rede em Slow 3G, o aparelho B pede durante o
+encerramento e o pedido termina em um de dois estados visíveis — `show` N+1 na
+fila nova, ou arquivado como `encerrada` pela varredura. Nunca `status: 'fila'`
+com `show` N e `arquivado: false`. Repetir três vezes: é bug de janela, e uma
+rodada limpa não prova nada.
 
-O mecanismo existe: `bullaJuntas` no localStorage, escrito por `marcarJunta()` e
-lido por `lerJuntas()` no snapshot de `show/atual`. O que falta é a fita
-aparecer de forma confiável no card, no aparelho do convidado. Ver
-`ARQUITETURA.md` §5.6 e §5.7.
-
-**Concluído quando:** dois aparelhos reais, um pedindo e o outro apoiando, com
-print mostrando a fita no aparelho de quem apoiou.
-
-### 2. Fase 4 — encerrar show em laboratório
-Testar `encerrarShow()` com fila cheia e com músicas já concluídas.
-
-**Concluído quando:**
-- O índice em `show/{numero}` aparece no acordeão de "Shows anteriores", com
-  data e a fração "X de Y" corretas.
-- O `titulo` do show encerrado foi gravado.
-- `show/atual` avançou para N+1.
-- O filtro da mesa foi limpo e o × voltou desabilitado.
-- Repetir a operação depois de falha simulada não duplica nem apaga nada.
-
-### 3. Arquivamento em show real
-O arquivamento nunca rodou fora do laboratório. Antes do próximo show que use o
-app, encerrar um show com fila real. É a pendência de maior risco do projeto: se
-falhar no palco, o músico fica sem saída pela interface.
-
-**Concluído quando:** um show real encerrado, com o show seguinte recebendo os
-primeiros pedidos.
-
-### 4. Cabeçalho no iOS com o teclado aberto
+### 2. Cabeçalho no iOS com o teclado aberto
 O cabeçalho desaparece quando o teclado abre no iPhone. A hipótese do
 `backdrop-filter` já caiu; a causa apontada é a viewport visual do WebKit.
-Testar em Android antes de escrever CSS novo, para saber se o problema é do iOS
-ou do layout.
+A linha extra abaixo do logo no encolhido da mesa era outro defeito, corrigido
+em v51. Testar em Android antes de escrever CSS novo, para saber se o problema
+é do iOS ou do layout.
 
 **Concluído quando:** comportamento descrito nos dois sistemas, com print de
 cada um.
 
-### 5. Evidência de build do app.css v50
-Existem prints de rodapé com v42 e v49. Falta o print com **v50**, o arquivo
-pós-dieta de comentários. Sem ele não há prova de que o arquivo novo chegou ao
-aparelho.
+### 3. Nome longo no botão de show aberto
+O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. Falta
+ver um nome de 30 a 40 caracteres em tela real.
 
-**Concluído quando:** print do rodapé de qualquer uma das duas telas mostrando
-`app.css v50`, com a linha do rodapé visível.
+**Concluído quando:** print da mesa com um show aberto, nome longo, mostrando o
+nome inteiro e a fração "X de Y" alinhada no teto do botão.
 
 ## Decisões pendentes do dono
 
@@ -85,6 +60,14 @@ aparelho.
 - Swipe no card (padrão Mail): só depois da Fase 3, e revelando ação, nunca
   apagando direto.
 - Tolerância a erro de digitação na busca: fora por enquanto.
+- Arquivamento em show real: **deixou de ser risco de palco**. O dono encerra o
+  show fora do palco, com a fila fria. A operação foi validada em laboratório em
+  02/12/2026 (fila mista, índice com data e "X de Y", filtro limpo). Não volta
+  como pendência.
+- Encerrar show vazio é recusado pela interface. A trava existe para impedir que
+  um retry encerre o show seguinte, que já está vazio por definição. Consequência
+  aceita: uma noite sem nenhum pedido não fecha pela tela. Saída de emergência:
+  criar um pedido de teste e encerrar.
 
 ## Como manter este arquivo
 

@@ -100,6 +100,49 @@ real estava correto.
 → Origem da regra: leitura com entidade decodificada não serve de base para um
 ANTES. Releia no repo ou peça o `.txt`.
 
+### A14 · 02/12/2026 — a fita "VOCÊ" dependia da ordem de dois snapshots
+`marcarJunta()` gravava em `localStorage` e atualizava o `Set`, mas não
+re-renderizava. A fita só aparecia se o snapshot de `apoios` chegasse *depois*
+daquela escrita; chegando antes, o card renderizava sem `juntas` e nada mais o
+atualizava. Falha intermitente — do tipo que passa no teste e falha no show.
+O simétrico estava no mesmo lugar: retirar o apoio pelo coração apagava
+`apoios/{chave}` e deixava o id em `bullaJuntas`, e o card seguia dizendo "VOCÊ"
+numa música que a pessoa não apoiava mais.
+→ Origem da regra: efeito visual que depende da ordem de chegada de dois
+snapshots renderiza no ponto da escrita, não no snapshot. E toda escrita em
+`bullaJuntas` tem par: `marcarJunta()` e `desmarcarJunta()`.
+
+### A15 · 02/12/2026 — uma linha a mais no cabeçalho encolhido da mesa
+A tagline da mesa é `inline-flex`. O encolhido zerava `max-height` e escondia com
+`overflow: hidden`, mas zerar altura não tira o elemento do fluxo: o parágrafo
+continuava gerando uma linha com a altura do strut herdado, e o cabeçalho da
+mesa ficava ~19px mais alto que o do convidado — que resolve o mesmo elemento
+com `position: absolute` no `.nome-slot` e `display: none` na tagline.
+→ Origem da regra: estado que muda o display do pai declara o display do filho.
+Zerar altura não é sair do fluxo. Corrigido em v51.
+
+### A16 · 02/12/2026 — o toast e o índice falavam do show errado
+`encerrarShow()` lia `showAtual`, arquivava, gravava `show/{numero}` e só então
+avançava `show/atual`. Entre os `await`, o snapshot de `show/atual` chegava e
+`showAtual` já valia N+1: o toast anunciava "Show N+1 encerrado" logo depois de
+encerrar N. Rede rápida escondia o bug.
+→ Origem da regra: operação longa fixa o número numa const antes do primeiro
+`await`. Ler estado global depois de um `await` é aposta.
+
+### A17 · 02/12/2026 — pedido órfão na virada do show
+Quem pedisse entre a leitura de `encerrarShow()` e o avanço de `show/atual`
+gravava `show: N`, `status: 'fila'`, `arquivado: false`. As duas telas filtram
+pelo show atual, já N+1: o pedido sumia das duas — e nunca era arquivado, porque
+o lote já tinha passado. O convidado achava que tinha pedido.
+Contenção em `936b5002`: trava de show vazio, `showEncerrado` fixado antes do
+`await` e `arquivarSobras()` em duas passadas. Limite conhecido: quem pedir
+depois da segunda passada continua órfão. Resolver de fato exigiria o create do
+convidado dentro de uma transação que releia `show/atual` — uma ida extra ao
+servidor no gesto mais importante do app. Não fazer.
+→ Origem da regra: contador global que avança não se confere só no cliente que o
+avança. E operação de avanço precisa de trava para o caso vazio, senão o retry
+destrói o estado seguinte.
+
 ## Parte 2 — Cronologia do projeto
 
 | Data | Marco |
@@ -111,6 +154,10 @@ ANTES. Releia no repo ou peça o `.txt`.
 | 01/12/2026 | `.txt` da base removidos da árvore (commit 1177536); histórico do Git não reescrito |
 | 02/12/2026 | Dieta de comentários do `app.css` (50.984 → 43.230 B); versão vai a v50 |
 | 02/12/2026 | Documentação reorganizada: `README.md`, `AGENTS.md`, e `docs/` com PENDENCIAS, DADOS, OPERACAO, HISTORICO, ESTILO |
+| 02/12/2026 | Fase 3 fechada: fita "VOCÊ" no pedido que virou apoio, validada em dois aparelhos reais |
+| 02/12/2026 | Fase 4 fechada em laboratório: encerramento com fila mista, índice com data e "X de Y", filtro limpo |
+| 02/12/2026 | `app.css` v51: nome do show no acordeão, botão cresce quando aberto, tagline da mesa fora do fluxo no encolhido |
+| 02/12/2026 | `mesa.html`: trava de show vazio, `showEncerrado` antes do `await` e `arquivarSobras()` em duas passadas |
 
 ## Como manter
 

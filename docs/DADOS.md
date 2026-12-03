@@ -5,7 +5,7 @@ quem pode escrever e quais índices existem.
 NÃO contém: o porquê das regras de negócio (`ARQUITETURA.md` §8), comandos de
 console (`OPERACAO.md`), nem ordem de trabalho (`PENDENCIAS.md`).
 
-Última revisão: 02/12/2026 · código `2fc07ec`
+Última revisão: 02/12/2026 · código `936b5002`
 
 ## 1. Projeto e região
 
@@ -100,8 +100,11 @@ Por isso a marca "este pedido meu virou apoio" vive em `localStorage`, na chave
 { "<show>": ["idPedido", "..."] }
 ```
 
-Lida por `lerJuntas()` no snapshot de `show/atual`, escrita por
-`marcarJunta()`. Custo aceito: limpar dados do site apaga a fita, não o apoio.
+Lida por `lerJuntas()` no snapshot de `show/atual`, escrita por `marcarJunta()`
+e apagada por `desmarcarJunta()` quando o convidado retira o apoio pelo coração.
+As duas escritas renderizam na hora: a fita não pode depender da ordem de
+chegada do snapshot de `apoios` (`HISTORICO.md` A14).
+Custo aceito: limpar dados do site apaga a fita, não o apoio.
 
 ## 4. Coleção `show`
 
