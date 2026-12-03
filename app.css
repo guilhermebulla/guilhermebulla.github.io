@@ -90,7 +90,10 @@ body {
     pointer-events: none;
 }
 .app-header .hero-tag { display: none; }
-.app-header .logo { font-size: var(--fs-xl); }
+/* A marca estava no mesmo tamanho do h2 (--fs-xl nos dois): marca e título de
+   seção liam no mesmo nível. O topo da escala é da marca. O encolhido continua
+   em --fs-md, então a faixa de 28px não muda. */
+.app-header .logo { font-size: var(--fs-2xl); }
 /* Único bloco da tagline. inline-flex porque ela abriga o lápis de renomear. */
 .app-header .tagline {
     display: inline-flex;
@@ -457,10 +460,6 @@ footer {
 .musica.eu .me-tag,
 .musica.junta .me-tag {
     position: absolute;
-    top: 11px;
-    left: -40px;
-    width: 112px;
-    padding: 3px 0;
     background: var(--gold);
     border: 0;
     border-radius: 0;
@@ -472,9 +471,9 @@ footer {
     text-align: center;
     white-space: nowrap;
     writing-mode: horizontal-tb;
-    /* Fita de .55rem: sem o trim, o leading do glifo desalinha o texto dentro
-       dos 3px de padding vertical. */
-    text-box: trim-both cap alphabetic;
+    /* Sem text-box aqui: o trim cortava o line box de 11,1px para ~6,7px e a
+       faixa emagrecia 26%, ficando desproporcional ao texto. O padding vertical
+       é que define a espessura. */
     transform: rotate(-45deg);
     transform-origin: center;
     pointer-events: none;
@@ -544,10 +543,6 @@ h2 .contagem {
    e sobrescrevia cor e tamanho. Mesma armadilha do span.apoio-count. */
 span.agora-tag {
     position: absolute;
-    top: 11px;
-    left: -40px;
-    width: 112px;
-    padding: 3px 0;
     background: var(--gold);
     border: 0;
     border-radius: 0;
