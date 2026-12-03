@@ -48,8 +48,9 @@ ser sobrescrito por camada de menor prioridade; (c) `header { position: fixed }`
 genérico, que o app precisa derrubar com `position: sticky` — só funciona por
 ordem de carregamento.
 
-RESTRIÇÃO: `base.css` tem 11.583 B, a ~700 B do limiar de truncamento da leitura
-por URL. A revisão tem de ser líquida-neutra ou reduzir bytes. Não é
+RESTRIÇÃO: `base.css` tem ~11.890 B desde 03/12/2026 (a escala tipográfica da
+D54 consumiu 306 B dos ~700 B de folga), a ~390 B do limiar de truncamento da
+leitura por URL. A revisão tem de ser líquida-neutra ou **reduzir** bytes. Não é
 preferência: acima do limiar o arquivo de fundação deixa de ser legível pinado.
 
 **Concluído quando:** `@layer` declarado na primeira linha, reset restrito a

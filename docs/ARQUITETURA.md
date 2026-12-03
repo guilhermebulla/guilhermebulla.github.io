@@ -500,8 +500,8 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D15 | "Já rolaram" é público, com nomes. Coração sem texto, estado em `aria-pressed`. | §5.9 |
 | D16 | Fita diagonal "Now" no card 1. "Próxima" foi testado e revertido. | §6.4 |
 | D17 | Lixeira na linha de ação. O canto superior direito é do expandir. | §6.4 |
-| D18 | Cards compactos da linha 2 em diante, com chevron permanente, 3 linhas truncadas. | §6.4 |
-| D19 | Coluna da direita do card tintada de dourado 5%, com divisória. | §6.4 |
+| D18 | Cards compactos da linha 2 em diante, com chevron permanente, 3 linhas truncadas. **Reaberta em 03/12/2026** só para a escala tipográfica (D54): o card compacto cresceu ~3px e a altura igual entre cards se mantém. Desenho inalterado. | §6.4 |
+| D19 | Coluna da direita do card tintada de dourado 5%, com divisória. **Reaberta em 03/12/2026** só para a escala tipográfica (D54): `.ver-apoios` e `.apoio-mini` passam a token, a tinta e a divisória não mudam. | §6.4 |
 | D20 | Chip mostra o primeiro nome; o completo em title e aria-label. | §5.1 |
 | D21 | Tagline "Peça a sua" só com nome confirmado, filha do `.nome-slot`. | §5.1 |
 | D22 | Busca oculta sem nome. Canal único em `#resultado-status`. | §5.3 |
@@ -536,7 +536,7 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D51 | Encerrar show vazio é recusado pela interface, para impedir que o retry encerre o show seguinte. Noite sem pedidos não fecha pela tela. | §6.9 |
 | D52 | A virada do show tem contenção em duas varreduras (`arquivarSobras`) em vez de transação no create do convidado. O custo de rede no gesto de pedir vale mais que o resíduo. | §6.9 |
 | D53 | Toda sobra arquivada pela varredura é informada em toast com o número. Operação silenciosa esconde o próprio furo. | §6.9 |
-| D54 | Escala tipográfica de oito degraus, razão 1.2, base 1rem, com piso de 12px na mesa e 16px em campo. Aplicação pendente: alcança D18/D19. | `ESTILO.md` §2.1 |
+| D54 | Escala tipográfica de sete degraus em token (`--fs-*` no `base.css`), razão 1.2, base 1rem, com piso de 12px na mesa e 16px em campo. **Aplicada em 03/12/2026** (`app.css` v56). | `ESTILO.md` §2.1 |
 
 ## 9. Seções migradas
 

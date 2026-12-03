@@ -120,9 +120,21 @@ produto. 1.618 leva 16px a 25,9px e depois a 41,9px — dois degraus e o layout 
 640px acabou. Razão grande serve a título grande; UI pequena pede razão pequena.
 Nenhuma razão garante "vibe": garante coerência.
 
-**Estado:** decidida, não aplicada. A conversão mexe em ~40 declarações e alcança
-o card da fila, que é decisão fechada (D18, D19). Rodada própria, com print antes
-e depois.
+**Estado:** decidida e aplicada em 03/12/2026 (`app.css` v56). Os degraus são
+tokens em `base.css`: `--fs-xs` · `--fs-micro` · `--fs-sm` · `--fs-md` ·
+`--fs-lg` · `--fs-xl` · `--fs-2xl`. D18/D19 foram reabertas pelo dono para a
+conversão alcançar o card da fila; nenhuma das duas mudou de desenho — a altura
+igual dos cards compactos se mantém porque todos os tamanhos foram juntos.
+
+Duas exceções vivas, ambas fora da razão:
+- `#busca-fila` e `.busca-fila` em `16px` literal, não token. É piso funcional
+  do Safari iOS (§2, `AGENTS.md` §11). Tokenizar convidaria alguém a mexer na
+  razão e reintroduzir o zoom automático.
+- `--fs-micro` (.75rem) é o piso de 12px, não o degrau −2 da razão (.694rem =
+  11,1px).
+
+Qualquer tamanho novo usa um destes tokens. Valor em `rem` solto volta a abrir
+a lista que esta decisão fechou.
 
 ## 3. Espaçamento
 
