@@ -233,6 +233,10 @@ h2 {
        última linha com uma palavra só, o caso que o balance do h2 não cobre. */
     text-wrap: pretty;
 }
+/* Vazio, o parágrafo tem altura 0 mas continua somando 24px de margem. Como
+   vazio é o estado normal da tela (antes de digitar), isso virava um vão
+   permanente entre a busca e a fila. Mesmo padrão do .contador-pedidos:empty. */
+.sub:empty { display: none; }
 /* ===== FORMULÁRIOS ===== */
 input {
     width: 100%;
@@ -1113,15 +1117,19 @@ input:disabled {
    o contador cairia na coluna 1. */
 .nome-slot > .nome-lado {
     grid-column: 3;
-    /* Mesmo raciocínio do .tagline, espelhado: × e contador centralizados entre
-       a pílula e a borda direita. As duas colunas continuam em 1fr, então o chip
-       segue no eixo do logo — só a posição DENTRO da coluna muda. */
-    justify-self: center;
-    display: inline-flex;
+    /* Duas peças, dois donos. O × age sobre o nome: fica encostado na pílula.
+       O contador é estado da tela: centraliza no espaço que sobra. Centrar o
+       grupo inteiro afastava o × do nome em ~96px e quebrava o vínculo. */
+    justify-self: stretch;
+    display: flex;
     align-items: center;
     gap: 6px;
     min-width: 0;
 }
+/* margin-inline:auto sobre o último item distribui o vão restante em partes
+   iguais dos dois lados. No encolhido não há vão (o grupo shrink-to-fit), então
+   nada muda ali. */
+.nome-slot > .nome-lado .contador-pedidos { margin-inline: auto; }
 .nome-slot > .nome-inline {
     grid-column: 1 / -1;
     justify-self: center;
@@ -1234,6 +1242,20 @@ input:disabled {
     background: rgba(15, 15, 15, 0.97);
 }
 .app-header.encolhido .logo { font-size: var(--fs-md); }
+/* A linha do nome muda de posicionamento por layout: no expandido é a segunda
+   linha da grade, abaixo da marca; no encolhido é absoluta, na faixa de 28px.
+   Layout não interpola: a pílula salta para a esquerda no primeiro frame, com a
+   marca ainda grande, e as duas se sobrepõem durante todo o encolhimento.
+   Solução: não mostrar a linha durante a troca. Ela dissolve, o layout assenta,
+   ela volta no lugar novo. Na expansão não há sobreposição (a linha vive abaixo
+   da marca), então a animação existe só no encolhido. prefers-reduced-motion
+   zera a animação pelo bloco global e o resultado é o comportamento de hoje. */
+.app-header .nome-slot { transition: opacity .1s ease; }
+.app-header.encolhido .nome-slot { animation: nomeAssenta .2s .16s both; }
+@keyframes nomeAssenta {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
 .app-header.encolhido .tagline {
     max-height: 0;
     opacity: 0;
@@ -1380,6 +1402,10 @@ body.tem-pos .toast { bottom: 84px; }
     margin: 28px 0 12px;
 }
 .fila-cabecalho-topo h2 { margin: 0; }
+/* Os 28px do título existem para separar dois blocos de conteúdo. Entre um
+   campo de busca e um título, eles leem como buraco. A regra vale só com
+   #resultado vazio — o estado normal, antes de digitar. */
+#resultado:empty + .fila-cabecalho .fila-cabecalho-topo { margin-top: 16px; }
 .info-btn {
     /* Âncora do popover da ajuda: o "?" é o ponto de referência. */
     anchor-name: --ajuda-fila;
@@ -1671,4 +1697,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v59; }
+:root { --build-app-css: v60; }
