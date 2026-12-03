@@ -5,20 +5,21 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 02/12/2026 · código `936b5002` · app.css v51 · fila.js v7
+Última revisão: 02/12/2026 · código `{SHA do commit do mesa.html}` · app.css v51 · fila.js v7
 
 ## Fila ativa
 
 ### 1. Pedido órfão na virada — confirmar em dois aparelhos
 A contenção está no código desde `936b5002`: trava de show vazio, número do show
 encerrado fixado antes do `await` e `arquivarSobras()` em duas passadas,
-imediata e 8 s depois. Falta provar em aparelho.
+imediata e 8 s depois. A varredura devolve quantas sobras pegou e a mesa informa
+o número em toast — sem isso o órfão some em silêncio. Falta provar em aparelho.
 
 **Concluído quando:** com a rede em Slow 3G, o aparelho B pede durante o
 encerramento e o pedido termina em um de dois estados visíveis — `show` N+1 na
-fila nova, ou arquivado como `encerrada` pela varredura. Nunca `status: 'fila'`
-com `show` N e `arquivado: false`. Repetir três vezes: é bug de janela, e uma
-rodada limpa não prova nada.
+fila nova, ou arquivado como `encerrada` pela varredura, com o toast dizendo
+quantos. Nunca `status: 'fila'` com `show` N e `arquivado: false`. Repetir três
+vezes: é bug de janela, e uma rodada limpa não prova nada.
 
 ### 2. Cabeçalho no iOS com o teclado aberto
 O cabeçalho desaparece quando o teclado abre no iPhone. A hipótese do

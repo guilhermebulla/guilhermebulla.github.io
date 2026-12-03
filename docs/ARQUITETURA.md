@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 02/12/2026 · código `806452a` · app.css v50 · fila.js v7
+Última revisão: 02/12/2026 · código `{SHA do commit do mesa.html}` · app.css v51 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
@@ -132,8 +132,12 @@ ocultação da tagline.
   preto sobre `#0f0f0f` é inerte) e preta 97% (dissolve o conteúdo no
   encolhido). `.app-header::after`: fio de 1px com gradiente lateral.
 - **Encolhido** (`scrollY > 8`): `rgba(15,15,15,.97)`, `padding: 4px`, logo
-  1.05rem, tagline em `max-height: 0`. **28px é a altura desse estado e é o
-  mesmo número do `top` do filtro sticky: se um mudar, mude os dois.**
+  1.05rem, tagline em `max-height: 0` **e `display: none`**. O `display: none`
+  não é redundância: `inline-flex` continua inline-level com altura zerada, e o
+  parágrafo gera uma linha de strut mesmo sem conteúdo. Era a linha extra abaixo
+  do logo na mesa (`HISTORICO.md` A15), corrigida em v51.
+  **28px é a altura desse estado e é o mesmo número do `top` do filtro sticky:
+  se um mudar, mude os dois.**
 - `atualizarCabecalho()` roda no `scroll` **e** no `load`. Sem a chamada no
   load, a restauração de rolagem abre a página já rolada e o cabeçalho nasce
   transparente sobre os cards.
@@ -144,7 +148,7 @@ ocultação da tagline.
 
 - `app.css` e `fila.js` carregam **sem** parâmetro de versão. Não reintroduza
   `?v=N`.
-- Versão declarada uma vez por arquivo: `--build-app-css` no CSS (v50),
+- Versão declarada uma vez por arquivo: `--build-app-css` no CSS (v51),
   `BullaFila.versao` no JS (v7).
 - Não existe bust para `.html`. O Pages serve HTML com cache curto.
 - O rodapé das duas telas lê `document.lastModified`, `--build-app-css` e
@@ -243,8 +247,12 @@ No card do **próprio** pedido o coração é leitura (`span.apoio-count`);
 a Rule de create de apoios não aceita campo novo (`DADOS.md` §3.1).
 
 `bullaJuntas` = `{ "<show>": ["idPedido", ...] }`. Lida por `lerJuntas()` no
-snapshot de `show/atual`, escrita por `marcarJunta()`. Custo aceito: limpar dados
-do site apaga a fita, não o apoio.
+snapshot de `show/atual`, escrita por `marcarJunta()` e apagada por
+`desmarcarJunta()` quando o convidado retira o apoio pelo coração.
+**As duas escritas renderizam na hora.** A fita não pode depender da ordem de
+chegada do snapshot de `apoios`: chegando antes, o card renderiza sem `juntas` e
+nada mais o atualiza (`HISTORICO.md` A14).
+Custo aceito: limpar dados do site apaga a fita, não o apoio.
 
 ### 5.7 Fila pública
 
@@ -401,24 +409,35 @@ existe no Safari iOS e som depende de gesto prévio.
 Fecha no Cancelar, no Esc, no toque no fundo (só no alvo exato) e no Enter.
 
 ### 6.9 Encerrar o show
-
 `encerrarShow(tituloNovo)`: guarda `arquivando`, desabilita o botão, rótulo
 "Encerrando…".
-
-Arquiva pedidos e apoios em lotes de até 450. Apoios recebem
+**Trava de show vazio:** `pedidos.empty` recusa a operação com toast e `return`
+(que cai no `finally`). Existe por dois motivos: um retry depois de `show/atual`
+já ter avançado encerraria o show SEGUINTE, vazio, sem desfazer pelas Rules; e
+evita índice "0 de 0" no acordeão. Consequência aceita: noite sem nenhum pedido
+não fecha pela tela.
+Arquiva pedidos e apoios em lotes de até 450 (`arquivarEmLotes`). Apoios recebem
 `{ arquivado: true }`; pedidos em fila recebem `{ arquivado: true, status:
 'encerrada' }`; tocadas e puladas recebem só `{ arquivado: true }`. O filtro
 `arquivado !== true` torna a operação **idempotente**.
-
 Depois grava `show/{numero}` com `{ numero, concluidas, pedidos, encerradoEm,
-titulo: showTitulo }` e avança `show/atual` com `{ numero: N+1, titulo:
-tituloNovo || '' }`.
-
+titulo: showTitulo }` — best-effort, dentro de `try` próprio.
+**`showEncerrado` é fixado numa const ANTES do `await` de `show/atual`.** Ler o
+global depois do `await` fazia índice e toast falarem do show N+1 (`HISTORICO`
+A16). O avanço grava `{ numero: showEncerrado + 1, titulo: tituloNovo || '' }`.
+**`arquivarSobras(numero)` roda duas vezes**: `await` imediato e `setTimeout` de
+8 s. Pega o pedido criado entre a leitura inicial e o avanço — ele nasceria com
+`show: N`, `status: 'fila'` e `arquivado: false`, invisível nas duas telas e
+nunca arquivado (`HISTORICO` A17). A função devolve quantas sobras pegou, e esse
+número entra no toast de encerramento; sobra no segundo passe gera toast próprio
+de aviso. Limite conhecido: quem pedir depois da segunda passada continua órfão.
+Não se resolve com transação no create do convidado — custa ida extra ao
+servidor no gesto mais importante do app.
 Depois limpa `expandidos`, reseta `histMostrando` para 10, zera `filtroFila`,
 limpa o input, aplica `btn-busca-limpar.disabled = true` e chama
 `abrirFiltro(false)`.
-
 Falha: toast que declara a parcialidade e manda repetir. Repetir é seguro.
+
 
 ### 6.10 Já rolaram e Shows anteriores
 
@@ -428,8 +447,14 @@ fila" abaixo. Teto de 10, "Ver mais" 10 em 10.
 "Shows anteriores": acordeão de dois níveis. O **próprio h2** é o botão-controle
 (`#btn-shows-anteriores`, `.secao-toggle`) com chevron que inverte por
 `aria-expanded`. Cada show é um `.show-btn` com data (dd/mm/aaaa, de
-`encerradoEm`) + "(X de Y)"; sem índice, cai em "Show N". Vários setlists podem
-ficar abertos. Botão ativo é preenchido de dourado. **Não existe `#lista-show`.**
+`encerradoEm`) + " · " + nome do show + "(X de Y)". O `titulo` vem do índice:
+`encerrarShow()` sempre o gravou, e ninguém o lia até v51. `esc()` é obrigatório
+— é texto do músico entrando em `innerHTML`. Sem índice, cai em "Show N".
+**Recolhido, `.show-data` trunca com reticências. Aberto
+(`.show-btn[aria-expanded="true"]`), o botão cresce: `overflow: visible`,
+`white-space: normal`, `align-items: flex-start`, e o nome aparece inteiro.**
+Vários setlists podem ficar abertos. Botão ativo é preenchido de dourado.
+**Não existe `#lista-show`.**
 
 - Lê o índice em `show/{numero}`, decrescente; `show/atual` é ignorado por não
   ter `numero` com tipo. Sem índice, cai na varredura legada
@@ -495,6 +520,9 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D48 | Tolerância a erro de digitação na busca: fora por enquanto. | §5.3 |
 | D49 | Documento vivo não se atualiza durante correção técnica. | `../AGENTS.md` §4 |
 | D50 | Bump de versão vale para toda alteração do arquivo, inclusive comentário. | §2.3 |
+| D51 | Encerrar show vazio é recusado pela interface, para impedir que o retry encerre o show seguinte. Noite sem pedidos não fecha pela tela. | §6.9 |
+| D52 | A virada do show tem contenção em duas varreduras (`arquivarSobras`) em vez de transação no create do convidado. O custo de rede no gesto de pedir vale mais que o resíduo. | §6.9 |
+| D53 | Toda sobra arquivada pela varredura é informada em toast com o número. Operação silenciosa esconde o próprio furo. | §6.9 |
 
 ## 9. Seções migradas
 
@@ -507,5 +535,5 @@ Para quem procurar o antigo SITE.md:
 | Paleta, tipografia, espaçamento, alvos de toque, armadilhas de CSS | `ESTILO.md` |
 | Comandos de console, limpeza de dados, checklist de show real | `OPERACAO.md` |
 | Fila de trabalho, dívida técnica, decisões pendentes do dono | `PENDENCIAS.md` |
-| Incidentes A1–A13, cronologia | `HISTORICO.md` |
+| Incidentes A1–A17, cronologia | `HISTORICO.md` |
 | Limites de leitura por URL | `../AGENTS.md` §1 |
