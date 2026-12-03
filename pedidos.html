@@ -56,15 +56,16 @@
   // Nenhum dado manual: data do HTML via document.lastModified, versão do CSS via
   // --build-app-css, versão do JS via BullaFila.versao. Nada a bumpar em commit.
   window.addEventListener('load', () => {
-    const cssVer = getComputedStyle(document.documentElement)
-      .getPropertyValue('--build-app-css').trim() || 'app.css sem versão (cache?)';
+    const raiz = getComputedStyle(document.documentElement);
+    const baseVer = raiz.getPropertyValue('--build-base-css').trim() || 'base.css sem versão (cache?)';
+    const cssVer = raiz.getPropertyValue('--build-app-css').trim() || 'app.css sem versão (cache?)';
     const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
     const htmlVer = document.lastModified
       ? new Date(document.lastModified).toLocaleString('pt-BR',
           { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       : 'sem data';
     document.getElementById('build').textContent =
-      'html ' + htmlVer + ' · app.css ' + cssVer + ' · fila.js ' + jsVer;
+      'html ' + htmlVer + ' · base.css ' + baseVer + ' · app.css ' + cssVer + ' · fila.js ' + jsVer;
   });
 </script>
   <script src="fila.js"></script>

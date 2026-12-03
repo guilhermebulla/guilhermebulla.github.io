@@ -489,4 +489,12 @@ footer {
     }
 }
 
+/* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé de pedidos.html e mesa.html ===== */
+/* Mesmo mecanismo do app.css: a versão vive dentro do arquivo, porque não existe
+   ?v=N (D29) nem etapa de build. Bumpar ao alterar o base.css, inclusive
+   alteração que só mexe em comentário (AGENTS.md §8.2).
+   Sem leitor em index.html, repertorio.html e conecte-se.html: essas páginas não
+   têm rodapé de build, e token sem leitor é código morto. */
+:root { --build-base-css: v1; }
+
 /* ===== FIM BASE.CSS ===== */
