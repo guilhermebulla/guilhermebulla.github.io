@@ -90,17 +90,28 @@ body {
     pointer-events: none;
 }
 .app-header .hero-tag { display: none; }
-.app-header .logo { font-size: 1.4rem; }
+.app-header .logo { font-size: var(--fs-xl); }
 /* Único bloco da tagline. inline-flex porque ela abriga o lápis de renomear. */
 .app-header .tagline {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     margin-top: 2px;
     max-width: 100%;
     max-height: 40px;
-    transition: max-height .2s ease, opacity .2s ease, margin .2s ease;
+    /* `display` entra com allow-discrete: sem ele, trocar inline-flex ↔ none
+       corta a transição e a tagline some de estalo. O @starting-style abaixo
+       define o estado inicial do elemento que acabou de aparecer. */
+    transition:
+        max-height .2s ease,
+        opacity .2s ease,
+        margin .2s ease,
+        display .2s allow-discrete;
+}
+
+@starting-style {
+    .app-header .tagline { max-height: 0; opacity: 0; }
 }
 /* Trunca em uma linha: em duas, muda a altura do cabeçalho e o alvo do top:28px
    do filtro sticky. O lápis nunca trunca (flex:none). */
@@ -148,7 +159,7 @@ body {
 .hero-tag {
     display: inline-block;
     color: var(--gold);
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -160,7 +171,9 @@ body {
 .logo {
     font-family: 'Playfair Display', serif;
     font-weight: 700;
-    font-size: 2rem;
+    /* Sobrescrito por `.app-header .logo` nas duas telas do app: só o
+       index.html renderiza este tamanho. */
+    font-size: var(--fs-2xl);
     letter-spacing: -0.5px;
     color: var(--gold);
     line-height: 1.1;
@@ -176,7 +189,7 @@ body {
 }
 .tagline {
     color: var(--text-muted);
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
     margin-top: 4px;
     letter-spacing: 0.5px;
 }
@@ -195,8 +208,9 @@ body::before {
 /* ===== SEÇÕES ===== */
 h2 {
     font-family: 'Playfair Display', serif;
-    /* Um tamanho só servia de 320px a 640px. */
-    font-size: clamp(1.2rem, 1.1rem + 0.6vw, 1.35rem);
+    /* Um tamanho só servia de 320px a 640px. Os limites saem da escala; o
+       miolo fluido fica em rem porque vw não pertence a escala tipográfica. */
+    font-size: clamp(var(--fs-lg), 1.1rem + 0.6vw, var(--fs-xl));
     font-weight: 600;
     color: var(--gold);
     margin: 28px 0 12px;
@@ -210,7 +224,7 @@ h2 {
 .sub {
     text-align: center;
     color: var(--text-muted);
-    font-size: .9rem;
+    font-size: var(--fs-sm);
     margin-bottom: 24px;
     /* Frase de estado ("Fila indisponível agora…"), não título: pretty evita a
        última linha com uma palavra só, o caso que o balance do h2 não cobre. */
@@ -224,7 +238,7 @@ input {
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text);
-    font-size: 1rem;
+    font-size: var(--fs-md);
     margin-bottom: 12px;
 }
 input:focus {
@@ -249,7 +263,7 @@ button {
     border-radius: 8px;
     background: var(--gold);
     color: #0f0f0f;
-    font-size: 1.05rem;
+    font-size: var(--fs-md);
     font-weight: 600;
     cursor: pointer;
     min-height: 48px;
@@ -294,7 +308,7 @@ button:focus-visible {
 .musica strong, .pedido strong, .hist strong { display: block; }
 .musica span, .pedido span, .hist span {
     color: var(--text-muted);
-    font-size: .85rem;
+    font-size: var(--fs-sm);
 }
 .musica[data-idx] { cursor: pointer; }
 .musica[data-idx]:hover {
@@ -318,7 +332,7 @@ button:focus-visible {
 }
 .hist.pulada strong { color: var(--text-muted); text-decoration: line-through; }
 .vazio { text-align: center; color: var(--text-muted); padding: 24px 0; }
-.erro-pin { color: var(--danger); text-align: center; font-size: .9rem; margin-bottom: 12px; }
+.erro-pin { color: var(--danger); text-align: center; font-size: var(--fs-sm); margin-bottom: 12px; }
 /* ===== RODAPÉ — sobrescreve o do base.css: app.css carrega depois ===== */
 footer {
     background: transparent;
@@ -327,13 +341,15 @@ footer {
     margin-top: 40px;
     text-align: center;
     color: var(--text-muted);
-    font-size: .8rem;
+    font-size: var(--fs-sm);
 }
 /* Build visível: torna cache de HTML verificável a olho nu. */
 .build {
     display: block;
     margin-top: 4px;
-    font-size: .7rem;
+    /* Piso de 12px: .694rem da razão cairia a 11,1px, abaixo do mínimo
+       legível a um metro. */
+    font-size: var(--fs-micro);
     letter-spacing: .3px;
     opacity: .7;
 }
@@ -346,7 +362,7 @@ footer {
     background: var(--bg-elevated);
     border: 1px solid var(--gold);
     color: var(--text);
-    font-size: .9rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
     padding: 12px 20px;
     border-radius: 10px;
@@ -379,7 +395,7 @@ footer {
     border-radius: 100px;
     background: transparent;
     color: var(--gold);
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     transform: none;
 }
@@ -393,7 +409,7 @@ footer {
     display: block;
     text-align: left;
     padding: 14px 48px 14px 16px;
-    font-size: 1rem;
+    font-size: var(--fs-md);
     line-height: 1.5;
     max-height: 55vh;
     overflow-y: auto;
@@ -404,14 +420,14 @@ footer {
 .toast.apoiadores .toast-titulo {
     margin: 0 0 8px;
     color: var(--gold);
-    font-size: .95rem;
+    font-size: var(--fs-md);
     font-weight: 600;
     letter-spacing: .2px;
 }
 .toast.apoiadores .toast-nomes {
     margin: 0;
     color: var(--text);
-    font-size: 1.15rem;
+    font-size: var(--fs-lg);
     line-height: 1.55;
     overflow-wrap: break-word;
 }
@@ -430,7 +446,7 @@ footer {
     border-radius: 50%;
     background: transparent;
     color: var(--text-muted);
-    font-size: 1.2rem;
+    font-size: var(--fs-lg);
     line-height: 1;
     transform: none;
 }
@@ -449,7 +465,7 @@ footer {
     border: 0;
     border-radius: 0;
     color: #0f0f0f;
-    font-size: .55rem;
+    font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: .6px;
     line-height: 1.2;
@@ -466,7 +482,7 @@ footer {
 /* ===== CONTADOR DAS SEÇÕES ===== */
 h2 .contagem {
     font-family: 'Inter', sans-serif;
-    font-size: .85rem;
+    font-size: var(--fs-sm);
     font-weight: 400;
     color: var(--text-muted);
 }
@@ -483,8 +499,8 @@ h2 .contagem {
 }
 .hist-info { flex: 1; min-width: 0; }
 .hist-lado { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.hist .hora { float: none; font-size: .75rem; }
-.hist-lado button { width: auto; min-height: 32px; padding: 4px 8px; font-size: .75rem; }
+.hist .hora { float: none; font-size: var(--fs-micro); }
+.hist-lado button { width: auto; min-height: 32px; padding: 4px 8px; font-size: var(--fs-micro); }
 @media (prefers-reduced-motion: reduce) {
     *, *::before {
         animation-duration: 0.01ms !important;
@@ -501,7 +517,7 @@ h2 .contagem {
     border: 1px solid var(--gold);
     border-radius: 50%;
     color: var(--gold);
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     margin-right: 10px;
     flex-shrink: 0;
@@ -536,7 +552,7 @@ span.agora-tag {
     border: 0;
     border-radius: 0;
     color: #141414;
-    font-size: .55rem;
+    font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: .6px;
     line-height: 1.2;
@@ -547,11 +563,11 @@ span.agora-tag {
     transform-origin: center;
     pointer-events: none;
 }
-.pedido.agora .q-info > strong { font-size: 1.15rem; }
+.pedido.agora .q-info > strong { font-size: var(--fs-lg); }
 /* Sobre o dourado suave o cinza do --text-muted lava: a linha secundária sobe
    para --text. O solicitante continua dourado e é o destaque. */
-.pedido.agora .q-info > span { font-size: .95rem; color: var(--text); }
-.pedido.agora .solicitante { font-size: 1rem; }
+.pedido.agora .q-info > span { font-size: var(--fs-md); color: var(--text); }
+.pedido.agora .solicitante { font-size: var(--fs-md); }
 .solicitante { color: var(--gold); font-weight: 600; font-style: normal; }
 .pedido .q-col {
     display: flex;
@@ -569,7 +585,7 @@ span.agora-tag {
     width: 32px;
     height: 32px;
     margin-right: 0;
-    font-size: 1rem;
+    font-size: var(--fs-md);
     font-weight: 700;
 }
 .pedido.agora .q-col .num {
@@ -586,7 +602,7 @@ span.agora-tag {
     border-radius: 8px;
     background: transparent;
     color: var(--text-muted);
-    font-size: 1rem;
+    font-size: var(--fs-md);
     line-height: 1;
     transform: none;
 }
@@ -624,8 +640,8 @@ span.agora-tag {
     padding-top: 8px;
 }
 /* .agora e .compacto têm regras próprias e vencem por especificidade/ordem. */
-.pedido .q-info > strong { font-size: 1.05rem; }
-.pedido .q-info > span { font-size: .9rem; }
+.pedido .q-info > strong { font-size: var(--fs-md); }
+.pedido .q-info > span { font-size: var(--fs-sm); }
 /* Tocada é a ação primária: mais larga que Pular, no mesmo eixo. */
 .pedido .acoes > button[data-op="tocada"] { flex: 1.4; }
 .pedido .acoes > button:hover { transform: none; }
@@ -713,13 +729,13 @@ span.agora-tag {
     margin: 0 0 8px;
     color: var(--text);
     font-family: 'Playfair Display', serif;
-    font-size: 1.15rem;
+    font-size: var(--fs-lg);
     font-weight: 600;
 }
 .modal-nota {
     margin: 0 0 16px;
     color: var(--text-muted);
-    font-size: .85rem;
+    font-size: var(--fs-sm);
     line-height: 1.45;
 }
 .modal-caixa input { margin-bottom: 16px; }
@@ -769,6 +785,9 @@ span.agora-tag {
 .busca-fila {
     margin: 0;
     padding: 10px 14px;
+    /* Fora da escala de propósito: 16px é piso funcional do Safari iOS, não
+       escolha estética. Coincide com --fs-md, mas não pode virar token —
+       alguém trocaria a razão e reintroduziria o zoom automático. */
     font-size: 16px;
 }
 /* × FORA do input, com 44px: um × dentro do campo fica com 20px e o dedo no
@@ -787,7 +806,7 @@ span.agora-tag {
     border-radius: 50%;
     background: transparent;
     color: var(--text-muted);
-    font-size: 1.35rem;
+    font-size: var(--fs-xl);
     font-weight: 400;
     line-height: 1;
     transform: none;
@@ -805,7 +824,7 @@ span.agora-tag {
 /* Vazio, :empty o retira do fluxo: sem isso reservava altura em toda tela sem
    nome. */
 .contador-pedidos {
-    font-size: .75rem;
+    font-size: var(--fs-micro);
     color: var(--text-muted);
     margin: 0;
     white-space: nowrap;
@@ -858,7 +877,7 @@ span.agora-tag {
     display: block;
     max-width: 28vw;
     color: var(--text);
-    font-size: .85rem;
+    font-size: var(--fs-sm);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -869,7 +888,7 @@ span.agora-tag {
     min-height: 44px;
     padding: 6px 12px;
     margin-top: 8px;
-    font-size: .9rem;
+    font-size: var(--fs-sm);
     background: transparent;
     color: var(--gold);
     border: 1px solid var(--gold);
@@ -903,7 +922,7 @@ span.apoio-count {
     border: 1px solid var(--border);
     border-radius: 8px;
     color: var(--gold);
-    font-size: .9rem;
+    font-size: var(--fs-sm);
     line-height: 1;
 }
 /* ===== CAMPO DESABILITADO ===== */
@@ -937,7 +956,7 @@ input:disabled {
     min-height: 44px;
     padding: 0;
     margin: 0;
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     background: transparent;
     color: var(--gold);
     border: 1px solid var(--gold);
@@ -983,7 +1002,7 @@ input:disabled {
     border: 1px solid var(--border);
     border-radius: 8px;
     color: var(--gold);
-    font-size: .75rem;
+    font-size: var(--fs-micro);
     line-height: 1.5;
     text-align: center;
     white-space: nowrap;
@@ -1003,7 +1022,7 @@ input:disabled {
 .pedido.compacto .q-col .num {
     width: 28px;
     height: 28px;
-    font-size: .85rem;
+    font-size: var(--fs-sm);
 }
 /* Três linhas fixas: música, artista, quem pediu + apoios. Altura igual para
    todos porque cada linha trunca em vez de quebrar. line-height 1.5 evita que o
@@ -1015,8 +1034,8 @@ input:disabled {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.pedido.compacto .q-info > strong { font-size: .95rem; }
-.pedido.compacto .q-info > span { font-size: .8rem; line-height: 1.5; }
+.pedido.compacto .q-info > strong { font-size: var(--fs-md); }
+.pedido.compacto .q-info > span { font-size: var(--fs-sm); line-height: 1.5; }
 .pedido.compacto .acoes { display: none; }
 /* Expansão: botão real de 44x44, sempre no mesmo lugar. aria-expanded vive no
    botão, não no card — é ele que a leitora de tela anuncia. */
@@ -1105,7 +1124,7 @@ input:disabled {
     border-radius: 50%;
     background: transparent;
     color: var(--text-muted);
-    font-size: 1.1rem;
+    font-size: var(--fs-md);
     line-height: 1;
     transform: none;
 }
@@ -1131,7 +1150,7 @@ input:disabled {
     color: var(--gold);
     border: 1px solid var(--gold);
     border-radius: 100px;
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     line-height: 24px;
     text-align: center;
@@ -1151,7 +1170,7 @@ input:disabled {
     margin-bottom: 0;
     padding: 10px 48px 10px 16px;
     border-radius: 100px;
-    font-size: .9rem;
+    font-size: var(--fs-sm);
     /* Sem field-sizing aqui: `input { width: 100% }` vence, e a declaração
        ficaria inerte. Fazer funcionar exigiria width:auto, que muda a pílula
        de largura fixa do cabeçalho validado — o ganho não paga o risco. */
@@ -1171,7 +1190,7 @@ input:disabled {
     border-radius: 50%;
     background: var(--gold);
     color: #0f0f0f;
-    font-size: 1rem;
+    font-size: var(--fs-md);
     font-weight: 700;
     line-height: 1;
 }
@@ -1184,7 +1203,7 @@ input:disabled {
     /* Aqui o fundo é obrigatório: fila, cards e títulos passam por baixo. */
     background: rgba(15, 15, 15, 0.97);
 }
-.app-header.encolhido .logo { font-size: 1.05rem; }
+.app-header.encolhido .logo { font-size: var(--fs-md); }
 .app-header.encolhido .tagline {
     max-height: 0;
     opacity: 0;
@@ -1221,7 +1240,7 @@ input:disabled {
 }
 .app-header.encolhido .nome-slot .contador-pedidos {
     flex: none;
-    font-size: .7rem;
+    font-size: var(--fs-micro);
 }
 /* display:inline do estado .pronto vence max-height:0: aqui precisa de none. */
 .app-header.encolhido .nome-slot .tagline { display: none; }
@@ -1245,7 +1264,7 @@ input:disabled {
     border-radius: 0;
     background: var(--bg-elevated);
     color: var(--text);
-    font-size: .9rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
     text-align: left;
     box-shadow: 0 -4px 16px rgba(0, 0, 0, .5);
@@ -1259,7 +1278,7 @@ input:disabled {
     flex: none;
     color: var(--gold);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: var(--fs-md);
 }
 .pos-bar .pos-titulo {
     flex: 1;
@@ -1272,12 +1291,12 @@ input:disabled {
 .pos-bar .pos-mais {
     flex: none;
     color: var(--text-muted);
-    font-size: .8rem;
+    font-size: var(--fs-sm);
 }
 .pos-bar .pos-ver {
     flex: none;
     color: var(--gold);
-    font-size: .7rem;
+    font-size: var(--fs-micro);
     font-weight: 600;
     letter-spacing: .5px;
     text-transform: uppercase;
@@ -1303,7 +1322,7 @@ body.tem-pos .toast { bottom: 84px; }
 .zona-titulo {
     margin: 0 0 4px;
     color: var(--danger);
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     font-weight: 700;
     letter-spacing: .6px;
     text-transform: uppercase;
@@ -1311,7 +1330,7 @@ body.tem-pos .toast { bottom: 84px; }
 .zona-nota {
     margin: 0 0 12px;
     color: var(--text-muted);
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     line-height: 1.45;
 }
 .btn-perigo {
@@ -1346,7 +1365,7 @@ body.tem-pos .toast { bottom: 84px; }
     border-radius: 50%;
     background: transparent;
     color: var(--text-muted);
-    font-size: .72rem;
+    font-size: var(--fs-micro);
     font-weight: 700;
     line-height: 1;
     transform: none;
@@ -1398,7 +1417,7 @@ body.tem-pos .toast { bottom: 84px; }
 .ajuda-fila p {
     margin: 0;
     color: var(--text-muted);
-    font-size: .85rem;
+    font-size: var(--fs-sm);
     line-height: 1.45;
     text-align: left;
     text-wrap: pretty;
@@ -1410,7 +1429,7 @@ body.tem-pos .toast { bottom: 84px; }
     margin: 8px auto 0;
     min-height: 44px;
     padding: 8px 16px;
-    font-size: .85rem;
+    font-size: var(--fs-sm);
 }
 /* ===== FASE A DE COR: dourado é ação, não decoração ===== */
 /* Escopo .mesa: pedidos.html está validado e não entra aqui. O dourado fica
@@ -1462,7 +1481,10 @@ body.tem-pos .toast { bottom: 84px; }
     background: transparent;
     color: var(--text);
     font-family: 'Playfair Display', serif;
-    font-size: 1.35rem;
+    /* Mesma expressão do h2: os dois são título de seção e precisam coincidir
+       no pixel. Antes o botão era fixo em 1.35rem e o h2 já era fluido — era
+       uma inconsistência existente, e a escala a torna visível. */
+    font-size: clamp(var(--fs-lg), 1.1rem + 0.6vw, var(--fs-xl));
     font-weight: 600;
     line-height: 1.25;
     text-align: left;
@@ -1490,7 +1512,7 @@ body.tem-pos .toast { bottom: 84px; }
 .show-btn .show-contagem {
     flex: none;
     color: var(--text-muted);
-    font-size: .8rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
 }
 .secao-toggle .chev,
@@ -1571,7 +1593,7 @@ body.tem-pos .toast { bottom: 84px; }
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text);
-    font-size: 1rem;
+    font-size: var(--fs-md);
 }
 .aviso-pedido span {
     flex: none;
@@ -1580,7 +1602,7 @@ body.tem-pos .toast { bottom: 84px; }
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--gold);
-    font-size: .85rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
 }
 /* Anel nas bordas: elemento próprio, não ::after do body (o body::before já é o
@@ -1619,4 +1641,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v55; }
+:root { --build-app-css: v56; }
