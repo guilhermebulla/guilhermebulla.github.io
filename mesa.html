@@ -480,8 +480,14 @@
     const itens = visiveis.map(x => {
       const aberto = showsAbertos.has(x.numero);
       // O título da seção já diz "Shows anteriores": o botão carrega data e a
-      // fração X de Y, que é o que interessa.
-      const rotulo = dataCurta(x.encerradoEm) || 'Show ' + x.numero;
+      // fração X de Y. O nome do show vem depois da data, e é o que o músico
+      // reconhece: a data ordena, o nome identifica.
+      // esc() é obrigatório: 'titulo' é texto digitado pelo músico e entra em
+      // innerHTML. Sem escapar, um "&" ou "<" quebra o botão.
+      const data = dataCurta(x.encerradoEm);
+      const nome = x.titulo ? esc(x.titulo) : '';
+      const rotulo = data && nome ? `${data} · ${nome}`
+        : (data || nome || 'Show ' + x.numero);
       return `<div class="show-item">` +
         `<button type="button" class="btn-sec show-btn" data-show="${x.numero}" aria-expanded="${aberto}" aria-controls="setlist-${x.numero}">` +
           `<span class="show-data">${rotulo}</span>` +
@@ -511,7 +517,10 @@
           numero: x.numero,
           concluidas: x.concluidas || 0,
           pedidos: typeof x.pedidos === 'number' ? x.pedidos : (x.concluidas || 0),
-          encerradoEm: x.encerradoEm || null
+          encerradoEm: x.encerradoEm || null,
+          // O título já era gravado no índice por encerrarShow(). Ficava aqui
+          // só porque ninguém o lia. Shows antigos não têm: cai em ''.
+          titulo: typeof x.titulo === 'string' ? x.titulo : ''
         }));
       if (!showsAnteriores.length) {
         // Fallback legado: shows encerrados antes de o índice existir. Uma leitura
