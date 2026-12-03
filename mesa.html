@@ -90,15 +90,22 @@
     // Uma leitura de estilo para as duas versões: getComputedStyle é caro e era
     // chamado uma vez por valor lido.
     const raiz = getComputedStyle(document.documentElement);
-    const baseVer = raiz.getPropertyValue('--build-base-css').trim() || 'base.css sem versão (cache?)';
-    const cssVer = raiz.getPropertyValue('--build-app-css').trim() || 'app.css sem versão (cache?)';
-    const jsVer = (window.BullaFila && window.BullaFila.versao) || 'sem versão';
+    // O fallback NUNCA repete o rótulo: quem concatena é o texto final. Antes,
+    // o fallback "base.css sem versão (cache?)" somado ao prefixo "base.css "
+    // produzia "base.css base.css sem versão (cache?)". Um valor ausente vira
+    // "?", e a linha inteira ganha o aviso uma vez só no fim.
+    const lerVersao = prop => raiz.getPropertyValue(prop).trim() || '?';
+    const baseVer = lerVersao('--build-base-css');
+    const cssVer = lerVersao('--build-app-css');
+    const jsVer = (window.BullaFila && window.BullaFila.versao) || '?';
     const htmlVer = document.lastModified
       ? new Date(document.lastModified).toLocaleString('pt-BR',
           { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       : 'sem data';
+    const faltando = [baseVer, cssVer, jsVer].includes('?');
     document.getElementById('build').textContent =
-      'html ' + htmlVer + ' · base.css ' + baseVer + ' · app.css ' + cssVer + ' · fila.js ' + jsVer;
+      'html ' + htmlVer + ' · base.css ' + baseVer + ' · app.css ' + cssVer +
+      ' · fila.js ' + jsVer + (faltando ? ' · cache?' : '');
   });
 </script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

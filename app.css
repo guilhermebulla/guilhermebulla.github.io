@@ -460,6 +460,14 @@ footer {
 .musica.eu .me-tag,
 .musica.junta .me-tag {
     position: absolute;
+    /* "VOCÊ" mede ~25px em 9,26px; uma faixa de 112px deixava 78% dela vazia.
+       72px ainda cruza o canto com folga. O centro da fita fica em x=16,
+       y=20,5 — mesmo ponto da faixa antiga (-40 + 112/2 = 16; -20 + 72/2 = 16),
+       então nada se desloca, só encurta. */
+    top: 11px;
+    left: -20px;
+    width: 72px;
+    padding: 4px 0;
     background: var(--gold);
     border: 0;
     border-radius: 0;
@@ -543,6 +551,11 @@ h2 .contagem {
    e sobrescrevia cor e tamanho. Mesma armadilha do span.apoio-count. */
 span.agora-tag {
     position: absolute;
+    /* "NOW" são três letras. Centro preservado em x=16 (-14 + 60/2). */
+    top: 11px;
+    left: -14px;
+    width: 60px;
+    padding: 4px 0;
     background: var(--gold);
     border: 0;
     border-radius: 0;
@@ -1636,4 +1649,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v56; }
+:root { --build-app-css: v57; }
