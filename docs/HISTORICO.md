@@ -222,7 +222,7 @@ Custo aceito: a linha do nome fica invisível 380ms a cada travessia do limiar.
 | 02/12/2026 | Dieta de comentários do `app.css` (50.984 → 43.230 B); versão vai a v50 |
 | 02/12/2026 | Documentação reorganizada; `SITE.md` e `DEV.md` apagados, conteúdo migrado para `docs/` |
 | 02/12/2026 | Fase 3 fechada: fita "VOCÊ" no pedido que virou apoio, validada em dois aparelhos reais |
-| 02/12/2026 | Fase 4 fechada em laboratório: encerramento com fila mistura, índice com data e "X de Y", filtro limpo |
+| 02/12/2026 | Fase 4 fechada em laboratório: encerramento com fila mista, índice com data e "X de Y", filtro limpo |
 | 02/12/2026 | `app.css` v51: nome do show no acordeão, botão cresce quando aberto, tagline da mesa fora do fluxo no encolhido |
 | 02/12/2026 | `mesa.html`: trava de show vazio, `showEncerrado` antes do `await` e `arquivarSobras()` em duas passadas |
 | 03/12/2026 | `base.css` ganha `--build-base-css` (v1); rodapé das duas telas passa a mostrar três versões |

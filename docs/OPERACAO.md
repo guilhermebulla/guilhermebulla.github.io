@@ -5,7 +5,7 @@ validar comportamento em produção.
 NÃO contém: arquitetura (`ARQUITETURA.md`), modelo de dados (`DADOS.md`), nem
 ordem de trabalho (`PENDENCIAS.md`).
 
-Última revisão: 02/12/2026 · app.css v50 · fila.js v7
+Última revisão: 03/12/2026 · base.css v3 · app.css v61 · fila.js v7
 
 ## Regra de ouro
 
@@ -32,8 +32,9 @@ Primeiro comando de qualquer sessão de teste. Prova o que o aparelho carregou.
 })();
 ```
 
-Esperado hoje: `app.css: v50`, `fila.js : v7`, `db: true`. Versão diferente no
-console significa arquivo velho no aparelho — ver `ARQUITETURA.md` §2.4.
+Esperado hoje: `base.css: v3`, `app.css: v61`, `fila.js : v7`, `db: true`.
+Versão diferente no console significa arquivo velho no aparelho — ver
+`ARQUITETURA.md` §2.3.
 
 ## 2. Estado atual do banco
 
