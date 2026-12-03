@@ -1097,7 +1097,9 @@ input:disabled {
 }
 .nome-slot > .tagline {
     grid-column: 1;
-    justify-self: start;
+    /* Coluna 1 inteira já é o espaço entre a borda do cabeçalho e a pílula.
+       `center` centraliza dentro dele; `start` colava na borda externa. */
+    justify-self: center;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1111,7 +1113,10 @@ input:disabled {
    o contador cairia na coluna 1. */
 .nome-slot > .nome-lado {
     grid-column: 3;
-    justify-self: end;
+    /* Mesmo raciocínio do .tagline, espelhado: × e contador centralizados entre
+       a pílula e a borda direita. As duas colunas continuam em 1fr, então o chip
+       segue no eixo do logo — só a posição DENTRO da coluna muda. */
+    justify-self: center;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1213,7 +1218,18 @@ input:disabled {
 /* ===== CABEÇALHO STICKY: encolhe ao rolar ===== */
 .app-header .logo { transition: font-size .2s ease; }
 .app-header.encolhido {
+    /* 28px é a altura DOCUMENTADA deste estado e o mesmo número do top:28px do
+       filtro sticky. Não deixe essa altura ser derivada: o `text-box` da marca
+       corta a caixa do h1 para a altura das maiúsculas (~11,9px em 1.05rem) e o
+       cabeçalho encolhia para ~20px. Com 20px, a pílula de 24px centrada vazava
+       2px acima da viewport (cortada pelo teto) e 2px abaixo do fio dourado.
+       min-height devolve o número ao seu dono; o flex centra a marca dentro
+       dele, sem depender de métrica de fonte. */
+    min-height: 28px;
     padding: 4px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     /* Aqui o fundo é obrigatório: fila, cards e títulos passam por baixo. */
     background: rgba(15, 15, 15, 0.97);
 }
@@ -1655,4 +1671,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v58; }
+:root { --build-app-css: v59; }
