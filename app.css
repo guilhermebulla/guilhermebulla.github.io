@@ -15,6 +15,25 @@ body {
     padding: 16px;
     max-width: 640px;
     margin: 0 auto;
+    /* Um "puxão" no topo do celular recarregava a página no meio do show e
+       refazia as três assinaturas do Firestore. contain mata o pull-to-refresh
+       sem tocar na rolagem interna. */
+    overscroll-behavior-y: contain;
+    /* A barra de rolagem sai do token, não do padrão do sistema. */
+    scrollbar-color: var(--border) transparent;
+    caret-color: var(--gold);
+}
+
+/* Seleção de texto no dourado do sistema, não no azul do navegador. */
+::selection {
+    background: var(--gold);
+    color: #0f0f0f;
+}
+
+/* Placeholder é metadado, não texto: mesma cor do --text-muted. */
+::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
 }
 /* ===== HEADER ===== */
 .app-header {
@@ -146,6 +165,10 @@ body {
     color: var(--gold);
     line-height: 1.1;
     font-style: normal;
+    /* O espaço acima da maiúscula do Playfair é o que fazia a marca parecer
+       baixa no cabeçalho expandido. O trim remove o leading do glifo, não o
+       line-height — a caixa de layout não muda de altura. */
+    text-box: trim-both cap alphabetic;
 }
 .logo span {
     color: var(--text);
@@ -172,10 +195,17 @@ body::before {
 /* ===== SEÇÕES ===== */
 h2 {
     font-family: 'Playfair Display', serif;
-    font-size: 1.35rem;
+    /* Um tamanho só servia de 320px a 640px. */
+    font-size: clamp(1.2rem, 1.1rem + 0.6vw, 1.35rem);
     font-weight: 600;
     color: var(--gold);
     margin: 28px 0 12px;
+    /* Playfair carrega leading fantasma acima da maiúscula: sem o trim, o
+       título parece descentralizado na faixa do cabeçalho. */
+    text-box: trim-both cap alphabetic;
+    /* Duas ou três linhas: distribui as quebras em vez de deixar uma palavra
+       órfã na última. */
+    text-wrap: balance;
 }
 .sub {
     text-align: center;
@@ -232,7 +262,7 @@ button {
     background: var(--gold-soft);
 }
 .pedido .ver-apoios:active { background: var(--gold-soft); }
-.pedido .acoes > button.lixeira:active { background: rgba(206, 58, 78, 0.12); }
+.pedido .acoes > button.lixeira:active { background: color-mix(in oklab, var(--danger) 12%, transparent); }
 button:active {
     transform: translateY(0);
 }
@@ -311,7 +341,13 @@ footer {
     z-index: 2000;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    /* allow-discrete deixa a saída animar: hoje o toast some de corte quando a
+       classe sai. */
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        display 0.25s allow-discrete,
+        overlay 0.25s allow-discrete;
     max-width: 90%;
     text-align: center;
 }
@@ -407,6 +443,9 @@ footer {
     text-align: center;
     white-space: nowrap;
     writing-mode: horizontal-tb;
+    /* Fita de .55rem: sem o trim, o leading do glifo desalinha o texto dentro
+       dos 3px de padding vertical. */
+    text-box: trim-both cap alphabetic;
     transform: rotate(-45deg);
     transform-origin: center;
     pointer-events: none;
@@ -593,7 +632,7 @@ span.agora-tag {
 }
 @media (hover: hover) and (pointer: fine) {
     .pedido .acoes > button.lixeira:hover {
-        background: rgba(206, 58, 78, 0.12);
+        background: color-mix(in oklab, var(--danger) 12%, transparent);
         transform: none;
     }
 }
@@ -895,8 +934,10 @@ input:disabled {
        alfa, como o --gold-soft. */
     margin: -10px -12px -10px 6px;
     padding: 10px 12px 10px 6px;
-    background: rgba(212, 168, 83, 0.05);
-    border-left: 1px solid rgba(212, 168, 83, 0.28);
+    /* Derivado do token, não hex/alfa escrito à mão: mudar o --gold agora
+       propaga para a tinta e para a divisória sem editar este bloco. */
+    background: color-mix(in oklab, var(--gold) 5%, transparent);
+    border-left: 1px solid color-mix(in oklab, var(--gold) 28%, transparent);
     border-radius: 0 8px 8px 0;
 }
 /* Recolhido: a margem negativa acompanha o padding do card compacto (6px 10px). */
@@ -1083,6 +1124,9 @@ input:disabled {
     padding: 10px 48px 10px 16px;
     border-radius: 100px;
     font-size: .9rem;
+    /* A pílula acompanha o que se digita, dentro do width do form. Navegador
+       sem suporte ignora a linha e mantém o comportamento atual. */
+    field-sizing: content;
 }
 .nome-inline .nome-ok {
     position: absolute;
@@ -1248,7 +1292,7 @@ body.tem-pos .toast { bottom: 84px; }
     border: 1px solid var(--danger);
 }
 @media (hover: hover) and (pointer: fine) {
-    .btn-perigo:hover { background: rgba(206, 58, 78, 0.12); }
+    .btn-perigo:hover { background: color-mix(in oklab, var(--danger) 12%, transparent); }
 }
 /* ===== AJUDA DA ORDEM DA FILA ===== */
 /* O "?" saiu de dentro do h2: o leitor de tela anunciava "Fila agora, botão". */
@@ -1260,6 +1304,8 @@ body.tem-pos .toast { bottom: 84px; }
 }
 .fila-cabecalho-topo h2 { margin: 0; }
 .info-btn {
+    /* Âncora do popover da ajuda: o "?" é o ponto de referência. */
+    anchor-name: --ajuda-fila;
     width: 22px;
     height: 22px;
     min-height: 22px;
@@ -1284,14 +1330,41 @@ body.tem-pos .toast { bottom: 84px; }
     background: var(--gold-soft);
     transform: none;
 }
+/* Popover nativo (D24 revisada em 03/12/2026): vive no top layer, então não
+   disputa z-index com o toast (2000) nem com o modal (1700). Light dismiss e
+   Esc são do navegador. Sem `hidden`: quem esconde é o estado de popover. */
 .ajuda-fila {
-    margin: 0 0 12px;
+    position-anchor: --ajuda-fila;
+    /* Abaixo do "?", alinhado pela borda inicial. Sem anchor positioning
+       suportado, o popover cai centralizado — degradação aceitável. */
+    position-area: bottom span-inline-start;
+    margin: 8px 0 0;
+    max-width: min(92vw, 420px);
     padding: 12px 14px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg-elevated);
+    color: var(--text);
+    /* Entrada e saída discretas. allow-discrete é obrigatório: display e
+       overlay não são animáveis sem ele. */
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+        opacity .18s ease,
+        translate .18s ease,
+        display .18s allow-discrete,
+        overlay .18s allow-discrete;
 }
-.ajuda-fila[hidden] { display: none; }
+.ajuda-fila:popover-open {
+    opacity: 1;
+    translate: 0 0;
+}
+@starting-style {
+    .ajuda-fila:popover-open {
+        opacity: 0;
+        translate: 0 -6px;
+    }
+}
 .ajuda-fila p {
     margin: 0;
     color: var(--text-muted);
@@ -1492,4 +1565,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v52; }
+:root { --build-app-css: v53; }

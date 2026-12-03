@@ -26,7 +26,7 @@
         <span id="contador-pedidos" class="contador-pedidos" aria-live="polite"></span>
       </span>
       <form id="form-nome" class="nome-inline" autocomplete="off">
-        <input id="nome" placeholder="Informe seu nome para pedir" maxlength="40" autocomplete="name" aria-label="Seu nome">
+        <input id="nome" placeholder="Informe seu nome para pedir" maxlength="40" autocomplete="name" autocorrect="off" autocapitalize="words" enterkeyhint="done" aria-label="Seu nome">
         <button type="submit" id="btn-nome-ok" class="nome-ok" aria-label="Confirmar nome" disabled>✓</button>
       </form>
     </div>
@@ -34,15 +34,15 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <button type="button" id="pos-bar" class="pos-bar" hidden></button>
   <main>
-  <input id="busca" placeholder="Buscar música ou artista…" autocomplete="off" aria-label="Buscar música ou artista">
+  <input id="busca" type="search" placeholder="Buscar música ou artista…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Buscar música ou artista">
   <p id="resultado-status" class="sub" aria-live="polite"></p>
   <div id="resultado"></div>
     <div class="fila-cabecalho">
       <div class="fila-cabecalho-topo">
         <h2>Fila agora <span class="contagem" id="fila-count"></span></h2>
-        <button type="button" id="btn-ajuda-fila" class="info-btn" aria-label="Como a fila é ordenada" aria-expanded="false" aria-controls="ajuda-fila">?</button>
+        <button type="button" id="btn-ajuda-fila" class="info-btn" aria-label="Como a fila é ordenada" aria-expanded="false" aria-controls="ajuda-fila" popovertarget="ajuda-fila" popovertargetaction="toggle">?</button>
       </div>
-      <div id="ajuda-fila" class="ajuda-fila" role="status" hidden>
+      <div id="ajuda-fila" class="ajuda-fila" role="status" popover>
         <p>Quem já teve mais pedidos concluídos neste show fica para depois. Apoios desempatam. O músico pode ajustar a ordem.</p>
       </div>
     </div>
@@ -380,7 +380,18 @@
         }).join('')
       : '<p class="sub">Nenhum pedido na fila. Seja o primeiro!</p>';
     const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pid : null;
-    if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
+    if (alvo.dataset.html !== html) {
+      alvo.dataset.html = html;
+      // A guarda acima decide SE muda; a transição só envolve a escrita. Sem
+      // view-transition-name por card, a animação é a do root — discreta, que é
+      // o que uma lista ao vivo pede. reduced-motion desliga (base.css global).
+      if (document.startViewTransition
+          && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(() => { alvo.innerHTML = html; });
+      } else {
+        alvo.innerHTML = html;
+      }
+    }
     if (foco) { const botao = alvo.querySelector(`[data-pid="${foco}"]`); if (botao) botao.focus(); }
     atualizarBarraPosicao(itens);
     renderHistPublico();
@@ -561,18 +572,12 @@
   // ===== Ajuda da ordem da fila: um "?" onde antes havia um parágrafo fixo =====
   const btnAjudaFila = document.getElementById('btn-ajuda-fila');
   const ajudaFila = document.getElementById('ajuda-fila');
-  btnAjudaFila.addEventListener('click', e => {
-    e.stopPropagation();
-    const abrir = ajudaFila.hidden;
-    ajudaFila.hidden = !abrir;
-    btnAjudaFila.setAttribute('aria-expanded', String(abrir));
-  });
-  // Fecha ao tocar fora. Sem timer de propósito: cronômetro pune quem lê devagar.
-  document.addEventListener('click', e => {
-    if (ajudaFila.hidden) return;
-    if (e.target.closest('#btn-ajuda-fila') || e.target.closest('#ajuda-fila')) return;
-    ajudaFila.hidden = true;
-    btnAjudaFila.setAttribute('aria-expanded', 'false');
+  // D24 revisada em 03/12/2026: popover nativo. Abrir, fechar ao tocar fora e
+  // fechar no Esc são do navegador — nenhum listener de clique no documento,
+  // nenhum timer. Aqui só se espelha o estado em aria-expanded, que é o que a
+  // leitora de tela anuncia no botão.
+  ajudaFila.addEventListener('toggle', e => {
+    btnAjudaFila.setAttribute('aria-expanded', String(e.newState === 'open'));
   });
   function dadosApoio(nomeApoiador, chave) {
     return {
