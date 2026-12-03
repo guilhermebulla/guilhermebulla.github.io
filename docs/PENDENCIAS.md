@@ -5,7 +5,7 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 02/12/2026 · código `{SHA do commit do mesa.html}` · app.css v51 · fila.js v7
+Última revisão: 02/12/2026 · código `512babe4` · app.css v51 · fila.js v7
 
 ## Fila ativa
 

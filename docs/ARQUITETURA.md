@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 02/12/2026 · código `{SHA do commit do mesa.html}` · app.css v51 · fila.js v7
+Última revisão: 02/12/2026 · código `512babe4` · app.css v51 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
