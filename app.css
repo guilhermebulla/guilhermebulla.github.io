@@ -360,6 +360,9 @@ footer {
     transition: opacity 0.25s ease, transform 0.25s ease;
     max-width: min(90vw, 480px);
     text-align: center;
+    /* Mensagem de toast é frase, não título: pretty evita a última linha com
+       uma palavra só. */
+    text-wrap: pretty;
 }
 .toast.mostrar {
     opacity: 1;
@@ -469,6 +472,15 @@ h2 .contagem {
 }
 /* ===== HISTÓRICO "JÁ ROLARAM" ===== */
 .hist { display: flex; align-items: flex-start; gap: 10px; }
+/* O histórico cresce sem teto prático (10 em 10, show inteiro). content-visibility
+   pula layout e pintura do que está fora da tela. `auto` em contain-intrinsic-size
+   guarda a última altura medida e usa 72px só na primeira renderização — é o que
+   evita salto de rolagem. 72px = padding 12+12 + duas linhas de ~24px. */
+#historico-publico > .hist,
+#historico > .hist {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 72px;
+}
 .hist-info { flex: 1; min-width: 0; }
 .hist-lado { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hist .hora { float: none; font-size: .75rem; }
@@ -871,11 +883,12 @@ span.agora-tag {
 /* ===== FILA PÚBLICA ===== */
 /* .pedido (mesa) fica em flex-start: a coluna ▲/nº/▼ tem empilhamento próprio. */
 #fila-publica .musica { align-items: center; }
-/* Identidade por card para a View Transition: `match-element` gera nome único
-   automático, sem data-id no CSS. Com isso o card se move para a nova posição em
-   vez de a lista inteira piscar. Navegador sem suporte ignora: volta ao root. */
-#fila-publica .musica { view-transition-name: match-element; }
-::view-transition-group(*) { animation-duration: .22s; }
+/* Sem view-transition-name por card. `match-element` casa por identidade de nó,
+   e renderFilaPublica() recria todos os nós via innerHTML: nenhum card sobrevive
+   à troca, então o nome não casa e o ganho é zero. Identidade por card exigiria
+   atualização de DOM por chave em vez de reescrita — fora do escopo do convidado.
+   A transição de P.5 fica no root: discreta e correta. */
+::view-transition-group(root) { animation-duration: .22s; }
 /* Coração do próprio pedido: leitura, não ação. A borda neutra é o que diz
    "aqui não se toca". Mesmo tamanho do .apoio-btn para o card não mudar de
    altura entre o seu pedido e os outros. */
@@ -1538,9 +1551,19 @@ body.tem-pos .toast { bottom: 84px; }
     background: var(--bg-elevated);
     box-shadow: 0 6px 20px rgba(0, 0, 0, .6);
     cursor: pointer;
+    /* Hoje a faixa aparece de corte. allow-discrete deixa o display animar;
+       @starting-style dá o estado inicial do elemento que acabou de aparecer.
+       Sem suporte, o comportamento é o de hoje — aparece direto. */
+    transition: opacity .22s ease, translate .22s ease, display .22s allow-discrete;
 }
-/* .aviso-pedido tem display:flex e vence o [hidden] da UA. */
-.aviso-pedido[hidden] { display: none; }
+
+@starting-style {
+    .aviso-pedido:not([hidden]) { opacity: 0; translate: 0 -8px; }
+}
+/* .aviso-pedido tem display:flex e vence o [hidden] da UA. Estado escondido
+   declara opacidade e deslocamento aqui, não no :not([hidden]): é o que o
+   @starting-style acima espelha na entrada. */
+.aviso-pedido[hidden] { display: none; opacity: 0; translate: 0 -8px; }
 .aviso-pedido strong {
     flex: 1;
     min-width: 0;
@@ -1585,10 +1608,15 @@ body.tem-pos .toast { bottom: 84px; }
 /* Luz de palco é o extremo oposto: quem ativa isto precisa do oposto do que o
    palco pede. Não é tema novo, é reforço de borda e de texto secundário. */
 @media (prefers-contrast: more) {
+    /* Exceção declarada ao AGENTS.md §8.4 ("app.css pode declarar --warn e
+       --danger e mais nada"). Reforçar borda e texto secundário é o único
+       caminho barato: mover para o base.css trocaria dois tokens por dois
+       tokens num arquivo no teto de bytes (PENDENCIAS.md item 4), e a
+       preferência vale só nas duas telas do app. Registrado em ARQUITETURA §2.3. */
     :root { --border: #4a4a4a; --text-muted: #cfcfcf; }
     .musica, .pedido, .hist { border-width: 2px; }
     .pedido.compacto .card-lado { border-left-width: 2px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v54; }
+:root { --build-app-css: v55; }
