@@ -70,9 +70,11 @@ Arquivo ausente não trava o trabalho. Peça `.txt` só quando a leitura truncar
 o trecho faltante for necessário para o ANTES. Peça o arquivo específico, com
 extensão, e siga com o que não depende dele.
 
-**Armadilha do leitor de URL:** ele pode decodificar entidades HTML. Se
-acontecer, não monte ANTES a partir da leitura. Releia, peça o `.txt` ou declare
-a distorção.
+**Armadilha do leitor de URL:** ele pode decodificar entidades HTML e colapsar
+linha em branco. A segunda é silenciosa: um arquivo com `|---|---|` volta sem o
+separador, e a tabela parece quebrada. Não monte ANTES a partir da leitura.
+Releia, peça o `.txt` ou declare a distorção. Nunca acuse defeito em documento
+sem ter visto o fonte real.
 
 ## 5. ANTES/DEPOIS
 
