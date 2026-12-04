@@ -122,14 +122,16 @@ nav {
     height: 72px;
 }
 
-.logo {
+.logo,
+.logo-text {
     font-family: 'Playfair Display', serif;
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--gold);
     letter-spacing: -0.5px;
 }
-.logo span {
+.logo span,
+.logo-accent {
     color: var(--text);
     font-weight: 400;
 }
@@ -172,7 +174,6 @@ nav {
     background: none;
     border: none;
     color: var(--text);
-    font-size: 1.5rem;
     cursor: pointer;
 }
 
@@ -186,7 +187,6 @@ nav {
     border-radius: var(--r-3);
     font-weight: 600;
     font-size: 1rem;
-    /* Lista explícita em vez de all: mesmo efeito, menos trabalho do navegador. */
     transition: background-color .2s ease, color .2s ease,
                 border-color .2s ease, transform .2s ease;
     cursor: pointer;
@@ -213,18 +213,6 @@ nav {
 }
 
 /* ===== FOOTER ===== */
-.logo-text {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--gold);
-    letter-spacing: -0.5px;
-}
-.logo-accent {
-    color: var(--text);
-    font-weight: 400;
-}
-
 .footer-social {
     display: flex;
     gap: 20px;
@@ -245,7 +233,7 @@ nav {
 }
 
 footer {
-    background: #0a0a0a;
+    background: var(--bg-deep);
     border-top: 1px solid var(--border);
     padding: 48px 0 32px;
 }
@@ -343,7 +331,6 @@ footer {
         right: 0;
         width: 66.67%;
         height: 100vh;
-        /* Sem backdrop-filter: mesmo mecanismo do HISTORICO A7, agora no site. */
         background: rgba(15, 15, 15, 0.98);
         padding: 80px 24px 24px;
         gap: 0;
@@ -396,7 +383,6 @@ footer {
         color: var(--gold);
         transform: rotate(90deg);
     }
-    /* Esconde CTA do header no mobile */
     .nav-cta {
         display: none;
     }
@@ -474,9 +460,6 @@ footer {
     a {
         text-decoration: underline;
     }
-    a[href^="#"]:after {
-        content: "";
-    }
 }
 
 /* ===== REDUCED MOTION ===== */
@@ -490,6 +473,6 @@ footer {
 }
 
 /* ===== VERSÃO — lida pelo rodapé de pedidos.html e mesa.html. Bumpar sempre. ===== */
-:root { --build-base-css: v5; }
+:root { --build-base-css: v6; }
 
 /* ===== FIM BASE.CSS ===== */

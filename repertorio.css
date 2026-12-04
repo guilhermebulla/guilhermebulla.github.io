@@ -20,11 +20,10 @@ a { color: var(--gold); text-decoration: none; transition: color var(--transitio
 a:hover { color: var(--gold-hover); }
 /* ===== HEADER ===== */
 .rep-header {
-    position: sticky; top: 0; z-index: 100;
+    position: sticky; top: 0; z-index: var(--z-cabecalho);
     display: flex; align-items: center; justify-content: center;
     padding: 1rem 2rem;
-    background: rgba(15, 15, 15, 0.95);
-    backdrop-filter: blur(10px);
+    background: var(--veu);
     border-bottom: 1px solid var(--border);
 }
 .rep-back { position: absolute; left: 2rem; display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 0.9rem; transition: color var(--transition); }
@@ -351,7 +350,7 @@ a:hover { color: var(--gold-hover); }
 .download-section { margin-top: 2.5rem; padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); text-align: center; }
 .disclaimer { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; max-width: 600px; margin: 0 auto; }
 /* ===== FOOTER ===== */
-.rep-footer { background: #0a0a0a; border-top: 1px solid var(--border); padding: 48px 0 32px; text-align: center; }
+.rep-footer { background: var(--bg-deep); border-top: 1px solid var(--border); padding: 48px 0 32px; text-align: center; }
 /* .footer-social, .footer-social a/svg, .footer-legal — herdados de base.css */
 .footer-social { justify-content: center; margin-bottom: 16px; } /* override apenas do que difere */
 .footer-cta-wa {

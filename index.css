@@ -594,7 +594,6 @@ details[open] summary .chevron {
 /* Cor de borda sozinha não é indicador de foco: WCAG 1.4.11 pede área com
    contraste. O outline entra no :focus-visible e cobre o teclado. */
 .rep-search-field:focus { border-color: var(--gold); }
-.rep-search-field:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .rep-search-field:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;

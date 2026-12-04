@@ -13,6 +13,7 @@
     --bg: #0f0f0f;
     --bg-elevated: #171717;
     --bg-card: #1a1a1a;
+    --bg-deep: #0a0a0a;
     --border: #2a2a2a;
     --text: #f5f5f5;
     --text-muted: #a3a3a3;
@@ -65,4 +66,4 @@
 }
 
 /* Versão lida pelo rodapé das duas telas do app. Bumpar ao alterar este arquivo. */
-:root { --build-tokens-css: v2; }
+:root { --build-tokens-css: v3; }
