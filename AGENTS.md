@@ -121,6 +121,7 @@ Negócio, carreira e posicionamento não estão neste repositório.
 
 | Tarefa | Leia |
 |---|---|
+| Abrir a sessão, saber o que está validado | `docs/ESTADO.md` — é curto e se lê sempre |
 | CSS, cor, espaçamento, cabeçalho | `docs/ARQUITETURA.md` §2 · `docs/ESTILO.md` |
 | Fila da mesa, cards, operações | `docs/ARQUITETURA.md` §6 |
 | Convidado: busca, nome, apoio | `docs/ARQUITETURA.md` §5 |
@@ -133,6 +134,9 @@ Negócio, carreira e posicionamento não estão neste repositório.
 `docs/HISTORICO.md` é índice de uma linha por incidente. Não se lê de rotina e
 não se lê inteiro nem com `.txt`: leia a linha do sintoma e pare. A narrativa
 completa vive no histórico do Git do arquivo, para o dono, nunca para a IA.
+`docs/ESTADO.md` é o único documento lido em toda sessão: validação em
+aparelho, bloqueios e ordem de anexo. Ele não repete SHA, versão, decisão nem
+fila — aponta para quem é dono do fato.
 
 ## 8. Regras invioláveis
 
@@ -155,6 +159,9 @@ completa vive no histórico do Git do arquivo, para o dono, nunca para a IA.
     sintoma que as regras vigentes não expliquem. Nesse caso, leia só a linha do
     incidente; a narrativa não se consulta. Arquivo grande aqui é falha do
     documento, não do leitor.
+12. `docs/ESTADO.md` é a foto volátil e o único arquivo lido em toda sessão.
+    Não declara SHA, versão, decisão nem fila: aponta. Cabe em 40 linhas, e
+    cópia de fato alheio nele é erro — apague e deixe o ponteiro.    
 
 ## 9. Armadilhas de CSS
 
