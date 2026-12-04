@@ -2,34 +2,35 @@
 /* Gerado a partir do index debug-12 — BullaAcoustic */
 /* Separação: base.css (shared) + index.css (home-specific) */
 
-/* ===== VARIÁVEIS ===== */
-:root {
-    --bg: #0f0f0f;
-    --bg-elevated: #171717;
-    --bg-card: #1a1a1a;
-    --border: #2a2a2a;
-    --text: #f5f5f5;
-    --text-muted: #a3a3a3;
-    --gold: #d4a853;
-    --gold-hover: #b88d3e;
-    --gold-soft: rgba(212, 168, 83, 0.12);
-
-    /* Escala tipográfica — D54, ESTILO.md §2.1. Razão 1.2, base 1rem.
-       Só o app.css consome: index.html e repertorio.html mantêm os tamanhos
-       próprios e não são afetados por este bloco. */
-    --fs-sm: .833rem;     /* 13,3 — metadado, tagline, chip */
-    --fs-md: 1rem;        /* 16   — corpo, campo, toast */
-    --fs-lg: 1.2rem;      /* 19,2 — título de card, nome de apoiador */
-    --fs-xl: 1.44rem;     /* 23   — h2, logo do cabeçalho */
-    --fs-2xl: 2.074rem;   /* 33,2 — logo base */
-    --fs-micro: .75rem;   /* 12   — piso funcional da mesa (abaixo da razão) */
-}
+/* ===== TOKENS ===== */
+/* Um lugar só, para as cinco páginas. O @import resolve o cache por
+   construção: todo HTML que já pede base.css passa a receber os tokens, sem
+   depender de <link> novo em index, repertorio ou conecte-se — e HTML velho em
+   cache não fica sem cor.
+   Sem camada de propósito: app.css carrega depois e continua vencendo o
+   --border do prefers-contrast, exatamente como hoje. @layer é commit próprio,
+   com index/repertorio/conecte-se na mão. */
+@import url("tokens.css");
 
 /* ===== RESET ===== */
-* {
+/* `margin/padding: 0` em `*` não pode ser sobrescrito por camada de menor
+   prioridade — é o que recomendação de plataforma desaconselha. Restrito a
+   tipo de elemento, com `:where()` de especificidade zero: qualquer regra
+   futura vence sem precisar de !important.
+   `box-sizing` continua em `*` porque é o único seletor que alcança
+   pseudo-elementos. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+:where(html, body, h1, h2, h3, h4, h5, h6, p, ul, ol, li, figure,
+       blockquote, dl, dt, dd, table, th, td, fieldset, hr, form,
+       section, header, footer, nav, main, aside,
+       button, input, select, textarea, summary, details) {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 /* ===== SKIP-LINK (acessibilidade) ===== */
@@ -112,7 +113,12 @@ section {
 }
 
 /* ===== HEADER ===== */
-header {
+/* Só o cabeçalho das páginas de conteúdo. `.app-header` é do app.css e é
+   `sticky`, não `fixed`: sem o :not(), este bloco pintava `backdrop-filter` e
+   `position: fixed` nele — foi a origem do A7 e é a razão de o app.css carregar
+   um reset manual de backdrop-filter. Com o :not() o conflito deixa de existir
+   por construção, não por ordem de carregamento. */
+header:not(.app-header) {
     position: fixed;
     top: 0;
     left: 0;
@@ -192,10 +198,13 @@ nav {
     justify-content: center;
     gap: 10px;
     padding: 16px 32px;
-    border-radius: 8px;
+    border-radius: var(--r-3);
     font-weight: 600;
     font-size: 1rem;
-    transition: all 0.2s ease;
+    /* `all` obriga o navegador a observar toda propriedade, inclusive as que
+       ninguém anima. Lista explícita: mesmo efeito na tela, menos trabalho. */
+    transition: background-color .2s ease, color .2s ease,
+                border-color .2s ease, transform .2s ease;
     cursor: pointer;
     border: none;
 }
@@ -505,6 +514,6 @@ footer {
    alteração que só mexe em comentário (AGENTS.md §8.2).
    Sem leitor em index.html, repertorio.html e conecte-se.html: essas páginas não
    têm rodapé de build, e token sem leitor é código morto. */
-:root { --build-base-css: v3; }
+:root { --build-base-css: v4; }
 
 /* ===== FIM BASE.CSS ===== */

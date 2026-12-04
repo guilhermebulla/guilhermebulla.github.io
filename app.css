@@ -39,11 +39,7 @@ body {
 .app-header {
     text-align: center;
     margin: 0 0 16px;
-    /* base.css pinta `header { backdrop-filter: blur(14px) }` e nenhuma regra
-       desfazia isso aqui: o cabeçalho do app carregava o filtro que a decisão
-       proíbe. Reset explícito, antes de qualquer outra declaração. */
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+
     /* Topo 26px porque o véu da trama cobre os primeiros 22px: com padding
        simétrico a marca nasce dentro da faixa escura. */
     padding: 26px 0 12px;
@@ -51,7 +47,7 @@ body {
     transition: padding .2s ease, background-color .2s ease;
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: var(--z-cabecalho);
     /* Sem backdrop-filter: no Safari iOS ele cria camada própria e o cabeçalho é
        pintado fora do lugar com o teclado aberto. Não reintroduza. SITE §2.2. */
     /* Expandido não tem fundo: nada passa por baixo dele ainda. */
@@ -277,7 +273,9 @@ button {
     /* manipulation remove a espera por duplo-toque antes de disparar o click.
        Não bloqueia pinch-zoom: só o duplo-toque, que aqui não tem função. */
     touch-action: manipulation;
-    transition: all 0.2s ease;
+    transition: background-color .2s ease, color .2s ease,
+                border-color .2s ease, transform .2s ease,
+                opacity .2s ease;
 }
 /* Hover só com cursor de verdade. No iOS o :hover GRUDA depois do toque, e este
    seletor (0,1,1) vence .chev-btn (0,1,0): era ele que pintava de dourado sólido
@@ -372,9 +370,9 @@ footer {
     font-size: var(--fs-sm);
     font-weight: 500;
     padding: 12px 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    z-index: 2000;
+    border-radius: var(--r-4);
+    box-shadow: var(--sombra-1);
+    z-index: var(--z-toast);
     opacity: 0;
     pointer-events: none;
     /* Só opacity e transform: o toast não troca display nem entra no top layer,
@@ -727,7 +725,7 @@ span.agora-tag {
 .modal {
     position: fixed;
     inset: 0;
-    z-index: 1700;
+    z-index: var(--z-modal);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -786,16 +784,19 @@ span.agora-tag {
    juntos (este e o limiar de 8px do scroll). */
 .busca-fila-wrap {
     position: sticky;
-    top: 28px;
+    /* Altura do cabeçalho encolhido. Era 28px literal aqui e no
+       .app-header.encolhido: dois números que precisam andar juntos e que
+       ninguém juntava. Agora é um token só. */
+    top: var(--altura-encolhido);
     /* 101, não 99: o véu do .app-header::before pinta 28px abaixo da borda e com
        99 escurecia o topo do campo de busca. */
-    z-index: 101;
+    z-index: var(--z-filtro);
     display: flex;
     align-items: stretch;
     gap: 6px;
     margin: 0 0 8px;
     padding: 6px 0;
-    background: rgba(15, 15, 15, 0.97);
+    background: var(--veu);
 }
 .busca-fila-wrap[hidden] { display: none; }
 /* 16px cravado, não 1rem: é o limiar abaixo do qual o Safari iOS dá zoom
@@ -1233,13 +1234,13 @@ input:disabled {
        2px acima da viewport (cortada pelo teto) e 2px abaixo do fio dourado.
        min-height devolve o número ao seu dono; o flex centra a marca dentro
        dele, sem depender de métrica de fonte. */
-    min-height: 28px;
+    min-height: var(--altura-encolhido);
     padding: 4px 0;
     display: flex;
     align-items: center;
     justify-content: center;
     /* Aqui o fundo é obrigatório: fila, cards e títulos passam por baixo. */
-    background: rgba(15, 15, 15, 0.97);
+    background: var(--veu);
 }
 .app-header.encolhido .logo { font-size: var(--fs-md); }
 /* A linha do nome muda de posicionamento por layout nos DOIS sentidos. No
@@ -1700,4 +1701,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v61; }
+:root { --build-app-css: v62; }
