@@ -144,9 +144,10 @@ obscuro.
 7. Não renomeie `*.html`. São as URLs publicadas.
 8. Não crie `package.json`, bundler, framework nem etapa de build. O Pages serve
    os arquivos como estão.
-9. Não crie doc novo para uma seção de dez linhas. Cresça o existente.
-10. `docs/OPERACAO.md` é doc do dono. A IA n lê, n cita e n edita sem pedido do dono.
-    Serve pro dono operar o console. A IA sabe fazê-lo sem essa ajuda.
+9. Não crie documento novo para uma seção de dez linhas. Cresça o existente.
+10. `docs/OPERACAO.md` é documento do dono. A IA não lê, não cita e não edita sem
+    pedido expresso. Serve para o dono operar o console. A IA sabe fazê-lo sem
+    essa ajuda.
 
 ## 9. Armadilhas de CSS
 

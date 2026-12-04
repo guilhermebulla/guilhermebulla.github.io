@@ -1,13 +1,10 @@
 /* ===== APP.CSS — Pedidos ao vivo + Mesa do músico ===== */
 /* Só consome tokens do base.css. Nunca redefinir hex aqui. */
 :root {
-    /* Sem color-scheme o navegador desenha scrollbar, caret, autofill e menu
-       nativo no tema claro sobre o fundo #0f0f0f. Não é cor nova: é declarar
-       que a página é escura. */
+    /* Sem color-scheme, scrollbar, caret e autofill nascem no tema claro. */
     color-scheme: dark;
     --warn: #F59E0B;
-    /* Bordô de alerta, medido: 3,98:1 sobre #0f0f0f. Bordô mais escuro cai para
-       ~2,3:1 e o aviso deixa de ler como aviso. Não escureça sem medir. SITE §2.1. */
+    /* 3,98:1 sobre --bg. Escurecer derruba a leitura de aviso. Não escureça. */
     --danger: #CE3A4E;
 }
 /* ===== LAYOUT ===== */
@@ -15,22 +12,15 @@ body {
     padding: 16px;
     max-width: 640px;
     margin: 0 auto;
-    /* Um "puxão" no topo do celular recarregava a página no meio do show e
-       refazia as três assinaturas do Firestore. contain mata o pull-to-refresh
-       sem tocar na rolagem interna. */
+    /* contain mata o pull-to-refresh, que recarregava a página no meio do show. */
     overscroll-behavior-y: contain;
-    /* A barra de rolagem sai do token, não do padrão do sistema. */
     scrollbar-color: var(--border) transparent;
     caret-color: var(--gold);
 }
-
-/* Seleção de texto no dourado do sistema, não no azul do navegador. */
 ::selection {
     background: var(--gold);
     color: #0f0f0f;
 }
-
-/* Placeholder é metadado, não texto: mesma cor do --text-muted. */
 ::placeholder {
     color: var(--text-muted);
     opacity: 1;
@@ -39,40 +29,26 @@ body {
 .app-header {
     text-align: center;
     margin: 0 0 16px;
-
-    /* Topo 26px porque o véu da trama cobre os primeiros 22px: com padding
-       simétrico a marca nasce dentro da faixa escura. */
+    /* Topo 26px porque o véu da trama cobre os primeiros 22px. */
     padding: 26px 0 12px;
-    /* background-color na transição evita corte seco ao encolher. */
     transition: padding .2s ease, background-color .2s ease;
     position: sticky;
     top: 0;
     z-index: var(--z-cabecalho);
-    /* Sem backdrop-filter: no Safari iOS ele cria camada própria e o cabeçalho é
-       pintado fora do lugar com o teclado aberto. Não reintroduza. SITE §2.2. */
-    /* Expandido não tem fundo: nada passa por baixo dele ainda. */
+    /* Sem backdrop-filter: pinta o cabeçalho fora do lugar com o teclado aberto. */
     background: transparent;
 }
-/* Textura do EXPANDIDO. Só fora do .encolhido: ali o fundo sólido já cumpre. */
+/* Textura do expandido. No .encolhido o fundo sólido já cumpre. */
 .app-header:not(.encolhido) {
-    /* Cinco camadas, de cima para baixo. As três primeiras são véus na cor da
-       página e existem para a trama não terminar em aresta.
-       Não é mask: mask zeraria ::before e ::after, que vivem fora da caixa. */
+    /* Cinco camadas: três véus na cor da página, luz quente e trama diagonal. */
     background-image:
-        /* 1. véu do topo: a trama só aparece depois de 22px */
         linear-gradient(to bottom, rgba(15, 15, 15, 1) 0, rgba(15, 15, 15, 0) 22px),
-        /* 2. véu lateral esquerda */
         linear-gradient(to right, rgba(15, 15, 15, 1) 0, rgba(15, 15, 15, 0) 18px),
-        /* 3. véu lateral direita */
         linear-gradient(to left, rgba(15, 15, 15, 1) 0, rgba(15, 15, 15, 0) 18px),
-        /* 4. luz quente, a mesma do body::before */
         linear-gradient(to bottom, rgba(212, 168, 83, 0.07), rgba(212, 168, 83, 0) 70%),
-        /* 5. trama diagonal */
         repeating-linear-gradient(135deg, rgba(212, 168, 83, 0.04) 0 1px, transparent 1px 8px);
 }
-/* Véu de saída, em TODOS os estados. Duas camadas:
-   dourada 9% — a única visível no expandido (preto sobre #0f0f0f é inerte);
-   preta 97% — dissolve o conteúdo que passa por baixo no encolhido. */
+/* Véu de saída: dourado 9% no expandido, preto 97% no encolhido. */
 .app-header::before {
     content: '';
     position: absolute;
@@ -86,11 +62,9 @@ body {
     pointer-events: none;
 }
 .app-header .hero-tag { display: none; }
-/* A marca estava no mesmo tamanho do h2 (--fs-xl nos dois): marca e título de
-   seção liam no mesmo nível. O topo da escala é da marca. O encolhido continua
-   em --fs-md, então a faixa de 28px não muda. */
+/* O topo da escala é da marca: sem isto ela empata com o h2. */
 .app-header .logo { font-size: var(--fs-2xl); }
-/* Único bloco da tagline. inline-flex porque ela abriga o lápis de renomear. */
+/* inline-flex porque abriga o lápis de renomear. */
 .app-header .tagline {
     display: inline-flex;
     align-items: center;
@@ -99,21 +73,17 @@ body {
     margin-top: 2px;
     max-width: 100%;
     max-height: 40px;
-    /* `display` entra com allow-discrete: sem ele, trocar inline-flex ↔ none
-       corta a transição e a tagline some de estalo. O @starting-style abaixo
-       define o estado inicial do elemento que acabou de aparecer. */
+    /* allow-discrete: sem ele a troca inline-flex ↔ none corta a transição. */
     transition:
         max-height .2s ease,
         opacity .2s ease,
         margin .2s ease,
         display .2s allow-discrete;
 }
-
 @starting-style {
     .app-header .tagline { max-height: 0; opacity: 0; }
 }
-/* Trunca em uma linha: em duas, muda a altura do cabeçalho e o alvo do top:28px
-   do filtro sticky. O lápis nunca trunca (flex:none). */
+/* Uma linha só: em duas muda a altura do cabeçalho e o top do filtro. */
 .app-header .tagline .tagline-texto {
     min-width: 0;
     overflow: hidden;
@@ -170,16 +140,13 @@ body {
 .logo {
     font-family: 'Playfair Display', serif;
     font-weight: 700;
-    /* Sobrescrito por `.app-header .logo` nas duas telas do app: só o
-       index.html renderiza este tamanho. */
+    /* Sobrescrito por `.app-header .logo`: só o index.html usa este tamanho. */
     font-size: var(--fs-2xl);
     letter-spacing: -0.5px;
     color: var(--gold);
     line-height: 1.1;
     font-style: normal;
-    /* O espaço acima da maiúscula do Playfair é o que fazia a marca parecer
-       baixa no cabeçalho expandido. O trim remove o leading do glifo, não o
-       line-height — a caixa de layout não muda de altura. */
+    /* Remove o leading do glifo, não a caixa de layout. Ver HISTORICO A19. */
     text-box: trim-both cap alphabetic;
 }
 .logo span {
@@ -207,17 +174,12 @@ body::before {
 /* ===== SEÇÕES ===== */
 h2 {
     font-family: 'Playfair Display', serif;
-    /* Um tamanho só servia de 320px a 640px. Os limites saem da escala; o
-       miolo fluido fica em rem porque vw não pertence a escala tipográfica. */
+    /* Limites saem da escala; o miolo fica em rem, porque vw não é degrau. */
     font-size: clamp(var(--fs-lg), 1.1rem + 0.6vw, var(--fs-xl));
     font-weight: 600;
     color: var(--gold);
     margin: 28px 0 12px;
-    /* Playfair carrega leading fantasma acima da maiúscula: sem o trim, o
-       título parece descentralizado na faixa do cabeçalho. */
     text-box: trim-both cap alphabetic;
-    /* Duas ou três linhas: distribui as quebras em vez de deixar uma palavra
-       órfã na última. */
     text-wrap: balance;
 }
 .sub {
@@ -225,13 +187,9 @@ h2 {
     color: var(--text-muted);
     font-size: var(--fs-sm);
     margin-bottom: 24px;
-    /* Frase de estado ("Fila indisponível agora…"), não título: pretty evita a
-       última linha com uma palavra só, o caso que o balance do h2 não cobre. */
     text-wrap: pretty;
 }
-/* Vazio, o parágrafo tem altura 0 mas continua somando 24px de margem. Como
-   vazio é o estado normal da tela (antes de digitar), isso virava um vão
-   permanente entre a busca e a fila. Mesmo padrão do .contador-pedidos:empty. */
+/* Vazio é o estado normal da tela: sem isto sobra vão fixo antes da fila. */
 .sub:empty { display: none; }
 /* ===== FORMULÁRIOS ===== */
 input {
@@ -248,13 +206,10 @@ input:focus {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
-/* Reserva a altura do cabeçalho no cálculo de rolagem do foco: sem a margem, o
-   Safari rola o campo para o topo visível e leva o cabeçalho junto. */
+/* Sem a margem, o foco rola o campo para o topo e leva o cabeçalho junto. */
 #busca {
     scroll-margin-top: 64px;
-    /* type="search" traz o desenho nativo do Safari iOS: cantos próprios e
-       altura diferente do resto. appearance:none devolve o campo ao visual
-       do app; o × nativo fica, porque aqui não existe × externo. */
+    /* appearance:none devolve o campo ao visual do app; o × nativo fica. */
     -webkit-appearance: none;
     appearance: none;
 }
@@ -270,16 +225,13 @@ button {
     font-weight: 600;
     cursor: pointer;
     min-height: 48px;
-    /* manipulation remove a espera por duplo-toque antes de disparar o click.
-       Não bloqueia pinch-zoom: só o duplo-toque, que aqui não tem função. */
+    /* Remove a espera por duplo-toque. Não bloqueia pinch-zoom. */
     touch-action: manipulation;
     transition: background-color .2s ease, color .2s ease,
                 border-color .2s ease, transform .2s ease,
                 opacity .2s ease;
 }
-/* Hover só com cursor de verdade. No iOS o :hover GRUDA depois do toque, e este
-   seletor (0,1,1) vence .chev-btn (0,1,0): era ele que pintava de dourado sólido
-   o botão do card que subia para o lugar do dedo. */
+/* Hover só com cursor: no iOS ele gruda e este seletor (0,1,1) vence o do card. */
 @media (hover: hover) and (pointer: fine) {
     button:hover {
         background: var(--gold-hover);
@@ -348,12 +300,11 @@ footer {
     color: var(--text-muted);
     font-size: var(--fs-sm);
 }
-/* Build visível: torna cache de HTML verificável a olho nu. */
+/* Build visível: cache de HTML verificável a olho nu. */
 .build {
     display: block;
     margin-top: 4px;
-    /* Piso de 12px: .694rem da razão cairia a 11,1px, abaixo do mínimo
-       legível a um metro. */
+    /* --fs-micro é o piso de 12px: abaixo disso não se lê a um metro. */
     font-size: var(--fs-micro);
     letter-spacing: .3px;
     opacity: .7;
@@ -375,14 +326,10 @@ footer {
     z-index: var(--z-toast);
     opacity: 0;
     pointer-events: none;
-    /* Só opacity e transform: o toast não troca display nem entra no top layer,
-       então allow-discrete ali seria declaração inerte. A saída já é animada
-       porque a classe .mostrar muda opacity, não display. */
+    /* Só opacity e transform: o toast não troca display nem entra no top layer. */
     transition: opacity 0.25s ease, transform 0.25s ease;
     max-width: min(90vw, 480px);
     text-align: center;
-    /* Mensagem de toast é frase, não título: pretty evita a última linha com
-       uma palavra só. */
     text-wrap: pretty;
 }
 .toast.mostrar {
@@ -408,8 +355,7 @@ footer {
 .toast.erro { border-color: var(--danger); }
 .toast.aviso { border-color: var(--warn); }
 /* ===== TOAST DE APOIADORES: fixo, sem cronômetro ===== */
-/* Serve para dedicar a música, não para avisar sistema: fica na tela até um
-   toque fora ou no ×. */
+/* Dedicatória, não aviso: fica até um toque fora ou no ×. */
 .toast.apoiadores {
     display: block;
     text-align: left;
@@ -420,8 +366,7 @@ footer {
     overflow-y: auto;
     pointer-events: auto;
 }
-/* Lido a um metro de distância, com o celular no suporte: título em frase,
-   nomes maiores que o corpo do card. */
+/* Lido a um metro: nomes maiores que o corpo do card. */
 .toast.apoiadores .toast-titulo {
     margin: 0 0 8px;
     color: var(--gold);
@@ -457,17 +402,12 @@ footer {
 }
 .toast.apoiadores .toast-x:hover { color: var(--danger); background: transparent; transform: none; }
 /* ===== SELO "É VOCÊ" ===== */
-/* Fita diagonal no canto superior esquerdo. O texto fica no DOM (leitor de tela
-   lê). O recorte é o overflow:hidden do card, não um pseudo-elemento. */
+/* Fita diagonal. O recorte é o overflow:hidden do card, não um pseudo-elemento. */
 .musica.eu .me-tag,
 .musica.junta .me-tag {
     position: absolute;
-    /* Comprimento e espessura são eixos diferentes. Comprimento é geométrico:
-       precisa exceder a diagonal do canto, senão as pontas entram para dentro
-       do card e aparece corte reto. Com 100px os quatro vértices da fita caem
-       fora do primeiro quadrante — as duas pontas são cortadas pelas bordas.
-       Espessura é tipográfica: 12px × 1 + 6px de padding = 18px, com o texto
-       ocupando 67% dela. Antes eram 17px de espessura para 9,3px de texto. */
+    /* 100px é geométrico: precisa exceder a diagonal do canto. */
+    /* Espessura é tipográfica: --fs-micro com line-height 1. Ver HISTORICO A20. */
     top: 11px;
     left: -34px;
     width: 100px;
@@ -479,15 +419,12 @@ footer {
     font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: .6px;
-    /* 1, não 1.2: é uma linha só e a espessura da fita é o que define a
-       proporção com o texto. */
+    /* 1, não 1.2: uma linha só, e a espessura define a proporção. */
     line-height: 1;
     text-align: center;
     white-space: nowrap;
     writing-mode: horizontal-tb;
-    /* Sem text-box aqui: o trim cortava o line box de 11,1px para ~6,7px e a
-       faixa emagrecia 26%, ficando desproporcional ao texto. O padding vertical
-       é que define a espessura. */
+    /* Sem text-box: o trim emagrece a faixa. O padding define a espessura. */
     transform: rotate(-45deg);
     transform-origin: center;
     pointer-events: none;
@@ -501,10 +438,7 @@ h2 .contagem {
 }
 /* ===== HISTÓRICO "JÁ ROLARAM" ===== */
 .hist { display: flex; align-items: flex-start; gap: 10px; }
-/* O histórico cresce sem teto prático (10 em 10, show inteiro). content-visibility
-   pula layout e pintura do que está fora da tela. `auto` em contain-intrinsic-size
-   guarda a última altura medida e usa 72px só na primeira renderização — é o que
-   evita salto de rolagem. 72px = padding 12+12 + duas linhas de ~24px. */
+/* content-visibility pula layout fora da tela; `auto` evita salto de rolagem. */
 #historico-publico > .hist,
 #historico > .hist {
     content-visibility: auto;
@@ -551,15 +485,11 @@ h2 .contagem {
     /* Recorte da fita, mesmo mecanismo do .musica.eu. */
     overflow: hidden;
 }
-/* Fita diagonal do card em execução. Fora do fluxo: como item de coluna, ela
-   empurrava o número para baixo do centro. */
-/* Prefixo "span" obrigatório: ".pedido span" (0,1,1) vence ".agora-tag" (0,1,0)
-   e sobrescrevia cor e tamanho. Mesma armadilha do span.apoio-count. */
+/* Fora do fluxo: como item de coluna, empurrava o número para baixo do centro. */
+/* Prefixo span obrigatório: ".pedido span" (0,1,1) vence ".agora-tag". */
 span.agora-tag {
     position: absolute;
-    /* Mesma geometria da .me-tag: as duas são fita de canto e precisam do mesmo
-       comprimento para cortar as bordas do mesmo jeito. "NOW" só é mais curto
-       que "VOCÊ", o que dá mais folga, não menos. */
+    /* Mesma geometria da .me-tag: as duas precisam do mesmo comprimento. */
     top: 11px;
     left: -34px;
     width: 100px;
@@ -631,8 +561,7 @@ span.agora-tag {
     }
 }
 .pedido .q-col .ord:disabled { opacity: .3; cursor: default; }
-/* O card "Now" não tem ▲. O bloco vazio reserva os 44px do ▲ e devolve a
-   simetria: sem ele o número sobe acima do eixo do card. */
+/* O card Now não tem ▲: o bloco vazio reserva os 44px e devolve a simetria. */
 .pedido.agora .q-col::before {
     content: '';
     width: 44px;
@@ -642,8 +571,7 @@ span.agora-tag {
 .pedido .q-info {
     flex: 1;
     min-width: 0;
-    /* Coluna esticada: título no teto, ações na base. A coluna ▲/nº/▼ define a
-       altura do card, então .acoes passa a coincidir com a base do ▼. */
+    /* Esticada: título no teto, .acoes na base do ▼. */
     align-self: stretch;
     display: flex;
     flex-direction: column;
@@ -661,8 +589,7 @@ span.agora-tag {
 /* Tocada é a ação primária: mais larga que Pular, no mesmo eixo. */
 .pedido .acoes > button[data-op="tocada"] { flex: 1.4; }
 .pedido .acoes > button:hover { transform: none; }
-/* Lixeira na linha de ação. flex:none impede que ela estique como Tocada e
-   Pular. O canto superior direito do card é território do expandir. */
+/* flex:none: não estica como Tocada e Pular. O canto superior direito é do expandir. */
 .pedido .acoes > button.lixeira {
     flex: none;
     width: 44px;
@@ -678,8 +605,7 @@ span.agora-tag {
     color: var(--danger);
     transform: none;
 }
-/* Ícone em 17px: círculo inscrito em 44x44 lê menor que retângulo. O ícone
-   maior fecha a diferença de peso sem mexer no alvo de toque. */
+/* 17px: o círculo inscrito em 44x44 lê menor que retângulo. */
 .pedido .acoes > button.lixeira svg {
     width: 17px;
     height: 17px;
@@ -779,17 +705,12 @@ span.agora-tag {
 }
 /* ===== CAMPO DE FILTRO: sticky sob o cabeçalho ===== */
 /* Com o teclado do iPhone aberto sobra menos de meia tela: campo fora de vista
-   faz digitar às cegas.
-   top:28px = altura do cabeçalho ENCOLHIDO. Se essa altura mudar, mude os dois
-   juntos (este e o limiar de 8px do scroll). */
+   faz digitar às cegas. */
 .busca-fila-wrap {
     position: sticky;
-    /* Altura do cabeçalho encolhido. Era 28px literal aqui e no
-       .app-header.encolhido: dois números que precisam andar juntos e que
-       ninguém juntava. Agora é um token só. */
+    /* Altura do cabeçalho encolhido: um token só. Não volte a literal. */
     top: var(--altura-encolhido);
-    /* 101, não 99: o véu do .app-header::before pinta 28px abaixo da borda e com
-       99 escurecia o topo do campo de busca. */
+    /* 101, não 99: com 99 o véu do cabeçalho escurece o topo do campo. */
     z-index: var(--z-filtro);
     display: flex;
     align-items: stretch;
@@ -799,19 +720,14 @@ span.agora-tag {
     background: var(--veu);
 }
 .busca-fila-wrap[hidden] { display: none; }
-/* 16px cravado, não 1rem: é o limiar abaixo do qual o Safari iOS dá zoom
-   automático, e o zoom era a causa do scroll horizontal. */
+/* 16px cravado, não 1rem: abaixo disso o Safari iOS dá zoom automático. */
 .busca-fila {
     margin: 0;
     padding: 10px 14px;
-    /* Fora da escala de propósito: 16px é piso funcional do Safari iOS, não
-       escolha estética. Coincide com --fs-md, mas não pode virar token —
-       alguém trocaria a razão e reintroduziria o zoom automático. */
+    /* Fora da escala de propósito: não pode virar token. */
     font-size: 16px;
 }
-/* × FORA do input, com 44px: um × dentro do campo fica com 20px e o dedo no
-   palco erra. Círculo só com borda, sem preenchimento: fundo de card criava um
-   retângulo mais claro que a página. */
+/* × fora do input, com 44px: dentro do campo fica com 20px e o dedo erra. */
 .busca-limpar {
     flex: none;
     width: 44px;
@@ -1089,10 +1005,8 @@ input:disabled {
 }
 .chev-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); }
 /* ===== CABEÇALHO DO CONVIDADO: marca centrada ===== */
-/* Grade de três colunas com as laterais em 1fr. As laterais têm SEMPRE a mesma
-   largura, então o chip fica no eixo do logo e não se move quando o contador
-   muda de largura ("1 de 3" vs "4 — acima do limite"). Com flex +
-   space-between o centro andaria junto com o contador. */
+/* Laterais em 1fr: o chip fica no eixo do logo e não anda quando o contador muda
+   de largura. Com flex + space-between, o centro andaria junto. */
 .nome-slot {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1102,8 +1016,6 @@ input:disabled {
 }
 .nome-slot > .tagline {
     grid-column: 1;
-    /* Coluna 1 inteira já é o espaço entre a borda do cabeçalho e a pílula.
-       `center` centraliza dentro dele; `start` colava na borda externa. */
     justify-self: center;
     min-width: 0;
     overflow: hidden;
@@ -1114,22 +1026,16 @@ input:disabled {
     grid-column: 2;
     justify-self: center;
 }
-/* × e contador no MESMO grupo: sem o wrapper, cada um seria um item da grade e
-   o contador cairia na coluna 1. */
+/* × e contador no mesmo grupo: sem o wrapper, o contador cai na coluna 1. */
 .nome-slot > .nome-lado {
     grid-column: 3;
-    /* Duas peças, dois donos. O × age sobre o nome: fica encostado na pílula.
-       O contador é estado da tela: centraliza no espaço que sobra. Centrar o
-       grupo inteiro afastava o × do nome em ~96px e quebrava o vínculo. */
+    /* O × encosta na pílula; o contador centraliza no que sobra. Ver HISTORICO A23. */
     justify-self: stretch;
     display: flex;
     align-items: center;
     gap: 6px;
     min-width: 0;
 }
-/* margin-inline:auto sobre o último item distribui o vão restante em partes
-   iguais dos dois lados. No encolhido não há vão (o grupo shrink-to-fit), então
-   nada muda ali. */
 .nome-slot > .nome-lado .contador-pedidos { margin-inline: auto; }
 .nome-slot > .nome-inline {
     grid-column: 1 / -1;
@@ -1163,12 +1069,10 @@ input:disabled {
     background: transparent;
     transform: none;
 }
-/* Mesmo formato no aberto e no encolhido: muda só a caixa que o contém. */
 .nome-slot .topo-nome {
     display: block;
     width: auto;
-    /* Em vw, não em %: numa coluna `auto` a porcentagem se resolve contra a
-       largura do próprio conteúdo, o que é circular. */
+    /* Em vw, não em %: numa coluna `auto` a porcentagem seria circular. */
     max-width: min(50vw, 220px);
     height: 24px;
     min-height: 24px;
@@ -1199,9 +1103,7 @@ input:disabled {
     padding: 10px 48px 10px 16px;
     border-radius: 100px;
     font-size: var(--fs-sm);
-    /* Sem field-sizing aqui: `input { width: 100% }` vence, e a declaração
-       ficaria inerte. Fazer funcionar exigiria width:auto, que muda a pílula
-       de largura fixa do cabeçalho validado — o ganho não paga o risco. */
+    /* Sem field-sizing: `input { width: 100% }` venceria e seria inerte. */
 }
 .nome-inline .nome-ok {
     position: absolute;
@@ -1227,34 +1129,18 @@ input:disabled {
 /* ===== CABEÇALHO STICKY: encolhe ao rolar ===== */
 .app-header .logo { transition: font-size .2s ease; }
 .app-header.encolhido {
-    /* 28px é a altura DOCUMENTADA deste estado e o mesmo número do top:28px do
-       filtro sticky. Não deixe essa altura ser derivada: o `text-box` da marca
-       corta a caixa do h1 para a altura das maiúsculas (~11,9px em 1.05rem) e o
-       cabeçalho encolhia para ~20px. Com 20px, a pílula de 24px centrada vazava
-       2px acima da viewport (cortada pelo teto) e 2px abaixo do fio dourado.
-       min-height devolve o número ao seu dono; o flex centra a marca dentro
-       dele, sem depender de métrica de fonte. */
+    /* Altura declarada, nunca derivada de métrica de fonte. Ver HISTORICO A19. */
     min-height: var(--altura-encolhido);
     padding: 4px 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* Aqui o fundo é obrigatório: fila, cards e títulos passam por baixo. */
+    /* Obrigatório: fila, cards e títulos passam por baixo. */
     background: var(--veu);
 }
 .app-header.encolhido .logo { font-size: var(--fs-md); }
-/* A linha do nome muda de posicionamento por layout nos DOIS sentidos. No
-   expandido é a segunda linha da grade, abaixo da marca; no encolhido é
-   absoluta, na faixa de 28px. Layout não interpola: a pílula salta para o
-   destino no primeiro frame, com a marca ainda no tamanho do outro estado, e as
-   duas se sobrepõem durante todo o trânsito de 200ms.
-   Na expansão é o pior caso: a linha volta ao fluxo dentro de uma caixa de 28px
-   e transborda sobre a marca, sem animação nenhuma que a esconda.
-   Um keyframe preso a `.encolhido` cobre só a ida. Como o CSS não tem como
-   saber que a troca começou, a classe `.trocando` vem do JS e vale nos dois
-   sentidos: apaga a linha de imediato (fill backwards) e a devolve depois que o
-   cabeçalho assenta. prefers-reduced-motion zera a duração pelo bloco global;
-   a linha reaparece no ponto certo, sem animação. */
+/* Layout não interpola: a classe vem do JS para apagar a linha e devolvê-la
+   depois que o cabeçalho assenta. Ver HISTORICO A24. */
 .app-header.trocando .nome-slot { animation: nomeAssenta .18s .2s both; }
 @keyframes nomeAssenta {
     from { opacity: 0; }
@@ -1265,18 +1151,13 @@ input:disabled {
     opacity: 0;
     margin: 0;
     overflow: hidden;
-    /* display:none, igual ao convidado (.nome-slot .tagline). Zerar a altura não
-       basta: inline-flex continua inline-level e o parágrafo gera uma linha com
-       a altura do strut herdado — era a linha extra abaixo do logo na mesa. */
+    /* display:none é obrigatório: inline-flex zerado ainda gera linha de strut. */
     display: none;
 }
-/* Encolhido: a caixa é definida por left + right, nunca por shrink-to-fit —
-   foi o width:auto em botão dentro de container absoluto sem width que colapsou
-   o chip a um círculo. O × desaparece: apagar nome com o cabeçalho comprimido é
-   toque acidental à espera de acontecer. */
+/* Caixa por left + right, nunca shrink-to-fit: com width:auto o chip colapsou a
+   um círculo. O × desaparece para evitar toque acidental. */
 .app-header.encolhido .nome-slot {
-    /* Sem este display:flex explícito, a grade herdada do expandido desmonta a
-       faixa de 24px. */
+    /* Sem o display explícito, a grade herdada desmonta a faixa de 24px. */
     display: flex;
     position: absolute;
     top: 50%;
@@ -1398,7 +1279,7 @@ body.tem-pos .toast { bottom: 84px; }
     .btn-perigo:hover { background: color-mix(in oklab, var(--danger) 12%, transparent); }
 }
 /* ===== AJUDA DA ORDEM DA FILA ===== */
-/* O "?" saiu de dentro do h2: o leitor de tela anunciava "Fila agora, botão". */
+/* O "?" fica fora do h2: dentro, o leitor anunciava "Fila agora, botão". */
 .fila-cabecalho-topo {
     display: flex;
     align-items: center;
@@ -1406,9 +1287,7 @@ body.tem-pos .toast { bottom: 84px; }
     margin: 28px 0 12px;
 }
 .fila-cabecalho-topo h2 { margin: 0; }
-/* Os 28px do título existem para separar dois blocos de conteúdo. Entre um
-   campo de busca e um título, eles leem como buraco. A regra vale só com
-   #resultado vazio — o estado normal, antes de digitar. */
+/* Entre campo e título, os 28px leem como buraco. Vale só com #resultado vazio. */
 #resultado:empty + .fila-cabecalho .fila-cabecalho-topo { margin-top: 16px; }
 .info-btn {
     /* Âncora do popover da ajuda: o "?" é o ponto de referência. */
@@ -1437,15 +1316,10 @@ body.tem-pos .toast { bottom: 84px; }
     background: var(--gold-soft);
     transform: none;
 }
-/* Popover nativo (D24 revisada em 03/12/2026): vive no top layer, então não
-   disputa z-index com o toast (2000) nem com o modal (1700). Light dismiss e
-   Esc são do navegador. Sem `hidden`: quem esconde é o estado de popover. */
+/* No top layer: não disputa z-index com toast nem modal. Ver D24. */
 .ajuda-fila {
     position-anchor: --ajuda-fila;
-    /* Abaixo do "?", alinhado à borda esquerda. `span-left` (físico) em vez de
-       `span-inline-start` (lógico): misturar palavra física com lógica no mesmo
-       valor e confiar no parser é aposta, e a página é LTR. Sem anchor
-       positioning suportado, o popover cai centralizado — degradação aceitável. */
+    /* `span-left` (físico) porque a página é LTR. Sem suporte, cai centralizado. */
     position-area: bottom span-left;
     margin: 8px 0 0;
     max-width: min(92vw, 420px);
@@ -1492,8 +1366,7 @@ body.tem-pos .toast { bottom: 84px; }
     font-size: var(--fs-sm);
 }
 /* ===== FASE A DE COR: dourado é ação, não decoração ===== */
-/* Escopo .mesa: pedidos.html está validado e não entra aqui. O dourado fica
-   para o que se toca; a hierarquia vem da posição e do peso. */
+/* Escopo .mesa: pedidos.html está validado e não entra aqui. Ver D44 e D58. */
 .mesa h2 {
     color: var(--text);
     padding-left: 10px;
@@ -1507,15 +1380,13 @@ body.tem-pos .toast { bottom: 84px; }
     background: var(--bg-elevated);
     line-height: 1.45;
 }
-/* Contorno dourado em todo card fazia nove cards parecerem nove alvos. O card
-   em execução mantém o número dourado cheio. */
+/* Contorno dourado em todo card fazia nove cards parecerem nove alvos. */
 .mesa .num {
     border-color: var(--border);
     color: var(--text-muted);
 }
 /* ===== SHOWS ANTERIORES: acordeão de dois níveis ===== */
-/* Nível 1: a seção. Nível 2: cada show. O chevron vive no botão e o estado vive
-   em aria-expanded — mesmo padrão do .chev-btn. */
+/* Nível 1: a seção. Nível 2: cada show. Chevron no botão, estado em aria-expanded. */
 .show-btn {
     display: flex;
     align-items: center;
@@ -1525,9 +1396,7 @@ body.tem-pos .toast { bottom: 84px; }
     text-align: left;
 }
 .shows-lista[hidden] { display: none; }
-/* O h2 mantém a semântica de título e o botão dentro dele É o controle: padrão
-   de acordeão do WAI-ARIA. Diferente do "?" da fila, que era comando alheio ao
-   título. */
+/* O botão dentro do h2 é o controle: padrão de acordeão do WAI-ARIA. */
 .h2-toggle { margin: 28px 0 12px; }
 .secao-toggle {
     display: flex;
@@ -1541,9 +1410,7 @@ body.tem-pos .toast { bottom: 84px; }
     background: transparent;
     color: var(--text);
     font-family: 'Playfair Display', serif;
-    /* Mesma expressão do h2: os dois são título de seção e precisam coincidir
-       no pixel. Antes o botão era fixo em 1.35rem e o h2 já era fluido — era
-       uma inconsistência existente, e a escala a torna visível. */
+    /* Mesma expressão do h2: os dois são título de seção. */
     font-size: clamp(var(--fs-lg), 1.1rem + 0.6vw, var(--fs-xl));
     font-weight: 600;
     line-height: 1.25;
@@ -1552,8 +1419,7 @@ body.tem-pos .toast { bottom: 84px; }
     -webkit-tap-highlight-color: transparent;
 }
 .secao-toggle .secao-rotulo { flex: 1; min-width: 0; }
-/* (0,2,0) vence o button:hover global (0,1,1): sem isso o título inteiro ficaria
-   com fundo dourado sólido no desktop. */
+/* (0,2,0) vence o button:hover global: sem isto o título ficaria dourado sólido. */
 @media (hover: hover) and (pointer: fine) {
     .secao-toggle:hover {
         background: transparent;
@@ -1587,18 +1453,15 @@ body.tem-pos .toast { bottom: 84px; }
 }
 .secao-toggle[aria-expanded="true"] .chev,
 .show-btn[aria-expanded="true"] .chev { transform: rotate(-135deg); }
-/* Ativo = preenchido. .btn-sec já é dourado vazado: só o fundo distingue.
-   (0,2,0), igual a .btn-sec:hover e vindo depois: vence o hover no desktop. */
+/* Ativo = preenchido. (0,2,0) e vindo depois: vence o hover no desktop. */
 .show-btn[aria-expanded="true"] {
     background: var(--gold);
     border-color: var(--gold);
     color: #0f0f0f;
-    /* Aberto, o botão cresce: o nome pode ocupar duas linhas. Alinhamento no
-       topo mantém a fração X de Y no teto, junto da data. */
+    /* Aberto o botão cresce: no topo, a fração X de Y fica junto da data. */
     align-items: flex-start;
 }
-/* Recolhido trunca — a lista é varredura, não leitura. Aberto mostra o nome
-   inteiro: quem abriu já escolheu aquele show. */
+/* Recolhido trunca; aberto mostra o nome inteiro, porque a escolha já foi feita. */
 .show-btn[aria-expanded="true"] .show-data {
     overflow: visible;
     text-overflow: clip;
@@ -1606,8 +1469,7 @@ body.tem-pos .toast { bottom: 84px; }
     overflow-wrap: break-word;
 }
 .show-btn[aria-expanded="true"] .show-contagem { color: rgba(15, 15, 15, .72); }
-/* Fio vertical ligando o botão ao setlist: a hierarquia vem do desenho, não de
-   um rótulo repetido. */
+/* Fio vertical ligando o botão ao setlist. */
 .show-setlist {
     margin-top: 8px;
     padding-left: 10px;
@@ -1615,9 +1477,8 @@ body.tem-pos .toast { bottom: 84px; }
 }
 .show-setlist[hidden] { display: none; }
 /* ===== AVISO VISUAL DE PEDIDO NOVO ===== */
-/* Vibração não serve ao músico: o aparelho vive no suporte, a um metro da mão,
-   e o palco abafa o motor. O aviso é VISUAL e fica na periferia do campo de
-   visão — por isso a borda da tela pulsa. */
+/* Vibração não serve: o aparelho vive no suporte e o palco abafa o motor.
+   O aviso é visual e fica na periferia — por isso a borda pulsa. */
 .aviso-pedido {
     position: fixed;
     top: calc(8px + env(safe-area-inset-top));
@@ -1633,18 +1494,14 @@ body.tem-pos .toast { bottom: 84px; }
     background: var(--bg-elevated);
     box-shadow: 0 6px 20px rgba(0, 0, 0, .6);
     cursor: pointer;
-    /* Hoje a faixa aparece de corte. allow-discrete deixa o display animar;
-       @starting-style dá o estado inicial do elemento que acabou de aparecer.
-       Sem suporte, o comportamento é o de hoje — aparece direto. */
+    /* allow-discrete anima o display; @starting-style dá o estado inicial. */
     transition: opacity .22s ease, translate .22s ease, display .22s allow-discrete;
 }
 
 @starting-style {
     .aviso-pedido:not([hidden]) { opacity: 0; translate: 0 -8px; }
 }
-/* .aviso-pedido tem display:flex e vence o [hidden] da UA. Estado escondido
-   declara opacidade e deslocamento aqui, não no :not([hidden]): é o que o
-   @starting-style acima espelha na entrada. */
+/* display:flex vence o [hidden] da UA: o estado escondido declara aqui. */
 .aviso-pedido[hidden] { display: none; opacity: 0; translate: 0 -8px; }
 .aviso-pedido strong {
     flex: 1;
@@ -1665,8 +1522,7 @@ body.tem-pos .toast { bottom: 84px; }
     font-size: var(--fs-sm);
     font-weight: 600;
 }
-/* Anel nas bordas: elemento próprio, não ::after do body (o body::before já é o
-   glow). 1400 fica abaixo do toast (2000): a faixa avisa, não bloqueia. */
+/* Elemento próprio, não ::after do body. 1400 fica abaixo do toast. */
 .aviso-borda {
     position: fixed;
     inset: 0;
@@ -1681,24 +1537,18 @@ body.tem-pos .toast { bottom: 84px; }
     0%, 100% { opacity: .2; box-shadow: inset 0 0 0 rgba(212, 168, 83, 0); }
     50%      { opacity: 1;  box-shadow: inset 0 0 28px rgba(212, 168, 83, .45); }
 }
-/* O bloco global de prefers-reduced-motion só mexe em animation-duration.
-   animation:none desliga o nome: nada roda e o anel fica aceso e parado. */
+/* animation:none desliga o nome: o anel fica aceso e parado. */
 @media (prefers-reduced-motion: reduce) {
     .aviso-borda.ativo { animation: none; opacity: 1; }
 }
 /* ===== CONTRASTE ALTO: a preferência do sistema hoje é ignorada ===== */
-/* Luz de palco é o extremo oposto: quem ativa isto precisa do oposto do que o
-   palco pede. Não é tema novo, é reforço de borda e de texto secundário. */
+/* Quem ativa isto precisa do oposto do palco: reforço de borda e de texto. */
 @media (prefers-contrast: more) {
-    /* Exceção declarada ao AGENTS.md §8.4 ("app.css pode declarar --warn e
-       --danger e mais nada"). Reforçar borda e texto secundário é o único
-       caminho barato: mover para o base.css trocaria dois tokens por dois
-       tokens num arquivo no teto de bytes (PENDENCIAS.md item 4), e a
-       preferência vale só nas duas telas do app. Registrado em ARQUITETURA §2.3. */
+    /* Exceção declarada ao AGENTS.md §8.4. Ver ARQUITETURA §2.3. */
     :root { --border: #4a4a4a; --text-muted: #cfcfcf; }
     .musica, .pedido, .hist { border-width: 2px; }
     .pedido.compacto .card-lado { border-left-width: 2px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v62; }
+:root { --build-app-css: v63; }
