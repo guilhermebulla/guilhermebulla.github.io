@@ -257,9 +257,12 @@ button:focus-visible {
     font-size: var(--fs-sm);
 }
 .musica[data-idx] { cursor: pointer; }
-.musica[data-idx]:hover {
-    border-color: var(--gold);
-    background: var(--gold-soft);
+/* Hover só com cursor: no iOS gruda depois do toque. */
+@media (hover: hover) and (pointer: fine) {
+    .musica[data-idx]:hover {
+        border-color: var(--gold);
+        background: var(--gold-soft);
+    }
 }
 /* ===== AÇÕES DA MESA ===== */
 .btn-sec {
@@ -337,7 +340,9 @@ footer {
     font-weight: 600;
     transform: none;
 }
-.toast .toast-acao:hover { background: var(--gold-soft); transform: none; }
+@media (hover: hover) and (pointer: fine) {
+    .toast .toast-acao:hover { background: var(--gold-soft); transform: none; }
+}
 .toast.erro { border-color: var(--danger); }
 .toast.aviso { border-color: var(--warn); }
 /* ===== TOAST DE APOIADORES: fixo, sem cronômetro ===== */
@@ -812,7 +817,9 @@ span.agora-tag {
     border: 1px solid var(--gold);
     transform: none;
 }
-.apoio-btn:hover { background: var(--gold-soft); transform: none; }
+@media (hover: hover) and (pointer: fine) {
+    .apoio-btn:hover { background: var(--gold-soft); transform: none; }
+}
 .apoio-btn[aria-pressed="true"] {
     background: var(--gold);
     color: #0f0f0f;
@@ -1074,7 +1081,9 @@ input:disabled {
     transform: none;
 }
 .nome-slot .topo-nome[hidden] { display: none; }
-.nome-slot .topo-nome:hover { background: var(--gold-soft); transform: none; }
+@media (hover: hover) and (pointer: fine) {
+    .nome-slot .topo-nome:hover { background: var(--gold-soft); transform: none; }
+}
 .nome-inline {
     position: relative;
     display: flex;
@@ -1107,7 +1116,9 @@ input:disabled {
     font-weight: 700;
     line-height: 1;
 }
-.nome-inline .nome-ok:hover { background: var(--gold-hover); transform: translateY(-50%); }
+@media (hover: hover) and (pointer: fine) {
+    .nome-inline .nome-ok:hover { background: var(--gold-hover); transform: translateY(-50%); }
+}
 .nome-inline .nome-ok:disabled { opacity: .35; cursor: default; }
 /* ===== CABEÇALHO STICKY: encolhe ao rolar ===== */
 .app-header .logo { transition: font-size .2s ease; }
@@ -1292,12 +1303,19 @@ body.tem-pos .toast { bottom: 84px; }
     line-height: 1;
     transform: none;
 }
-.info-btn:hover,
 .info-btn[aria-expanded="true"] {
     border-color: var(--gold);
     color: var(--gold);
     background: var(--gold-soft);
     transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    .info-btn:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+        background: var(--gold-soft);
+        transform: none;
+    }
 }
 /* No top layer: não disputa z-index com toast nem modal. Ver D24. */
 .ajuda-fila {
@@ -1534,4 +1552,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v64; }
+:root { --build-app-css: v65; }
