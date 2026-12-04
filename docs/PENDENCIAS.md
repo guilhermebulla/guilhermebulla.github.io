@@ -5,58 +5,9 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 04/12/2026 · código `806e738` · base.css v6 · tokens.css v3 · app.css v62 · fila.js v7
+Última revisão: 04/12/2026 · código `acb39807` · base.css v6 · tokens.css v3 · app.css v64 · fila.js v7
 
 ## Fila ativa
-
-### 1. Pedido órfão na virada — confirmar em dois aparelhos
-A contenção está no código desde `936b5002`: trava de show vazio, número do show
-encerrado fixado antes do `await` e `arquivarSobras()` em duas passadas,
-imediata e 8 s depois. A varredura devolve quantas sobras pegou e a mesa informa
-o número em toast — sem isso o órfão some em silêncio. Falta provar em aparelho.
-
-**Concluído quando:** com a rede em Slow 3G, o aparelho B pede durante o
-encerramento e o pedido termina em um de dois estados visíveis — `show` N+1 na
-fila nova, ou arquivado como `encerrada` pela varredura, com o toast dizendo
-quantos. Nunca `status: 'fila'` com `show` N e `arquivado: false`. Repetir três
-vezes: é bug de janela, e uma rodada limpa não prova nada.
-
-### 2. Dieta do `app.css` — destravar a leitura pinada (PRIMORDIAL)
-`app.css` tem 56.753 B: quatro vezes e meia o limiar de 12 KB. Não se lê
-pinado, e é nele que vivem os itens 3 e 4 desta fila. Enquanto durar, todo
-trabalho nas duas telas do app começa com o dono exportando `.txt` — o que
-custa um turno por sessão e envelhece o contexto.
-
-Duas operações, cada uma em commit próprio, comportamento idêntico após cada
-passo. Nenhum seletor, declaração, valor ou geometria muda.
-
-**2.1 Comentário em uma linha (D56).** O `app.css` carrega parágrafos que
-explicam decisões já registradas em `ARQUITETURA.md` §8 e incidentes já
-registrados em `HISTORICO.md`. Cortar é remover, não reescrever: uma linha por
-bloco, incidente citado em sigla (`HISTORICO A20`), sem data, sem medição
-justificada, sem alternativa descartada. Precedente: a mesma dieta levou o
-`base.css` de 13.153 B a 11.198 B sem tocar em um pixel.
-
-**2.2 Auditoria de seletor morto.** Levantar todos os seletores contra o DOM
-real de `mesa.html` e `pedidos.html` **e** contra o que o JS escreve na tela
-(`.travado`, `.ocupado`, `.destacado`, `.pronto`, `.cheio`, `.compacto`,
-`.agora`, `.eu`, `.junta`). Grep só de HTML produz falso morto e já produziu
-(`HISTORICO` A12). O que sobrar morto sai; o que for vivo fica.
-
-**Estimativa, não medição:** a dieta de comentário deve devolver algo entre 20
-e 25 KB, deixando o arquivo em torno de 32 KB — abaixo do que é hoje, ainda
-acima do limiar. Chegar a 12 KB exige etapa 3.
-
-**2.3 Se ainda truncar, dividir por tela.** `app.css` é exclusivo de
-`pedidos.html` e `mesa.html`, e a maior parte das regras pertence a uma só
-delas. A divisão seria `app.css` (comum: header, toast, cards, rodapé) +
-`mesa.css` + `pedidos.css`, com `--build-app-css` mantido no comum e um token
-novo por arquivo novo. **Não iniciar antes de 2.1 e 2.2 fechadas:** dividir um
-arquivo que ninguém consegue ler é apostar em regra órfã.
-
-**Concluído quando:** 2.1 e 2.2 entregues com `--build-app-css` bumpado em cada
-commit e as duas telas conferidas em tela depois do último; e a decisão sobre
-2.3 tomada com o número medido em mão.
 
 ### 3. Nome longo no botão de show aberto
 O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. Falta
@@ -84,34 +35,6 @@ entre frames.
 
 Se falhar, o suspeito é o timer fixo não reagendado na inversão. Correção só
 depois do vídeo.
-
-### 5. Documentação acima do limiar — um corte
-`ARQUITETURA.md` é o único documento acima do limiar. `HISTORICO.md` saiu em
-04/12/2026 com a criação de `CRONOLOGIA.md`, e `base.css` já havia saído. É dívida
-de leitura, não de código: o arquivo só se consulta em `.txt`, e documento que não
-se lê pinado não pode ser citado com verificação.
-
-#### `ARQUITETURA.md` dividido em quatro
-33.396 B, e dieta de prosa não resolve: quase tudo é fato que a IA precisa. O
-corte é por assunto, não por redação.
-
-| Arquivo | Conteúdo |
-|---|---|
-| `ARQUITETURA.md` | §1 visão geral, §2 tokens/cascata/cache, §3 segurança, §9 ponteiros (~7 KB) |
-| `ARQUITETURA-MESA.md` | §6 e §6.1–6.10 (~9 KB) |
-| `ARQUITETURA-CONVIDADO.md` | §5 e §5.1–5.9 (~7 KB) |
-| `ARQUITETURA-DECISOES.md` | D01–D55 com o registro de revisões (~8 KB) |
-
-Decidido em 03/12/2026: prefixo `ARQUITETURA`, não `HISTORICO` — o agrupamento
-é por assunto, e `ARQUITETURA-MESA` descreve arquitetura, não histórico. Hífen
-sem espaço, porque `Rules do Firestore.md` já paga o atrito do `%20`.
-`ARQUITETURA.md` **não é renomeado**: continua sendo a porta de entrada, e
-assim nenhum dos ponteiros atuais quebra.
-
-**Concluído quando:** os quatro abaixo de 12 KB, `ARQUITETURA.md` apontando para
-os três, e todo "ver §N" conferido no destino — a varredura inclui `AGENTS.md`,
-`DADOS.md`, `ESTILO.md`, `PENDENCIAS.md`, `HISTORICO.md`, `OPERACAO.md` e
-`README.md`.
 
 ## Decisões pendentes do dono
 

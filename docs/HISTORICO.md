@@ -158,6 +158,20 @@ dois sentidos, reiniciada por `void offsetWidth` e removida por timer de 420ms. 
 troca começou é do JS; (c) elemento que muda de posicionamento precisa sumir antes
 e voltar depois. Custo aceito: a linha some por 380ms a cada travessia.
 
+**A25 · 04/12 · a tabela que "não estava quebrada"** — a leitura por URL do
+`AGENTS.md` devolveu o §7 sem a linha `|---|---|`, e eu acusei duas vezes uma
+tabela quebrada que não existia; o bloco de conserto teria criado um segundo
+separador. O leitor colapsa linha em branco, não só decodifica entidade. → Não
+afirme defeito em documento sem ter visto o fonte real. `AGENTS.md` §4.
+
+**A26 · 04/12 · a dieta prometida era quatro vezes maior** — o `PENDENCIAS`
+estimava que a dieta de comentário devolveria 20 a 25 KB e deixaria o `app.css`
+em ~32 KB. Mediado, devolveu 10.170 B e o arquivo ficou em 46.583 B. A
+estimativa, escrita por leitura visual e não por byte, sustentava um plano de
+três etapas para chegar a 12 KB que não chegava a 12 KB nem somando as etapas.
+→ Estimativa de tamanho se mede pelo campo `size` da árvore, antes e depois.
+Nunca por leitura visual do arquivo. `PENDENCIAS.md` D61.
+
 ## Como manter
 - Incidente novo entra com data e a regra que gerou. Sem regra, não entra.
 - Item resolvido não sai: o arquivo só cresce.
