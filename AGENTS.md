@@ -125,7 +125,7 @@ Negócio, carreira e posicionamento não estão neste repositório.
 | Campos, Rules, índices | `docs/DADOS.md` |
 | O que falta fazer | `docs/PENDENCIAS.md` |
 | Decisão de produto | `docs/ARQUITETURA.md` §8 |
-| Comando de console, limpeza | `docs/OPERACAO.md` |
+| Comando de console, limpeza | **nada.** `docs/OPERACAO.md` é do dono e a IA não lê (§8.10) |
 | Bug sem explicação pelas regras | `docs/HISTORICO.md` |
 
 `docs/HISTORICO.md` não se lê por padrão. É diagnóstico e só serve a sintoma
@@ -144,7 +144,9 @@ obscuro.
 7. Não renomeie `*.html`. São as URLs publicadas.
 8. Não crie `package.json`, bundler, framework nem etapa de build. O Pages serve
    os arquivos como estão.
-9. Não crie documento novo para uma seção de dez linhas. Cresça o existente.
+9. Não crie doc novo para uma seção de dez linhas. Cresça o existente.
+10. `docs/OPERACAO.md` é doc do dono. A IA n lê, n cita e n edita sem pedido do dono.
+    Serve pro dono operar o console. A IA sabe fazê-lo sem essa ajuda.
 
 ## 9. Armadilhas de CSS
 
