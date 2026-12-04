@@ -5,7 +5,7 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 04/12/2026 · código `3355f63c` · base.css v6 · tokens.css v3 · app.css v64 · fila.js v7
+Última revisão: 04/12/2026 · código `0e6c5d93` · base.css v6 · tokens.css v3 · app.css v64 · fila.js v7
 
 ## Fila ativa
 
@@ -106,4 +106,7 @@ depois do vídeo.
   cabeçalho" não é pendência; "print de Android e iOS com o teclado aberto" é.
 - Concluiu → apaga o item. O registro do que foi feito vive em `HISTORICO.md`.
 - Se um item virar decisão de produto, sai daqui e entra em `ARQUITETURA.md` §8.
+- Toda pendência declara **qual problema real resolve e como o ganho se mede**.
+  Sem isso, não entra. Fila que aceita item sem critério enche de trabalho que
+  não muda nada.
 - Este arquivo é fila, não ata.

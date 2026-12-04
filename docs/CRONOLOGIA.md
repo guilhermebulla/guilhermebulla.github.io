@@ -27,6 +27,11 @@ vigentes (`ARQUITETURA.md`), fila de trabalho (`PENDENCIAS.md`) nem comandos
 | 03/12/2026 | `AGENTS.md` e `docs/ESTILO.md` sanitizados: prosa e histórico removidos, 12.130 → 8.676 B e 10.263 → 7.820 B |
 | 04/12/2026 | `OPERACAO.md` vira documento do dono; a IA não o lê (`AGENTS.md` §8.10) |
 | 04/12/2026 | `CRONOLOGIA.md` criado; `HISTORICO.md` só com incidentes |
+| 04/12/2026 | `OPERACAO.md` vira documento do dono; a IA não o lê (`AGENTS.md` §8.10) |
+| 04/12/2026 | `HISTORICO.md` reduzido a índice de uma linha por incidente: 11.297 → 4.466 B |
+| 04/12/2026 | Dieta do `app.css` fechada: 56.753 → 46.050 B em dois commits (v63, v64) |
+| 04/12/2026 | Itens 2 e 5 do `PENDENCIAS` encerrados; D60 e D61 registradas |
+| 04/12/2026 | `ESTADO.md` criado como foto volátil; D62 registrada |
 
 ## Como manter
 - Marco novo entra aqui com data. Item concluído não sai: o arquivo só cresce.
