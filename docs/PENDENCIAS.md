@@ -92,7 +92,7 @@ de leitura, não de código: o arquivo só se consulta em `.txt`, e documento qu
 se lê pinado não pode ser citado com verificação.
 
 #### `ARQUITETURA.md` dividido em quatro
-31.563 B, e dieta de prosa não resolve: quase tudo é fato que a IA precisa. O
+33.396 B, e dieta de prosa não resolve: quase tudo é fato que a IA precisa. O
 corte é por assunto, não por redação.
 
 | Arquivo | Conteúdo |
