@@ -125,18 +125,7 @@ body {
     height: 1px;
     background: linear-gradient(to right, transparent 0%, var(--gold) 50%, transparent 100%);
 }
-.hero-tag {
-    display: inline-block;
-    color: var(--gold);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-    border: 1px solid var(--gold);
-    padding: 4px 12px;
-    border-radius: 100px;
-}
+
 .logo {
     font-family: 'Playfair Display', serif;
     font-weight: 700;
@@ -272,9 +261,6 @@ button:focus-visible {
     border-color: var(--gold);
     background: var(--gold-soft);
 }
-/* ===== MENSAGENS ===== */
-.aviso { color: var(--warn); }
-.erro { color: var(--danger); }
 /* ===== AÇÕES DA MESA ===== */
 .btn-sec {
     background: transparent;
@@ -620,8 +606,6 @@ span.agora-tag {
     opacity: .6;
     pointer-events: none;
 }
-/* ===== FILTRO DA FILA DA MESA ===== */
-/* hidden sozinho não funciona aqui: .pedido tem display:flex e vence a UA. */
 /* ===== TÍTULO DA FILA + LUPA ===== */
 /* A lupa fica FORA do h2: render() reescreve #fila-titulo.innerHTML a cada
    snapshot e destruiria qualquer botão colocado dentro dele. */
@@ -753,7 +737,6 @@ span.agora-tag {
 .busca-limpar:active:not(:disabled) { border-color: var(--danger); color: var(--danger); }
 /* Vazio: visível, mas apagado. Mesmo padrão do .nome-ok:disabled. */
 .busca-limpar:disabled { opacity: .35; cursor: default; }
-.busca-limpar[hidden] { display: none; }
 .pedido[hidden] { display: none; }
 /* ===== CONTADOR DE PEDIDOS DO CONVIDADO ===== */
 /* Vazio, :empty o retira do fluxo: sem isso reservava altura em toda tela sem
@@ -1551,4 +1534,4 @@ body.tem-pos .toast { bottom: 84px; }
 }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v63; }
+:root { --build-app-css: v64; }
