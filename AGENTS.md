@@ -128,10 +128,11 @@ Negócio, carreira e posicionamento não estão neste repositório.
 | O que falta fazer | `docs/PENDENCIAS.md` |
 | Decisão de produto | `docs/ARQUITETURA.md` §8 |
 | Comando de console, limpeza | **nada.** `docs/OPERACAO.md` é do dono e a IA não lê (§8.10) |
-| Bug sem explicação pelas regras | `docs/HISTORICO.md` |
+| Bug sem explicação pelas regras | `docs/HISTORICO.md` — **só a linha do incidente** (§8.11) |
 
-`docs/HISTORICO.md` não se lê por padrão. É diagnóstico e só serve a sintoma
-obscuro.
+`docs/HISTORICO.md` é índice de uma linha por incidente. Não se lê de rotina e
+não se lê inteiro nem com `.txt`: leia a linha do sintoma e pare. A narrativa
+completa vive no histórico do Git do arquivo, para o dono, nunca para a IA.
 
 ## 8. Regras invioláveis
 
@@ -150,6 +151,10 @@ obscuro.
 10. `docs/OPERACAO.md` é documento do dono. A IA não lê, não cita e não edita sem
     pedido expresso. Serve para o dono operar o console. A IA sabe fazê-lo sem
     essa ajuda.
+11. `docs/HISTORICO.md` não se lê, exceto por pedido expresso do dono ou por
+    sintoma que as regras vigentes não expliquem. Nesse caso, leia só a linha do
+    incidente; a narrativa não se consulta. Arquivo grande aqui é falha do
+    documento, não do leitor.
 
 ## 9. Armadilhas de CSS
 
