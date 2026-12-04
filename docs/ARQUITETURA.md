@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 03/12/2026 · código `6c9bbe8f` · base.css v3 · app.css v61 · fila.js v7
+Última revisão: 04/12/2026 · código `5486445` · base.css v6 · tokens.css v3 · app.css v65 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
@@ -61,8 +61,7 @@ agora desloca também o mapeamento de letras do karaokê, que casa por
 título+artista exato.
 
 `app.css` é exclusivo das duas telas do app e carrega depois do `base.css`.
-`conecte-se.css` ainda mantém tokens próprios — unificação pendente
-(`PENDENCIAS.md`).
+Nenhuma página declara token próprio: o único lugar é o `tokens.css` (D57).
 
 ### 1.1 `fila.js` — o módulo compartilhado
 
@@ -164,7 +163,7 @@ ocultação da tagline.
   `?v=N`.
 - Versão declarada uma vez por arquivo: `--build-tokens-css` no `tokens.css`
   (v3), `--build-base-css` no `base.css` (v6), `--build-app-css` no `app.css`
-  (v62), `BullaFila.versao` no JS (v7). Os quatro são independentes: o token que
+  (v65), `BullaFila.versao` no JS (v7). Os quatro são independentes: o token que
   muda é o do arquivo que mudou.
 - Falta de token vira `?` no rodapé, e a linha ganha `· cache?` uma vez no fim.
   O fallback nunca repete o rótulo (`HISTORICO.md` A21).
@@ -187,7 +186,7 @@ ocultação da tagline.
   `--text-muted` dentro de `@media (prefers-contrast: more)`. É o único ponto em
   que `app.css` toca token do `base.css`. Motivo: a preferência vale só nas duas
   telas do app, e mover para o `base.css` gastaria bytes num arquivo no teto
-  (`PENDENCIAS.md` item 4).
+  (11,2 KB).
 
 ## 3. Segurança no cliente
 
