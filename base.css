@@ -1,24 +1,12 @@
-/* ===== BASE.CSS — Estilos compartilhados entre todas as páginas ===== */
-/* Gerado a partir do index debug-12 — BullaAcoustic */
-/* Separação: base.css (shared) + index.css (home-specific) */
-
+/* ===== BASE.CSS — compartilhado pelas cinco páginas ===== */
 /* ===== TOKENS ===== */
-/* Um lugar só, para as cinco páginas. O @import resolve o cache por
-   construção: todo HTML que já pede base.css passa a receber os tokens, sem
-   depender de <link> novo em index, repertorio ou conecte-se — e HTML velho em
-   cache não fica sem cor.
-   Sem camada de propósito: app.css carrega depois e continua vencendo o
-   --border do prefers-contrast, exatamente como hoje. @layer é commit próprio,
-   com index/repertorio/conecte-se na mão. */
+/* Sem @layer de propósito: app.css carrega depois e continua vencendo o
+   --border do prefers-contrast. Camadas são commit próprio. */
 @import url("tokens.css");
 
 /* ===== RESET ===== */
-/* `margin/padding: 0` em `*` não pode ser sobrescrito por camada de menor
-   prioridade — é o que recomendação de plataforma desaconselha. Restrito a
-   tipo de elemento, com `:where()` de especificidade zero: qualquer regra
-   futura vence sem precisar de !important.
-   `box-sizing` continua em `*` porque é o único seletor que alcança
-   pseudo-elementos. */
+/* Por tipo de elemento e em :where() (especificidade 0): qualquer regra futura
+   vence sem !important. box-sizing fica em * para alcançar pseudo-elementos. */
 *,
 *::before,
 *::after {
@@ -98,8 +86,8 @@ section {
 
 /* ===== TYPOGRAPHY: SECTION TITLES ===== */
 .section-title {
-    font-size: clamp(2rem, 5vw, 2.75rem);
-    color: var(--gold);
+    font-size: var(--fs-display-2);
+    color: var(--text);
     margin-bottom: 16px;
     text-align: center;
 }
@@ -113,11 +101,8 @@ section {
 }
 
 /* ===== HEADER ===== */
-/* Só o cabeçalho das páginas de conteúdo. `.app-header` é do app.css e é
-   `sticky`, não `fixed`: sem o :not(), este bloco pintava `backdrop-filter` e
-   `position: fixed` nele — foi a origem do A7 e é a razão de o app.css carregar
-   um reset manual de backdrop-filter. Com o :not() o conflito deixa de existir
-   por construção, não por ordem de carregamento. */
+/* :not(.app-header) porque sem ele este bloco pintava fixed e backdrop-filter
+   no cabeçalho do app (HISTORICO A7). */
 header:not(.app-header) {
     position: fixed;
     top: 0;
@@ -201,8 +186,7 @@ nav {
     border-radius: var(--r-3);
     font-weight: 600;
     font-size: 1rem;
-    /* `all` obriga o navegador a observar toda propriedade, inclusive as que
-       ninguém anima. Lista explícita: mesmo efeito na tela, menos trabalho. */
+    /* Lista explícita em vez de all: mesmo efeito, menos trabalho do navegador. */
     transition: background-color .2s ease, color .2s ease,
                 border-color .2s ease, transform .2s ease;
     cursor: pointer;
@@ -359,9 +343,8 @@ footer {
         right: 0;
         width: 66.67%;
         height: 100vh;
+        /* Sem backdrop-filter: mesmo mecanismo do HISTORICO A7, agora no site. */
         background: rgba(15, 15, 15, 0.98);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
         padding: 80px 24px 24px;
         gap: 0;
         border-left: 2px solid var(--gold);
@@ -430,9 +413,9 @@ footer {
         background: var(--gold);
         color: #0f0f0f;
         padding: 14px 28px;
-        border-radius: 100px;
+        border-radius: var(--r-round);
         font-weight: 600;
-        font-size: 0.95rem;
+        font-size: var(--fs-sm);
         font-family: 'Inter', sans-serif;
         text-decoration: none;
         box-shadow: 0 4px 24px rgba(212, 168, 83, 0.4);
@@ -457,9 +440,7 @@ footer {
         left: 0;
         width: 100%;
         height: 100vh;
-        background: rgba(15, 15, 15, 0.3);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        background: rgba(15, 15, 15, 0.62);
         z-index: 998;
         cursor: pointer;
     }
@@ -508,12 +489,7 @@ footer {
     }
 }
 
-/* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé de pedidos.html e mesa.html ===== */
-/* Mesmo mecanismo do app.css: a versão vive dentro do arquivo, porque não existe
-   ?v=N (D29) nem etapa de build. Bumpar ao alterar o base.css, inclusive
-   alteração que só mexe em comentário (AGENTS.md §8.2).
-   Sem leitor em index.html, repertorio.html e conecte-se.html: essas páginas não
-   têm rodapé de build, e token sem leitor é código morto. */
-:root { --build-base-css: v4; }
+/* ===== VERSÃO — lida pelo rodapé de pedidos.html e mesa.html. Bumpar sempre. ===== */
+:root { --build-base-css: v5; }
 
 /* ===== FIM BASE.CSS ===== */
