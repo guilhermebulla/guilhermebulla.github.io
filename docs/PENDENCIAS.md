@@ -5,11 +5,33 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 04/12/2026 · código `acb39807` · base.css v6 · tokens.css v3 · app.css v64 · fila.js v7
+Última revisão: 04/12/2026 · código `3355f63c` · base.css v6 · tokens.css v3 · app.css v64 · fila.js v7
 
 ## Fila ativa
 
-### 3. Nome longo no botão de show aberto
+### 1. `:hover` com fundo fora da media query de cursor
+Seis regras do `app.css` declaram fundo em `:hover` sem
+`@media (hover: hover) and (pointer: fine)`, contra a D45 e o `AGENTS.md` §9. No
+iOS o estado gruda depois do toque: o elemento fica pintado até o próximo
+re-render.
+
+- `.musica[data-idx]:hover` — botão de resultado da busca
+- `.toast .toast-acao:hover` — ação do toast
+- `.apoio-btn:hover` — coração da fila pública
+- `.nome-slot .topo-nome:hover` — chip do nome
+- `.nome-inline .nome-ok:hover` — ✓ de confirmar nome
+- `.info-btn:hover, .info-btn[aria-expanded="true"]` — o "?" da ajuda; **este
+  mistura hover e estado no mesmo bloco e precisa ser dividido em dois**
+
+**Concluído quando:** no iPhone, tocar em cada um e sair do elemento sem
+recarregar a página — nenhum fica com fundo dourado grudado. O `.info-btn` deve
+continuar dourado quando o popover está aberto e voltar ao neutro quando fecha.
+Vídeo curto de cada gesto, com a linha do rodapé visível.
+
+Correção é mecânica: mover cada `:hover` para dentro da media query, mantendo o
+seletor de estado do `.info-btn` fora dela.
+
+### 2. Nome longo no botão de show aberto
 O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. Falta
 ver um nome de 30 a 40 caracteres em tela real.
 
@@ -22,7 +44,7 @@ expandir o índice.
 Se a fração descer junto com a segunda linha, `.show-btn[aria-expanded="true"]`
 precisa de `align-items: flex-start` — mas só depois do print.
 
-### 4. Transição do cabeçalho — validar em aparelho
+### 3. Transição do cabeçalho — validar em aparelho
 A sobreposição da pílula sobre a marca foi resolvida em `45b8f0c6` com a classe
 `.trocando`, que apaga a linha do nome durante a troca. O mecanismo depende de
 um timer de 420ms e de `void offsetWidth` para reiniciar a animação quando o
