@@ -5,7 +5,7 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 03/12/2026 · código `6c9bbe8f` · base.css v3 · app.css v61 · fila.js v7
+Última revisão: 04/12/2026 · código `806e738` · base.css v6 · tokens.css v3 · app.css v62 · fila.js v7
 
 ## Fila ativa
 
@@ -21,62 +21,81 @@ fila nova, ou arquivado como `encerrada` pela varredura, com o toast dizendo
 quantos. Nunca `status: 'fila'` com `show` N e `arquivado: false`. Repetir três
 vezes: é bug de janela, e uma rodada limpa não prova nada.
 
-### 2. Cabeçalho no iOS com o teclado aberto
-O cabeçalho desaparece quando o teclado abre no iPhone. A hipótese do
-`backdrop-filter` caiu em 30/11; a causa apontada é a viewport visual do WebKit.
-O cabeçalho mudou muito desde então (altura fixada em `min-height: 28px`, classe
-`.trocando`, `font-size` em token). Testar em Android antes de escrever CSS
-novo, para saber se o problema é do iOS ou do layout.
+### 2. Dieta do `app.css` — destravar a leitura pinada (PRIMORDIAL)
+`app.css` tem 56.753 B: quatro vezes e meia o limiar de 12 KB. Não se lê
+pinado, e é nele que vivem os itens 3 e 4 desta fila. Enquanto durar, todo
+trabalho nas duas telas do app começa com o dono exportando `.txt` — o que
+custa um turno por sessão e envelhece o contexto.
 
-**Concluído quando:** comportamento descrito nos dois sistemas, com print de
-cada um, **com a linha do rodapé visível** — sem ela o print não prova versão.
+Duas operações, cada uma em commit próprio, comportamento idêntico após cada
+passo. Nenhum seletor, declaração, valor ou geometria muda.
+
+**2.1 Comentário em uma linha (D56).** O `app.css` carrega parágrafos que
+explicam decisões já registradas em `ARQUITETURA.md` §8 e incidentes já
+registrados em `HISTORICO.md`. Cortar é remover, não reescrever: uma linha por
+bloco, incidente citado em sigla (`HISTORICO A20`), sem data, sem medição
+justificada, sem alternativa descartada. Precedente: a mesma dieta levou o
+`base.css` de 13.153 B a 11.198 B sem tocar em um pixel.
+
+**2.2 Auditoria de seletor morto.** Levantar todos os seletores contra o DOM
+real de `mesa.html` e `pedidos.html` **e** contra o que o JS escreve na tela
+(`.travado`, `.ocupado`, `.destacado`, `.pronto`, `.cheio`, `.compacto`,
+`.agora`, `.eu`, `.junta`). Grep só de HTML produz falso morto e já produziu
+(`HISTORICO` A12). O que sobrar morto sai; o que for vivo fica.
+
+**Estimativa, não medição:** a dieta de comentário deve devolver algo entre 20
+e 25 KB, deixando o arquivo em torno de 32 KB — abaixo do que é hoje, ainda
+acima do limiar. Chegar a 12 KB exige etapa 3.
+
+**2.3 Se ainda truncar, dividir por tela.** `app.css` é exclusivo de
+`pedidos.html` e `mesa.html`, e a maior parte das regras pertence a uma só
+delas. A divisão seria `app.css` (comum: header, toast, cards, rodapé) +
+`mesa.css` + `pedidos.css`, com `--build-app-css` mantido no comum e um token
+novo por arquivo novo. **Não iniciar antes de 2.1 e 2.2 fechadas:** dividir um
+arquivo que ninguém consegue ler é apostar em regra órfã.
+
+**Concluído quando:** 2.1 e 2.2 entregues com `--build-app-css` bumpado em cada
+commit e as duas telas conferidas em tela depois do último; e a decisão sobre
+2.3 tomada com o número medido em mão.
 
 ### 3. Nome longo no botão de show aberto
 O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. Falta
 ver um nome de 30 a 40 caracteres em tela real.
 
-**Concluído quando:** print da mesa com um show aberto, nome longo, mostrando o
-nome inteiro e a fração "X de Y" alinhada no teto do botão.
+**Concluído quando:** print da mesa com um show aberto, nome de 30 a 40
+caracteres, mostrando o nome inteiro e a fração "X de Y" alinhada no teto do
+botão. Caminho sem sujar fila real: criar um pedido de teste, nomear o show com
+`Casamento Ana e Rafael - Espaço Villa` (38 caracteres), encerrar o show e
+expandir o índice.
 
-### 4. Revisão do `base.css` — dívida estrutural, com teto de bytes
-Três achados de 03/12/2026, anteriores à funcionalidade de pedidos ao vivo:
-(a) `header { backdrop-filter: blur(14px) }` é global e pintava o `.app-header`
-das duas telas — neutralizado no `app.css` v52, mas a origem continua lá para
-qualquer página que use `<header>`; (b) `* { margin: 0; padding: 0;
-box-sizing }` é reset global, que o guia do Chrome desaconselha porque não pode
-ser sobrescrito por camada de menor prioridade; (c) `header { position: fixed }`
-genérico, que o app precisa derrubar com `position: sticky` — só funciona por
-ordem de carregamento.
+Se a fração descer junto com a segunda linha, `.show-btn[aria-expanded="true"]`
+precisa de `align-items: flex-start` — mas só depois do print.
 
-RESTRIÇÃO: `base.css` tem 12.205 B desde 03/12/2026 e **já passou** do limiar de
-truncamento da leitura por URL. A revisão tem de **reduzir** bytes, não apenas
-não crescer. Enquanto isso não acontece, `base.css` só é legível em `.txt`.
-
-**Concluído quando:** `@layer` declarado na primeira linha, reset restrito a
-tipos de elemento em vez de `*`, arquivo abaixo de 12 KB, e `index.html` e
-`repertorio.html` conferidas em tela. Não se faz junto de funcionalidade.
-
-### 5. Transição do cabeçalho — validar em aparelho
+### 4. Transição do cabeçalho — validar em aparelho
 A sobreposição da pílula sobre a marca foi resolvida em `45b8f0c6` com a classe
 `.trocando`, que apaga a linha do nome durante a troca. O mecanismo depende de
 um timer de 420ms e de `void offsetWidth` para reiniciar a animação quando o
-sentido inverte. Funcionou em tela de teste; falta ver em aparelho real, com
-rolagem rápida para cima e para baixo no meio da travessia.
+sentido inverte. Funcionou em tela de teste; falta ver em aparelho real.
 
-**Concluído quando:** rolagem rápida alternando direção três vezes, no iPhone e
-no Android, sem nenhum frame com a pílula sobre a marca e sem a linha do nome
-sumida por mais de 0,5 s.
+**Concluído quando:** três idas e voltas rápidas no limiar, no iPhone e no
+Android, gravadas em vídeo — frame a frame, nenhuma pílula sobre a marca e a
+linha do nome nunca ausente por mais de 0,5 s. Vídeo, não print: o defeito vive
+entre frames.
 
-### 6. Documentação acima do limiar — três cortes, em ordem de risco
-Três arquivos não se leem pinados: `ARQUITETURA.md` (31.563 B), `HISTORICO.md`
-(14.782 B) e `base.css` (12.205 B). O `base.css` é o item 4 e não entra aqui.
+Se falhar, o suspeito é o timer fixo não reagendado na inversão. Correção só
+depois do vídeo.
+
+### 5. Documentação acima do limiar — dois cortes, em ordem de risco
+Dois arquivos não se leem pinados: `ARQUITETURA.md` (31.563 B) e
+`HISTORICO.md` (14.782 B). O `base.css` saiu desta lista em 04/12/2026: está em
+11.198 B e volta a ser legível pinado.
 Os outros dois são dívida de leitura, não de código: hoje só se consultam em
 `.txt`, e documento que não se lê pinado não pode ser citado com verificação.
 
 Cada subitem é um commit próprio. Não fazer os três na mesma sessão: o 6.3 mexe
 em ponteiros de sete documentos e precisa de rollback por bloco.
 
-#### 6.1 `OPERACAO.md` em redação ASD-STE100
+#### 5.1 `OPERACAO.md` em redação ASD-STE100
 Procedimento é o único texto deste repositório que o padrão serve: frase curta,
 voz ativa, presente, uma instrução por frase, saída esperada explícita. O
 arquivo já cabe (10.423 B) — o ganho é segurança de execução, não tamanho.
@@ -86,7 +105,7 @@ Nenhum comando muda.
 conteúdo, cada um com saída esperada em bloco próprio, e o arquivo continua
 abaixo de 12 KB.
 
-#### 6.2 `HISTORICO.md` dividido em dois
+#### 5.2 `HISTORICO.md` dividido em dois
 Duas operações, nenhuma de linguagem: extrair a Parte 2 para `CRONOLOGIA.md`
 (~2 KB) e comprimir A18–A24, que são os incidentes desta fase e ocupam ~4,7 KB
 (o A24 sozinho tem 1,4 KB). A1–A17 não se tocam: já têm ~400 B cada, sem
@@ -99,7 +118,7 @@ proíbe.
 **Concluído quando:** os dois abaixo de 12 KB, nenhum incidente perdido e cada
 um com escopo declarado no cabeçalho.
 
-#### 6.3 `ARQUITETURA.md` dividido em quatro
+#### 5.3 `ARQUITETURA.md` dividido em quatro
 31.563 B, e dieta de prosa não resolve: quase tudo é fato que a IA precisa. O
 corte é por assunto, não por redação.
 
@@ -154,6 +173,14 @@ os três, e todo "ver §N" conferido no destino — a varredura inclui `AGENTS.m
   É o preço de não reescrever o modelo do cabeçalho (A24). Só se reabre se
   alguém trocar `padding`/`font-size` por `transform`/`opacity` — o que reabre
   D34.
+- **Cabeçalho sai da vista com o teclado virtual aberto.** Não é bug: `sticky`
+  ancora no layout viewport, e o teclado encolhe só o visual. Vale nos dois
+  sistemas desde o Chrome 108. `interactive-widget=resizes-content` conserta o
+  Android e o Safari ignora — aplicá-lo criaria divergência entre plataformas.
+  Compensar exigiria observar `visualViewport` a cada frame. Nenhuma das duas
+  paga o custo. Durante a digitação o músico precisa do campo e do resultado, e
+  o campo já é trazido por `scrollIntoView` + `focus({preventScroll})` em
+  `abrirFiltro()`. O cabeçalho volta quando o teclado fecha.
 
 ## Como manter este arquivo
 

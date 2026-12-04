@@ -2,8 +2,9 @@
 
 Escopo: o sistema visual do site e do app. Paleta, tipografia, espaçamento,
 alvos de toque, anatomia dos componentes e as armadilhas de CSS.
-Fonte de verdade: `base.css` (tokens) e `app.css` (componentes do app). Se este
-documento divergir do CSS, o CSS vence.
+Fonte de verdade: `tokens.css` (tokens das cinco páginas), `base.css`
+(estrutura compartilhada) e `app.css` (componentes do app). Se este documento
+divergir do CSS, o CSS vence.
 
 Só entra o que se aplica hoje. Medição que justifica um valor vira a restrição
 ("não escureça"), nunca o relato da medição. O que mudou no passado vive em
@@ -11,19 +12,22 @@ Só entra o que se aplica hoje. Medição que justifica um valor vira a restriç
 
 ## 1. Paleta
 
-Tokens de `base.css`:
+Tokens de `tokens.css`, consumidos pelas cinco páginas:
 
 | Token | Valor | Uso |
 |---|---|---|
 | `--bg` | `#0f0f0f` | Fundo da página |
 | `--bg-elevated` | `#171717` | Superfície acima do fundo: toast, modal, caixa vazia |
 | `--bg-card` | `#1a1a1a` | Cards e campos |
+| `--bg-deep` | `#0a0a0a` | Rodapé do site e da página de repertório |
 | `--border` | `#2a2a2a` | Borda padrão, divisórias |
 | `--text` | `#f5f5f5` | Texto principal |
 | `--text-muted` | `#a3a3a3` | Texto secundário, metadados, ícone inativo |
 | `--gold` | `#d4a853` | **Ação.** Botão primário, foco, estado ativo |
 | `--gold-hover` | `#b88d3e` | Hover do dourado, só com cursor |
 | `--gold-soft` | `rgba(212,168,83,.12)` | Fundo de card ativo, hover suave |
+| `--veu` | `rgba(15,15,15,.97)` | Véu de saída do cabeçalho encolhido e do filtro sticky |
+| `--altura-encolhido` | `28px` | Altura do cabeçalho encolhido; é o mesmo número do `top` do filtro |
 
 Tokens de `app.css`:
 
@@ -36,6 +40,18 @@ Tokens de `app.css`:
 dourado; o que só se lê é neutro.
 
 `--danger` dá 3,98:1 sobre `--bg`. Não escureça sem medir.
+
+**Rampa de raio.** Quatro degraus, e nenhum valor fora deles:
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--r-3` | `8px` | Controle: botão, campo, chip quadrado, `.card-lado` |
+| `--r-4` | `10px` | Toast |
+| `--r-5` | `12px` | Container: card, painel, caixa, tabela |
+| `--r-round` | `100px` | Pílula: chip do nome, `.nav-cta` arredondado, `.sticky-cta`, `.mapa-badge` |
+
+O site público tinha seis raios escolhidos seção por seção (6, 8, 10, 12, 16 e
+100) até 04/12/2026. Raio novo é degrau, não número.
 
 ## 2. Tipografia
 
@@ -54,6 +70,14 @@ com o `--fs-xs`: as fitas subiram para `--fs-micro` e o token ficou sem leitor.
 | `--fs-2xl` | 2.074 | 33,2 | Marca |
 
 `--fs-micro` é o piso funcional, não o degrau −2 da razão (.694 = 11,1px).
+
+**Dois degraus de display**, fora da razão 1.2 de propósito — headline e título
+de seção não são passos da escala de texto:
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--fs-display-1` | `clamp(2.5rem, 7vw, 5rem)` | Headline do hero |
+| `--fs-display-2` | `clamp(2rem, 5vw, 2.75rem)` | `.section-title`, `.rep-title` |
 
 Dois valores ficam fora da escala, de propósito:
 - `#busca` e `.busca-fila` em `16px` literal. Piso do Safari iOS: abaixo disso
@@ -211,7 +235,10 @@ métrica de fonte.
 ## 8. O que não fazer
 
 - Não invente hex nem fonte. Cor sai de token com alfa.
-- Não use `backdrop-filter` no cabeçalho.
+- Não use `backdrop-filter` em nenhuma superfície `sticky` ou `fixed`, em
+  nenhuma das cinco páginas. O filtro cria camada própria e o elemento é pintado
+  fora do lugar com o teclado aberto (HISTORICO A7). Removido do cabeçalho do
+  app, do menu mobile, do overlay e do `.rep-header` em 04/12/2026.
 - Não coloque botão dentro de `#fila-titulo`: `render()` reescreve o innerHTML
   a cada snapshot.
 - Não use emoji em rótulo.

@@ -34,16 +34,16 @@ Cinco páginas, e cada uma carrega só o que precisa:
 |---|---|---|---|
 | `index.html` | `base.css` + `index.css` | `script.js` | `hero-bg.webp`, `og-image.jpg` |
 | `repertorio.html` | `base.css` + `repertorio.css` | `repertorio.js` | `og-image.jpg`; consome `repertorio.json` |
-| `conecte-se.html` | `conecte-se.css` **apenas** | inline | `og-image.jpg` |
+| `conecte-se.html` | `conecte-se.css` (importa `tokens.css`) | inline | `og-image.jpg` |
 | `pedidos.html` | `base.css` + `app.css` | `fila.js` + inline | — |
 | `mesa.html` | `base.css` + `app.css` | `fila.js` + inline | Great Vibes |
 
-**`conecte-se.html` é a exceção do sistema:** não carrega `base.css` e define os
-próprios tokens em `conecte-se.css`. Consequência prática: a pendência "unificar
-tokens" não é reconciliar dois arquivos — é **adicionar** `<link base.css>` na
-página e reescrever o CSS dela para consumir os tokens. É maior do que parece.
-Enquanto isso, mexer num token do `base.css` **não** se propaga ao
-`conecte-se.html`.
+**`conecte-se.html` consome os mesmos tokens desde 04/12/2026.** É a única página
+que não carrega `base.css`, mas `conecte-se.css` abre com `@import url("tokens.css")`
+— então `--gold`, `--bg` e a escala de fonte são as mesmas das outras quatro.
+Trocar um token agora se propaga ao QR impresso. O que ela continua sem é a
+estrutura do `base.css` (header fixo, footer, menu mobile), o que é intencional:
+a página é uma coluna centrada.
 
 **`repertorio.html` tem cabeçalho próprio** (`.rep-header` com "← Voltar" e o
 logo), sem `.app-header` e sem estado encolhido. Não tente reaproveitar as
@@ -149,23 +149,30 @@ ocultação da tagline.
 - `atualizarCabecalho()` roda no `scroll` **e** no `load`. Sem a chamada no
   load, a restauração de rolagem abre a página já rolada e o cabeçalho nasce
   transparente sobre os cards.
-- **Nunca use `backdrop-filter`.** Testado e removido; a causa do sumiço com o
-  teclado no iOS é a viewport visual do WebKit.
+- **Nunca use `backdrop-filter` em superfície `sticky` ou `fixed`, em nenhuma
+  página.** Testado e removido no app (HISTORICO A7) e do `.rep-header` em
+  04/12/2026. O filtro cria camada própria e o elemento é pintado fora do
+  lugar com o teclado aberto.
+- **`header:not(.app-header)`** no `base.css`: sem o `:not()`, o bloco de
+  `header` pintava `position: fixed` e `backdrop-filter` no cabeçalho do app.
+  Era a origem do A7, resolvida por ordem de carregamento. Agora o conflito não
+  existe por construção.
 
 ### 2.3 Cache e versão
 
 - `app.css` e `fila.js` carregam **sem** parâmetro de versão. Não reintroduza
   `?v=N`.
-- Versão declarada uma vez por arquivo: `--build-base-css` no `base.css` (v3),
-  `--build-app-css` no `app.css` (v61), `BullaFila.versao` no JS (v7). Os três
-  são independentes: o token que muda é o do arquivo que mudou.
+- Versão declarada uma vez por arquivo: `--build-tokens-css` no `tokens.css`
+  (v3), `--build-base-css` no `base.css` (v6), `--build-app-css` no `app.css`
+  (v62), `BullaFila.versao` no JS (v7). Os quatro são independentes: o token que
+  muda é o do arquivo que mudou.
 - Falta de token vira `?` no rodapé, e a linha ganha `· cache?` uma vez no fim.
   O fallback nunca repete o rótulo (`HISTORICO.md` A21).
 - Não existe bust para `.html`. O Pages serve HTML com cache curto.
 - O rodapé das duas telas lê `document.lastModified`, `--build-base-css`,
   `--build-app-css` e `BullaFila.versao`, numa única leitura de
   `getComputedStyle`. Formato:
-  `html DD/MM, HH:MM · base.css vN · app.css vN · fila.js vN`.
+  `html DD/MM, HH:MM · base.css vN · tokens.css vN · app.css vN · fila.js vN`.
 - Token de versão **sem leitor** é código morto: `index.css`, `repertorio.css` e
   `conecte-se.css` não têm rodapé de build e por isso não declaram versão.
 - A data do rodapé é a data de **modificação do arquivo** servida pelo Pages —
@@ -552,6 +559,10 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D53 | Toda sobra arquivada pela varredura é informada em toast com o número. Operação silenciosa esconde o próprio furo. | §6.9 |
 | D54 | Escala tipográfica de seis degraus em token, razão 1.2, base 1rem, com piso de 12px na mesa e 16px em campo. **Aplicada em 03/12/2026** (`app.css` v56). D18 e D19 reabertas só para a conversão; desenho inalterado. | `ESTILO.md` §2.1 |
 | D55 | Transição do cabeçalho por classe `.trocando` vinda do JS, nos dois sentidos, com timer de 420ms. Aceito que a linha do nome fique invisível ~380ms na travessia. Trocar `padding`/`font-size` por `transform`/`opacity` reabriria D34. | §2.2, `HISTORICO.md` A24 |
+| D56 | Comentário em CSS é uma linha: o porquê, não o quê. Incidente em sigla (`HISTORICO A20`). Proibido no arquivo: data, medição justificada, alternativa descartada, changelog. Decisão longa vive em `ARQUITETURA.md` §8; narrativa, em `HISTORICO.md`. | `ESTILO.md` §8 |
+| D57 | `tokens.css` é o único lugar de token, carregado por `@import` no topo do `base.css` e no topo do `conecte-se.css`. Token entra nele só quando tem leitor no mesmo commit. Sem `@layer`: camadificar inverte a precedência de `index.css`, `repertorio.css` e `conecte-se.css`, e o ganho não paga o risco em três telas sem teste. | §2, `PENDENCIAS.md` |
+| D58 | D44 (dourado = ação) passa a valer nas cinco páginas, não só nas duas do app. Site público: dourado em CTA, `.nav-cta`, `.rep-count`, chip ativo, hover do `.mapa-badge`, itálico do hero e foco. Título de seção e número de card são `--text`. | `ESTILO.md` §1 |
+| D59 | Cabeçalho sai da vista com o teclado virtual aberto, nos dois sistemas. `sticky` ancora no layout viewport e o teclado encolhe só o visual; o Chrome passou a fazer isso no Android em 108. Sem `interactive-widget=resizes-content` (Safari ignora, e aplicá-lo cria divergência entre plataformas) e sem compensação por `visualViewport`. Comportamento aceito. | §2.2, `PENDENCIAS.md` |
 
 
 ## 9. Seções migradas
