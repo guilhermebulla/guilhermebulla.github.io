@@ -1,0 +1,54 @@
+/* ===== TOKENS.CSS — escala única das cinco páginas ===== */
+/* Valores copiados de base.css v3 e app.css v61. Esta migração não muda um
+   pixel: ela só dá nome ao que estava escrito à mão.
+   Regra de admissão: token entra aqui QUANDO tem leitor no mesmo commit.
+   Token sem leitor é código morto (ARQUITETURA.md §2.3) e o base.css está no
+   teto de bytes. Por isso a escada de raio, duração e z-index cresce em
+   commits próprios, junto com o consumo.
+   Carregado por @import no topo do base.css: as cinco páginas recebem os
+   tokens sem alterar nenhum <link>, e HTML antigo em cache não perde nada. */
+
+:root {
+    /* ---- Superfícies e texto (inalterados: D40 mede --danger sobre --bg) ---- */
+    --bg: #0f0f0f;
+    --bg-elevated: #171717;
+    --bg-card: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #f5f5f5;
+    --text-muted: #a3a3a3;
+
+    /* ---- Ação ---- */
+    --gold: #d4a853;
+    --gold-hover: #b88d3e;
+    --gold-soft: rgba(212, 168, 83, 0.12);
+
+    /* ---- Escala tipográfica — D54, ESTILO.md §2.1, razão 1.2, base 1rem ---- */
+    --fs-micro: .75rem;   /* 12   — piso funcional da mesa */
+    --fs-sm: .833rem;     /* 13,3 — metadado, tagline, chip */
+    --fs-md: 1rem;        /* 16   — corpo, campo, toast */
+    --fs-lg: 1.2rem;      /* 19,2 — título de card, nome de apoiador */
+    --fs-xl: 1.44rem;     /* 23   — h2, logo do cabeçalho */
+    --fs-2xl: 2.074rem;   /* 33,2 — logo base */
+
+    /* ---- Véu: eram dois rgba(15,15,15,.97) idênticos e soltos ---- */
+    --veu: rgba(15, 15, 15, 0.97);
+
+    /* ---- Cabeçalho: os 28px que precisam andar com o top do filtro sticky ---- */
+    --altura-encolhido: 28px;
+
+    /* ---- Raio (só o que este commit consome) ---- */
+    --r-3: 8px;
+    --r-4: 10px;
+
+    /* ---- Sombra ---- */
+    --sombra-1: 0 4px 16px rgba(0, 0, 0, 0.5);
+
+    /* ---- Escada de z-index do app (base.css mantém a escada da página) ---- */
+    --z-cabecalho: 100;
+    --z-filtro: 101;
+    --z-modal: 1700;
+    --z-toast: 2000;
+}
+
+/* Versão lida pelo rodapé das duas telas do app. Bumpar ao alterar este arquivo. */
+:root { --build-tokens-css: v1; }
