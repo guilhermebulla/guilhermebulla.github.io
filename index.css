@@ -13,14 +13,19 @@
 
 /* ===== HERO ===== */
 .hero {
+    /* 100vh no iOS mede a viewport GRANDE: com a barra de endereço visível
+       sobra rolagem e o hero salta quando a barra recolhe. svh mede a menor,
+       que é a que está na tela. O vh fica como fallback de uma linha. */
     min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     padding-top: 72px;
     position: relative;
-    background: radial-gradient(circle at 70% 40%, rgba(212, 168, 83, 0.15), transparent 55%);
+    background: radial-gradient(circle at 70% 40%,
+        color-mix(in oklab, var(--gold) 15%, transparent), transparent 55%);
 }
 .hero::before {
     content: '';
@@ -43,20 +48,21 @@
     position: relative;
     z-index: 1;
 }
+/* Sobrancelha não se toca: é rótulo. Dourado aqui competia com o CTA. */
 .hero-tag {
     display: inline-block;
-    color: var(--gold);
-    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 2px;
     text-transform: uppercase;
     margin-bottom: 20px;
-    border: 1px solid var(--gold);
+    border: 1px solid var(--border);
     padding: 6px 14px;
-    border-radius: 100px;
+    border-radius: var(--r-round);
 }
 .hero h1 {
-    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-size: var(--fs-display-1);
     margin-bottom: 20px;
     letter-spacing: -1px;
 }
@@ -87,10 +93,10 @@
 .stat-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--r-5);
     padding: 28px;
     text-align: center;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition: transform .2s ease, border-color .2s ease;
 }
 .stat-card:hover {
     transform: translateY(-4px);
@@ -99,8 +105,8 @@
 .stat-card strong {
     display: block;
     font-family: 'Playfair Display', serif;
-    font-size: 1.25rem;
-    color: var(--gold);
+    font-size: var(--fs-lg);
+    color: var(--text);
     margin-bottom: 8px;
 }
 .stat-card span {
@@ -112,9 +118,9 @@
     margin: 0 auto;
 }
 .highlights h3 {
-    color: var(--gold);
+    color: var(--text);
     margin-bottom: 24px;
-    font-size: 1.5rem;
+    font-size: var(--fs-xl);
 }
 .highlights ul {
     list-style: none;
@@ -154,15 +160,18 @@
     align-items: center;
     gap: 8px;
     padding: 8px 16px;
-    border: 1px solid var(--gold);
-    border-radius: 100px;
-    color: var(--gold);
-    font-size: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-round);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
     font-weight: 500;
-    transition: background 0.2s ease;
+    transition: border-color .2s ease, color .2s ease;
 }
-.mapa-badge:hover {
-    background: var(--gold-soft);
+@media (hover: hover) and (pointer: fine) {
+    .mapa-badge:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+    }
 }
 .section-divider-top {
     border: none;
@@ -188,10 +197,11 @@
 }
 .video-wrapper {
     position: relative;
-    padding-bottom: 56.25%;
-    height: 0;
+    /* padding-bottom: 56.25% + height: 0 é o truque de 2013 para reservar
+       proporção. aspect-ratio faz o mesmo em uma linha e o valor diz o que é. */
+    aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: var(--r-5);
     border: 1px solid var(--border);
 }
 .video-wrapper iframe {
@@ -223,10 +233,9 @@
 }
 .video-wrapper-portrait {
     position: relative;
-    padding-bottom: 177.78%;
-    height: 0;
+    aspect-ratio: 9 / 16;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: var(--r-5);
     border: 1px solid var(--border);
     max-height: 500px;
 }
@@ -279,7 +288,7 @@
 details {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--r-5);
     margin-bottom: 16px;
     overflow: hidden;
 }
@@ -290,10 +299,10 @@ summary {
     padding: 22px 28px;
     cursor: pointer;
     font-family: 'Playfair Display', serif;
-    font-size: 1.25rem;
-    color: var(--gold);
+    font-size: var(--fs-lg);
+    color: var(--text);
     list-style: none;
-    transition: background 0.2s ease;
+    transition: background-color .2s ease;
 }
 summary::-webkit-details-marker {
     display: none;
@@ -405,8 +414,7 @@ details[open] summary .chevron {
 }
 .depoimento-video {
     position: relative;
-    padding-bottom: 177.78%;
-    height: 0;
+    aspect-ratio: 9 / 16;
     overflow: hidden;
 }
 .depoimento-video iframe {
@@ -419,8 +427,8 @@ details[open] summary .chevron {
 }
 .depoimento-name {
     font-family: 'Playfair Display', serif;
-    font-size: 1.25rem;
-    color: var(--gold);
+    font-size: var(--fs-lg);
+    color: var(--text);
     margin: 20px 0 8px;
     padding: 0 20px;
 }
@@ -544,8 +552,8 @@ details[open] summary .chevron {
     text-align: center;
 }
 .contact-cta h4 {
-    color: var(--gold);
-    font-size: 1.5rem;
+    color: var(--text);
+    font-size: var(--fs-xl);
     margin-bottom: 16px;
 }
 .contact-cta p {
@@ -568,8 +576,8 @@ details[open] summary .chevron {
 }
 .entrevista-title {
     font-family: 'Playfair Display', serif;
-    font-size: 1.25rem;
-    color: var(--gold);
+    font-size: var(--fs-lg);
+    color: var(--text);
     margin-bottom: 6px;
 }
 .entrevista-desc {
@@ -581,9 +589,15 @@ details[open] summary .chevron {
 /* ===== BUSCA NO REPERTÓRIO ===== */
 .rep-divider { border: none; height: 1px; background: var(--border); margin: 48px 0 40px; }
 .rep-search { margin-bottom: 48px; }
-.rep-search-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--gold); margin-bottom: 24px; text-align: center; }
+.rep-search-title { font-family: 'Playfair Display', serif; font-size: var(--fs-xl); color: var(--text); margin-bottom: 24px; text-align: center; }
 .rep-search-field { display: block; width: 100%; padding: 16px 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 1rem; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s ease; margin-bottom: 20px; }
+/* Cor de borda sozinha não é indicador de foco: WCAG 1.4.11 pede área com
+   contraste. O outline entra no :focus-visible e cobre o teclado. */
 .rep-search-field:focus { border-color: var(--gold); }
+.rep-search-field:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
 .rep-search-field::placeholder { color: var(--text-muted); opacity: 0.6; }
 .rep-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .rep-filters.lang-filters { margin-bottom: 24px; gap: 16px; }
@@ -604,7 +618,7 @@ details[open] summary .chevron {
 .rep-result-musica { color: var(--text); font-size: 0.95rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rep-result-artista { color: var(--text-muted); font-size: 0.85rem; }
 .rep-result-tags { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
-.rep-result-tag { display: inline-block; padding: 3px 10px; border: 1px solid var(--gold); border-radius: 100px; color: var(--gold); font-size: 0.75rem; background: transparent; white-space: nowrap; }
+.rep-result-tag { display: inline-block; padding: 3px 10px; border: 1px solid var(--border); border-radius: var(--r-round); color: var(--text-muted); font-size: var(--fs-micro); background: transparent; white-space: nowrap; }
 .rep-no-results { color: var(--text-muted); text-align: center; padding: 32px 20px; font-size: 0.95rem; }
 .rep-results::-webkit-scrollbar { width: 6px; }
 .rep-results::-webkit-scrollbar-track { background: transparent; }
@@ -680,22 +694,24 @@ details[open] summary .chevron {
     justify-content: center;
     margin: 2rem 0;
 }
+/* Hex literal era o único ponto do index.css que não passava por token:
+   trocar --gold não mudava este botão. */
 .repertoire-link a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 12px 28px;
-    border: 1.5px solid #d4a853;
-    border-radius: 50px;
-    color: #d4a853;
+    border: 1.5px solid var(--gold);
+    border-radius: var(--r-round);
+    color: var(--gold);
     text-decoration: none;
     font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
-    transition: background 0.3s ease, color 0.3s ease;
+    transition: background-color .3s ease, color .3s ease;
 }
 .repertoire-link a:hover {
-    background: #d4a853;
+    background: var(--gold);
     color: #0f0f0f;
 }
 

@@ -30,15 +30,29 @@
     --fs-xl: 1.44rem;     /* 23   — h2, logo do cabeçalho */
     --fs-2xl: 2.074rem;   /* 33,2 — logo base */
 
+    /* ---- Degraus de display — fora da razão 1.2 de propósito ----
+       Headline de hero e título de seção não são passos da escala de texto:
+       são outra família de tamanho. Sem token, cada página escrevia o seu
+       clamp à mão (2.5/7vw/5 no hero, 2/5vw/2.75 no título). */
+    --fs-display-1: clamp(2.5rem, 7vw, 5rem);    /* headline do hero */
+    --fs-display-2: clamp(2rem, 5vw, 2.75rem);   /* título de seção */
+
     /* ---- Véu: eram dois rgba(15,15,15,.97) idênticos e soltos ---- */
     --veu: rgba(15, 15, 15, 0.97);
 
     /* ---- Cabeçalho: os 28px que precisam andar com o top do filtro sticky ---- */
     --altura-encolhido: 28px;
 
-    /* ---- Raio (só o que este commit consome) ---- */
+    /* ---- Raio ----
+       --r-3 (8px) é controle: botão, campo, chip quadrado.
+       --r-4 (10px) é o toast, que já era 10.
+       --r-5 (12px) é container: card, painel, caixa.
+       --r-round é pílula. Antes disso o site tinha SEIS raios diferentes
+       (6, 8, 10, 12, 16 e 100) escolhidos seção por seção. */
     --r-3: 8px;
     --r-4: 10px;
+    --r-5: 12px;
+    --r-round: 100px;
 
     /* ---- Sombra ---- */
     --sombra-1: 0 4px 16px rgba(0, 0, 0, 0.5);
@@ -51,4 +65,4 @@
 }
 
 /* Versão lida pelo rodapé das duas telas do app. Bumpar ao alterar este arquivo. */
-:root { --build-tokens-css: v1; }
+:root { --build-tokens-css: v2; }

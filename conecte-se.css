@@ -1,16 +1,11 @@
 /* conecte-se.css — página Conecte-se (QR impresso)
    Extraído do HTML em 25/11/2026 (SHA a0308498). Tokens locais:
    unificação com base.css é fase futura, após teste visual. */
-:root {
-    --bg: #0f0f0f;
-    --bg-elevated: #171717;
-    --text: #f5f5f5;
-    --text-muted: #a3a3a3;
-    --gold: #d4a853;
-    --gold-hover: #b88d3e;
-    --gold-soft: rgba(212, 168, 83, 0.12);
-    --border: #2a2a2a;
-}
+/* Página irmã das outras quatro: passa a ler os MESMOS tokens.
+   @import no topo porque é a única página que não carrega base.css — assim o
+   conecte-se.html não precisa de <link> novo e HTML em cache continua válido.
+   Trocar --gold agora se propaga ao QR impresso. */
+@import url("tokens.css");
 * {
     margin: 0;
     padding: 0;
@@ -92,6 +87,7 @@ header::after {
     font-weight: 700;
     letter-spacing: -1px;
     margin-bottom: 16px;
+    /* A marca é marca: o dourado aqui é identidade, não decoração. */
     color: var(--gold);
     line-height: 1.1;
 }
@@ -157,11 +153,16 @@ header::after {
         opacity: 0;
     }
 }
-.btn:hover {
-    background: rgba(212, 168, 83, 0.15);
-    transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    border-color: var(--gold-hover);
+/* Hover com fundo e deslocamento fora da media query de cursor: no iOS o
+   estado GRUDA depois do toque e o botão fica permanentemente levantado.
+   Mesma armadilha que o app.css já documenta. */
+@media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+        background: rgba(212, 168, 83, 0.15);
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        border-color: var(--gold-hover);
+    }
 }
 .btn:active {
     transform: translateY(-2px);
@@ -170,12 +171,20 @@ header::after {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
 }
-/* Ênfase por posição: 1º botão é o destaque */
-.buttons .btn:nth-child(1) { background: rgba(212, 168, 83, 0.20); }
-.buttons .btn:nth-child(2) { background: rgba(212, 168, 83, 0.15); }
-.buttons .btn:nth-child(3) { background: rgba(212, 168, 83, 0.11); }
-.buttons .btn:nth-child(4) { background: rgba(212, 168, 83, 0.08); }
-.buttons .btn:nth-child(5) { background: rgba(212, 168, 83, 0.05); }
+/* Cinco botões com cinco alfas diferentes lerem como cinco alvos e nenhum:
+   degradê de 20% a 5% é ruído, não hierarquia. Um primário e quatro
+   secundários dizem a mesma coisa em dois níveis. */
+.buttons .btn {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+}
+.buttons .btn:first-child {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-weight: 700;
+}
 footer {
     font-size: 0.8rem;
     color: var(--text-muted);

@@ -173,10 +173,10 @@ nav {
     padding: 10px 20px;
     background: var(--gold);
     color: #0f0f0f;
-    border-radius: 6px;
+    border-radius: var(--r-3);
     font-weight: 600;
-    font-size: 0.85rem;
-    transition: background 0.2s ease;
+    font-size: var(--fs-sm);
+    transition: background-color .2s ease;
 }
 .nav-cta:hover {
     background: var(--gold-hover);

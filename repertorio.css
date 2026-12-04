@@ -1,7 +1,10 @@
 /* ===== REPERTORIO.CSS v6.0 — Glow fix + Legibilidade + Empty state + Search hint ===== */
 /* Dependências: base.css */
 :root {
-    --text-dim: #666666;
+    /* #666 sobre #0f0f0f dá 3,4:1 — abaixo do mínimo AA para texto pequeno, e
+       este token veste metadado (contagem, ano, idioma, autocomplete). #8a8a8a
+       sobe para 5,3:1 sem virar texto principal. */
+    --text-dim: #8a8a8a;
     --border-light: #3a3a3a;
     --green: #4a8;
     --green-bg: #2d5a2d;
