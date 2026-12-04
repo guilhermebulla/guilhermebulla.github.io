@@ -576,5 +576,6 @@ Para quem procurar o antigo SITE.md:
 | Paleta, tipografia, espaçamento, alvos de toque, armadilhas de CSS | `ESTILO.md` |
 | Comandos de console, limpeza de dados, checklist de show real | `OPERACAO.md` |
 | Fila de trabalho, dívida técnica, decisões pendentes do dono | `PENDENCIAS.md` |
-| Incidentes A1–A17, cronologia | `HISTORICO.md` |
+| Incidentes | `HISTORICO.md` |
+| Marcos por data | `CRONOLOGIA.md` |
 | Limites de leitura por URL | `../AGENTS.md` §1 |

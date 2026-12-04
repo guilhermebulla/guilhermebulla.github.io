@@ -85,40 +85,13 @@ entre frames.
 Se falhar, o suspeito é o timer fixo não reagendado na inversão. Correção só
 depois do vídeo.
 
-### 5. Documentação acima do limiar — dois cortes, em ordem de risco
-Dois arquivos não se leem pinados: `ARQUITETURA.md` (31.563 B) e
-`HISTORICO.md` (14.782 B). O `base.css` saiu desta lista em 04/12/2026: está em
-11.198 B e volta a ser legível pinado.
-Os outros dois são dívida de leitura, não de código: hoje só se consultam em
-`.txt`, e documento que não se lê pinado não pode ser citado com verificação.
+### 5. Documentação acima do limiar — um corte
+`ARQUITETURA.md` é o único documento acima do limiar. `HISTORICO.md` saiu em
+04/12/2026 com a criação de `CRONOLOGIA.md`, e `base.css` já havia saído. É dívida
+de leitura, não de código: o arquivo só se consulta em `.txt`, e documento que não
+se lê pinado não pode ser citado com verificação.
 
-Cada subitem é um commit próprio. Não fazer os três na mesma sessão: o 6.3 mexe
-em ponteiros de sete documentos e precisa de rollback por bloco.
-
-#### 5.1 `OPERACAO.md` em redação ASD-STE100
-Procedimento é o único texto deste repositório que o padrão serve: frase curta,
-voz ativa, presente, uma instrução por frase, saída esperada explícita. O
-arquivo já cabe (10.423 B) — o ganho é segurança de execução, não tamanho.
-Nenhum comando muda.
-
-**Concluído quando:** os dez comandos e o checklist seguem idênticos em
-conteúdo, cada um com saída esperada em bloco próprio, e o arquivo continua
-abaixo de 12 KB.
-
-#### 5.2 `HISTORICO.md` dividido em dois
-Duas operações, nenhuma de linguagem: extrair a Parte 2 para `CRONOLOGIA.md`
-(~2 KB) e comprimir A18–A24, que são os incidentes desta fase e ocupam ~4,7 KB
-(o A24 sozinho tem 1,4 KB). A1–A17 não se tocam: já têm ~400 B cada, sem
-gordura. Estimativa: 10,9 KB no `HISTORICO` e 2,2 KB na `CRONOLOGIA`.
-
-Aplicar STE100 aqui foi descartado em 03/12/2026: o arquivo é cadeia causal no
-passado, e a subordinação que carrega o "porquê" é justamente o que o padrão
-proíbe.
-
-**Concluído quando:** os dois abaixo de 12 KB, nenhum incidente perdido e cada
-um com escopo declarado no cabeçalho.
-
-#### 5.3 `ARQUITETURA.md` dividido em quatro
+#### `ARQUITETURA.md` dividido em quatro
 31.563 B, e dieta de prosa não resolve: quase tudo é fato que a IA precisa. O
 corte é por assunto, não por redação.
 

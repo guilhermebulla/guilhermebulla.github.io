@@ -1,25 +1,24 @@
 # OPERACAO.md — comandos de console e manutenção
 
-Escopo: comandos manuais de console para conferir estado, limpar dados de teste e
-validar comportamento em produção.
-NÃO contém: arquitetura (`ARQUITETURA.md`), modelo de dados (`DADOS.md`), nem
-ordem de trabalho (`PENDENCIAS.md`).
+**Documento do dono. A IA não lê este arquivo sem pedido expresso do dono (`AGENTS.md` §8.10).**
 
-Última revisão: 03/12/2026 · base.css v3 · app.css v61 · fila.js v7
+Escopo: comandos manuais de console para conferir estado, limpar dados de teste e
+validar comportamento em produção. Não cobre arquitetura (`ARQUITETURA.md`),
+dados (`DADOS.md`) nem fila (`PENDENCIAS.md`).
+
+Última revisão: 04/12/2026 · base.css v6 · app.css v62 · fila.js v7
 
 ## Regra de ouro
 
-O console age com a sua sessão. **Rode os comandos de escrita na `mesa.html`,
-logado como músico.** Na `pedidos.html` você não tem permissão: o Firestore
-devolve `permission-denied` e parece que o código está errado.
+O console age com a sua sessão. **Rode escrita na `mesa.html`, logado como
+músico.** A `pedidos.html` devolve `permission-denied`.
 
-As Rules exigem `ehMusico()` para delete de pedidos e de apoios. Nenhum comando
-deste arquivo é executado pela interface: todos são manuais, no F12, colados um
-por vez.
+As Rules exigem `ehMusico()` para apagar pedido e apoio. Tudo aqui é manual, no
+F12, colado um por vez.
 
 ## 1. Conferir versões carregadas
 
-Primeiro comando de qualquer sessão de teste. Prova o que o aparelho carregou.
+Primeiro comando de toda sessão. Prova o que o aparelho carregou.
 
 ```js
 (() => {
@@ -32,13 +31,12 @@ Primeiro comando de qualquer sessão de teste. Prova o que o aparelho carregou.
 })();
 ```
 
-Esperado hoje: `base.css: v3`, `app.css: v61`, `fila.js : v7`, `db: true`.
-Versão diferente no console significa arquivo velho no aparelho — ver
-`ARQUITETURA.md` §2.3.
+Esperado: `app.css: v62`, `fila.js : v7`, `db: true`. Versão diferente = arquivo
+velho no aparelho (`ARQUITETURA.md` §2.3).
 
 ## 2. Estado atual do banco
 
-Só leitura. Pode rodar em qualquer tela.
+Só leitura, em qualquer tela.
 
 ```js
 (async () => {
@@ -67,7 +65,7 @@ Só leitura. Pode rodar em qualquer tela.
 
 ## 3. Auditoria rápida de integridade
 
-Só leitura. Aponta os problemas que costumam aparecer depois de teste.
+Só leitura. Mostra o resíduo que sobra depois de teste.
 
 ```js
 (async () => {
@@ -163,7 +161,7 @@ Escrita. Exige músico. Apaga pedidos, apoios, índice de shows e volta
 
 ## 6. Desfazer o reset do contador de show, sem apagar nada
 
-Se você resetou `show/atual` por engano e quer voltar ao número anterior.
+Desfaz um reset acidental de `show/atual`.
 
 ```js
 (async () => {
@@ -183,8 +181,8 @@ Se você resetou `show/atual` por engano e quer voltar ao número anterior.
 
 ## 7. Devolver todos os pedidos em fila para "sem ordem"
 
-Escrita. Exige músico. Útil quando os testes de ▲▼ deixaram ordem manual gravada
-e o rodízio parou de funcionar como esperado.
+Escrita. Exige músico. Zera a ordem manual que sobrou dos testes de ▲▼ e devolve
+o rodízio ao normal.
 
 ```js
 (async () => {
@@ -210,8 +208,7 @@ e o rodízio parou de funcionar como esperado.
 
 ## 8. Limpar o aparelho (localStorage)
 
-Não é Firestore. Roda no aparelho cujo estado você quer esquecer — o celular de
-teste, não a mesa.
+Não é Firestore. Rode no celular de teste, não na mesa.
 
 ```js
 localStorage.removeItem('bullaAparelho');
@@ -219,10 +216,10 @@ localStorage.removeItem('bullaNome');
 location.reload();
 ```
 
-O nome salvo sai, o UUID do aparelho é recriado e o contador "X de 3" volta a
-zero. Pedidos antigos continuam na fila com o nome antigo.
+Sai o nome, o UUID é recriado e o contador volta a zero. Os pedidos antigos ficam
+na fila com o nome antigo.
 
-Conferir o que está gravado, sem apagar:
+Conferir sem apagar:
 
 ```js
 console.log({
@@ -253,8 +250,8 @@ grave. O mapeamento é `&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`, `"` → 
 
 ## 10. Testar a normalização
 
-Referência de como nomes e músicas são comparados. Útil quando "Você já pediu
-esta música" não dispara.
+Mostra como nomes e músicas são comparados. Use quando "Você já pediu esta
+música" não disparar.
 
 ```js
 ['Djavan', 'DJA VÁN', 'djavan ', 'Djáván'].forEach(n =>
@@ -265,8 +262,8 @@ Todas as quatro formas devem produzir `"djavan"`.
 
 ## 11. Ver a fila ordenada sem depender da tela
 
-Leitura mais cálculo local. Mostra a ordem real que `ordenarFila` produz,
-incluindo os desempates por rodízio e por apoio.
+Leitura e cálculo local. Mostra a ordem real de `ordenarFila`, com os desempates
+por rodízio e por apoio.
 
 ```js
 (async () => {
@@ -297,22 +294,20 @@ incluindo os desempates por rodízio e por apoio.
 
 ## 12. O que NÃO fazer
 
-- Não rodar comando de escrita na `pedidos.html`. Dá `permission-denied`.
-- Não apagar pedidos antes de apoios. Deixa subcoleção órfã.
-- Não apagar a coleção `show` sem regravar `show/atual`. A mesa abre no show
-  errado.
-- Não editar `aparelho` ou `requesterKey` na mão. Quebra a identidade do
-  convidado, o contador e a barra de posição de uma vez.
-- Não rodar `delete()` solto em loop sem lote. Cada chamada é uma escrita
-  cobrada e o Firestore limita a taxa.
-- Não usar estes comandos em produção com pedidos reais de convidados.
+- Escrita na `pedidos.html` dá `permission-denied`.
+- Apague apoios antes de pedidos. Ao contrário, sobra subcoleção órfã.
+- Apagar `show` exige regravar `show/atual`. Senão a mesa abre no show errado.
+- Não edite `aparelho` nem `requesterKey` na mão. Quebra identidade, contador e
+  barra de posição.
+- Nunca `delete()` solto em loop: use lote.
+- Não use em produção com pedidos reais.
 
 ## 13. Checklist antes de show real
 
-1. Seção 1 — versões conferidas: `v50`, `v7`, `db: true`.
-2. Seção 2 — `pedidos: 0` e `apoios: 0`.
-3. Hard refresh na mesa e no celular de teste.
-4. Login na mesa e confirmação de que a tagline mostra o número certo do show.
-5. Um pedido de teste no celular: aparece na mesa, bipa, chega na fila pública.
-6. Apagar esse pedido pela lixeira da mesa.
-7. Seção 4 — confirmar que voltou a zero.
+1. Seção 1: `app.css: v62`, `fila.js : v7`, `db: true`.
+2. Seção 2: `pedidos (total) : 0` e `apoios (total) : 0`.
+3. Limpe o cache da mesa e do celular de teste. No iPhone, aba privada.
+4. Login na mesa; a tagline mostra o show certo.
+5. Um pedido de teste no celular: aparece na mesa, bipa, entra na fila.
+6. Apague pela lixeira.
+7. Seção 4: voltou a zero.
