@@ -5,44 +5,34 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 04/12/2026 · código `0e6c5d93` · base.css v6 · tokens.css v3 · app.css v64 · fila.js v7
+Última revisão: 05/12/2026 · código `3b6e78e4` · base.css v6 · tokens.css v3 · app.css v65 · fila.js v7
 
 ## Fila ativa
 
-### 1. `:hover` com fundo fora da media query de cursor
-Seis regras do `app.css` declaram fundo em `:hover` sem
-`@media (hover: hover) and (pointer: fine)`, contra a D45 e o `AGENTS.md` §9. No
-iOS o estado gruda depois do toque: o elemento fica pintado até o próximo
-re-render.
+### 1. Lupa da mesa em 22px, abaixo do mínimo AA
+`.info-btn` mede 22×22. O `ESTILO.md` §4 fixa 22px com o motivo "informação, não
+comando de fila" e, duas linhas depois, afirma que todos os alvos passam o
+mínimo AA de 24px. O documento se contradiz. E na mesa a lupa **é** comando:
+abre o filtro da fila, operada a um braço de distância sob luz de palco.
 
-- `.musica[data-idx]:hover` — botão de resultado da busca
-- `.toast .toast-acao:hover` — ação do toast
-- `.apoio-btn:hover` — coração da fila pública
-- `.nome-slot .topo-nome:hover` — chip do nome
-- `.nome-inline .nome-ok:hover` — ✓ de confirmar nome
-- `.info-btn:hover, .info-btn[aria-expanded="true"]` — o "?" da ajuda; **este
-  mistura hover e estado no mesmo bloco e precisa ser dividido em dois**
+A classe é compartilhada: na mesa carrega a lupa (`info-btn lupa-btn`), no
+convidado carrega o "?" da ajuda. Subir uma sobe o outro.
 
-**Concluído quando:** no iPhone, tocar em cada um e sair do elemento sem
-recarregar a página — nenhum fica com fundo dourado grudado. O `.info-btn` deve
-continuar dourado quando o popover está aberto e voltar ao neutro quando fecha.
-Vídeo curto de cada gesto, com a linha do rodapé visível.
-
-Correção é mecânica: mover cada `:hover` para dentro da media query, mantendo o
-seletor de estado do `.info-btn` fora dela.
+**Concluído quando:** 24px ou mais, e três toques seguidos no iPhone abrindo o
+filtro sem errar. Print da linha `.fila-topo` antes e depois, com o rodapé
+visível — o alvo maior pode mudar a altura da linha, e o `28px` do cabeçalho
+encolhido é vizinho dela.
 
 ### 2. Nome longo no botão de show aberto
-O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. Falta
-ver um nome de 30 a 40 caracteres em tela real.
+O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. O
+`align-items: flex-start` do `.show-btn[aria-expanded="true"]` já está no
+`app.css` desde então: falta a prova em tela, não a correção.
 
 **Concluído quando:** print da mesa com um show aberto, nome de 30 a 40
 caracteres, mostrando o nome inteiro e a fração "X de Y" alinhada no teto do
 botão. Caminho sem sujar fila real: criar um pedido de teste, nomear o show com
 `Casamento Ana e Rafael - Espaço Villa` (38 caracteres), encerrar o show e
 expandir o índice.
-
-Se a fração descer junto com a segunda linha, `.show-btn[aria-expanded="true"]`
-precisa de `align-items: flex-start` — mas só depois do print.
 
 ### 3. Transição do cabeçalho — validar em aparelho
 A sobreposição da pílula sobre a marca foi resolvida em `45b8f0c6` com a classe
@@ -60,6 +50,13 @@ depois do vídeo.
 
 ## Decisões pendentes do dono
 
+- **Feedback ao pressionar onde não há hover.** Nenhum `:active` de botão
+  declara fundo no `app.css` — só `transform: translateY(0)`, que é inerte. Onde
+  a D45 desliga o hover (um aparelho que reporte `pointer: none`, como o Edge
+  deste PC), tocar num botão não produz nenhuma mudança visível. Proposta:
+  `button:active { background: var(--gold-hover); }` e
+  `.btn-sec:active { background: var(--gold-soft); }`. Duas linhas e um bump;
+  muda a gramática visual do pressionar.
 - **Privacidade da base de dados.** Os `.txt` saíram da árvore em 01/12/2026
   (commit 1177536), mas o histórico do Git não foi reescrito: o conteúdo segue
   recuperável por SHA. Remover da árvore não é apagar do histórico. Decidir
