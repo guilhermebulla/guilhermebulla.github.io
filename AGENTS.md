@@ -176,6 +176,11 @@ fila — aponta para quem é dono do fato.
 - Layout não interpola. Elemento que muda de posicionamento entre dois estados
   salta no primeiro frame; para não aparecer no destino antes da hora, ele
   precisa sumir antes e voltar depois.
+- `@media (hover: hover)` desliga todo o hover do app quando o navegador
+  reporta `pointer: none`. Em 04/12/2026 isso gerou dois diagnósticos errados.
+  Antes de concluir "o hover quebrou", rode `matchMedia` das quatro features no
+  console e teste numa janela que reporte `true`. Não troque por `any-hover`:
+  ele volta a disparar hover em iPad com trackpad.
 
 ## 10. Antes de commit que altere o site publicado
 
