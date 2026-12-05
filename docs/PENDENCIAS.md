@@ -5,36 +5,25 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 05/12/2026 · código `c6d242b4` · base.css v6 · tokens.css v3 · app.css v65 · fila.js v7
+Última revisão: 05/12/2026 · código `2d33e605` · base.css v6 · tokens.css v3 · app.css v66 · fila.js v7
 
 ## Fila ativa
 
-### 1. Botão sem feedback ao pressionar
-Nenhum `:active` de botão declara fundo no `app.css`: só `transform:
-translateY(0)`, que é inerte. Onde a D45 desliga o hover (aparelho que reporte
-`pointer: none`), tocar num botão não produz mudança visível.
-
-**Concluído quando:** no Edge do PC (que reporta `pointer: none`), um toque
-seguido em Tocada, Pular, lixeira e busca-limpar muda a cor enquanto o dedo
-está no alvo e volta ao soltar. Print de antes e depois com o rodapé visível.
-
-Correção declarada: `button:active { background: var(--gold-hover); }` e
-`.btn-sec:active { background: var(--gold-soft); }`, com bump.
-
-### 2. Lupa da mesa em 22px, abaixo do mínimo AA
+### 1. Lupa da mesa em 22px, abaixo do mínimo AA
 `.info-btn` mede 22×22. O `ESTILO.md` §4 fixa 22px com o motivo "informação, não
 comando de fila" e, duas linhas depois, afirma que todos os alvos passam o
 mínimo AA de 24px. O documento se contradiz. Na mesa a lupa **é** comando:
 abre o filtro, operada a um braço de distância sob luz de palco.
 
 A classe é compartilhada: na mesa carrega a lupa (`info-btn lupa-btn`), no
-convidado carrega o "?" da ajuda. Subir uma sobe o outro.
+convidado carrega o "?" da ajuda. Subir uma sobe o outro, e as duas telas
+mudam de altura de linha.
 
 **Concluído quando:** 24px ou mais, e três toques seguidos no iPhone abrindo o
-filtro sem errar. Print de `.fila-topo` antes e depois — o alvo maior pode
-mudar a altura da linha, vizinha dos 28px do cabeçalho encolhido.
+filtro sem errar. Print de `.fila-topo` antes e depois — o alvo maior é vizinho
+dos 28px do cabeçalho encolhido.
 
-### 3. Nome longo no botão de show aberto
+### 2. Nome longo no botão de show aberto
 O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. O
 `align-items: flex-start` do `.show-btn[aria-expanded="true"]` já está no
 `app.css`: falta a prova em tela, não a correção.
@@ -45,7 +34,7 @@ botão. Caminho sem sujar fila real: criar um pedido de teste, nomear o show com
 `Casamento Ana e Rafael - Espaço Villa` (38 caracteres), encerrar o show e
 expandir o índice.
 
-### 4. Transição do cabeçalho — validar em aparelho
+### 3. Transição do cabeçalho — validar em aparelho
 A sobreposição da pílula sobre a marca foi resolvida em `45b8f0c6` com a classe
 `.trocando`, que apaga a linha do nome durante a troca. O mecanismo depende de
 um timer de 420ms e de `void offsetWidth` para reiniciar a animação quando o
@@ -59,10 +48,10 @@ entre frames.
 Se falhar, o suspeito é o timer fixo não reagendado na inversão. Correção só
 depois do vídeo.
 
-### 5. Processo de commit pelo VS Code
-Hoje o commit é upload pelo navegador: 15 commits em dois dias, todos com a
-mensagem `Add files via upload`, dois vazios. O histórico não responde "o que
-mudou nesta semana", e é a primeira pergunta de qualquer diagnóstico.
+### 4. Processo de commit pelo VS Code
+O commit é upload pelo navegador: 20 commits em dois dias, quase todos com a
+mesma mensagem, dois vazios. O histórico não responde "o que mudou nesta
+semana", e é a primeira pergunta de qualquer diagnóstico.
 
 **Concluído quando:** repositório aberto no VS Code, um commit feito por ele com
 mensagem descritiva, e `git log --oneline` mostrando a sequência legível. Print
@@ -86,7 +75,7 @@ do painel Source Control com o primeiro commit feito.
   morre.
 - Swipe no card (padrão Mail): só depois da Fase 3, e revelando ação, nunca
   apagando direto.
-- Tolerância a erro de digitação na busca: fora por enquanto.
+- Tolerância de erro de digitação na busca: fora por enquanto.
 - Arquivamento em show real: **deixou de ser risco de palco.** O dono encerra o
   show fora do palco, com a fila fria.
 - Encerrar show vazio é recusado pela interface, para impedir que um retry
@@ -105,7 +94,7 @@ do painel Source Control com o primeiro commit feito.
 
 - Uma pendência por item, com critério de conclusão observável. "Melhorar o
   cabeçalho" não é pendência; "print de Android e iOS com o teclado aberto" é.
-- Concluiu → apaga o item. O registro vive em `HISTORICO.md`.
+- Concluiu → apaga o item **e atualiza o cabeçalho no mesmo commit** (A28).
 - Se um item virar decisão de produto, sai daqui e entra em `ARQUITETURA.md` §8.
 - Toda pendência declara **qual problema real resolve e como o ganho se mede**.
 - Este arquivo é fila, não ata.

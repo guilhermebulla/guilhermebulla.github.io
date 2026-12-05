@@ -12,10 +12,11 @@ fila: aponta. Copiar fato alheio aqui é erro (D62).
 - Cabeçalho com o teclado aberto: Android e iOS. Aceito (D59), não bug.
 - Encerrar show: laboratório com fila mista. Em show real o dono encerra fora
   do palco, com a fila fria.
-- Hover só com cursor (D45): com emulação `hover: none` + `pointer: coarse`
-  nada pinta; o "?" acende com o popover e apaga ao fechar; com mouse, pinta.
-  Falta no iPhone: coração (toggle) e lupa (abre/fecha). Os outros quatro não
-  têm gesto de ida e volta.
+- Hover só com cursor (D45): com emulação `hover: none` nada pinta, com mouse
+  pinta, e o "?" acende com o popover aberto e apaga ao fechar. Falta no
+  iPhone: coração (toggle) e lupa (abre/fecha).
+- Feedback ao pressionar (D64): validado pelo dono em 05/12/2026, por toque e
+  por mouse. Nada fica pintado nem congelado. Falta só o vídeo.
 
 ## 3. Ambiente de teste
 - No Edge do PC do dono, `(pointer: none)` = true e `maxTouchPoints` = 0 com

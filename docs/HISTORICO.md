@@ -35,6 +35,7 @@ pare.
 - **A25** 04/12 · tabela "quebrada" que não estava → não afirme defeito em documento sem ter visto o fonte real
 - **A26** 04/12 · dieta prometida era quatro vezes maior → tamanho se mede pelo campo `size` da árvore, antes e depois, nunca por leitura visual
 - **A27** 04/12 · hover do app sumido no Edge → media feature é do ambiente, não do CSS: meça `matchMedia` numa janela que reporte `true` antes de acusar regressão
+- **A28** 05/12 · fila com item já concluído e cabeçalho defasado → concluir item, apagar da fila e atualizar o cabeçalho no MESMO commit
 
 ## Como manter
 - Incidente novo entra com ID, data, sintoma em uma linha e a regra. Sem regra,

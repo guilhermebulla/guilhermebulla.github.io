@@ -249,6 +249,8 @@ de acusar o CSS, rode `matchMedia` de `hover`, `any-hover`, `pointer` e
   a cada snapshot.
 - Não use emoji em rótulo.
 - Não coloque `:hover` com fundo fora da media query de cursor.
+- Não crie `:hover` de fundo sem o `:active` equivalente: em aparelho que
+  reporta `pointer: none` o hover não existe e o toque fica sem resposta (D64).
 - Não use `mask` no `.app-header`: zera `::before` e `::after`, que vivem fora
   da caixa.
 - Não crie `?v=N` em `<link>`: a versão é declarada dentro do arquivo.

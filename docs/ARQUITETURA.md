@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 05/12/2026 · código `c6d242b4` · base.css v6 · tokens.css v3 · app.css v65 · fila.js v7
+Última revisão: 05/12/2026 · código `2d33e605` · base.css v6 · tokens.css v3 · app.css v66 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
@@ -163,7 +163,7 @@ ocultação da tagline.
   `?v=N`.
 - Versão declarada uma vez por arquivo: `--build-tokens-css` no `tokens.css`
   (v3), `--build-base-css` no `base.css` (v6), `--build-app-css` no `app.css`
-  (v65), `BullaFila.versao` no JS (v7). Os quatro são independentes: o token que
+  (v66), `BullaFila.versao` no JS (v7). Os quatro são independentes: o token que
   muda é o do arquivo que mudou.
 - Falta de token vira `?` no rodapé, e a linha ganha `· cache?` uma vez no fim.
   O fallback nunca repete o rótulo (`HISTORICO.md` A21).
@@ -567,6 +567,7 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D61 | Sequência da dieta do `app.css`, fechada em 04/12/2026: comentário 56.753 → 46.583 B (v63) e seletor morto 46.583 → 46.050 B (v64). Total −10.703 B, 18,8%. A divisão por tela foi medida e descartada: `app.css` comum ~8,5 KB, `mesa.css` ~25 KB e `pedidos.css` ~13 KB — dois dos três continuariam acima do limiar, e seriam três arquivos para manter em sincronia. `app.css` continua inteiro, em 46 KB. | `PENDENCIAS.md`, `HISTORICO.md` A26 |
 | D62 | `docs/ESTADO.md` é a foto volátil: validação em aparelho, bloqueios e ordem de anexo. Não declara SHA, versão, decisão nem fila — cada fato vive no seu arquivo e aqui vai só o ponteiro. É o único documento lido em toda sessão e cabe em 40 linhas. Cópia de fato alheio nele é erro. | `AGENTS.md` §7, §8.12 |
 | D63 | O lápis de renomear some no cabeçalho encolhido. Nomear é ação de abertura de show; durante a rolagem o foco é o conteúdo. Voltar exige rolar até o topo, gesto que o dono descreve como natural. Não mover para `.fila-topo`. | §6.1 |
+| D64 | Todo controle com `:hover` de fundo ganha o `:active` equivalente. Onde o aparelho reporta `pointer: none` a D45 desliga o hover e o `:active` é o único feedback ao toque. `button:active` é (0,1,1) e vence `.btn-sec` (0,1,0): controle com fundo próprio precisa de regra de `:active` própria, nunca só a global. | §2.3 |
 
 
 ## 9. Seções migradas
