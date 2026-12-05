@@ -59,6 +59,15 @@ entre frames.
 Se falhar, o suspeito é o timer fixo não reagendado na inversão. Correção só
 depois do vídeo.
 
+### 5. Processo de commit pelo VS Code
+Hoje o commit é upload pelo navegador: 15 commits em dois dias, todos com a
+mensagem `Add files via upload`, dois vazios. O histórico não responde "o que
+mudou nesta semana", e é a primeira pergunta de qualquer diagnóstico.
+
+**Concluído quando:** repositório aberto no VS Code, um commit feito por ele com
+mensagem descritiva, e `git log --oneline` mostrando a sequência legível. Print
+do painel Source Control com o primeiro commit feito.
+
 ## Decisões pendentes do dono
 
 - **Fase B de cor.** Neutralizar `.btn-sec`. Só depois de a Fase A ser vista em
