@@ -34,6 +34,7 @@ pare.
 - **A24** 03/12 · layout não interpola e levou três rodadas → animação presa a um dos estados cobre metade do movimento; saber que a troca começou é do JS; o elemento precisa sumir antes e voltar depois
 - **A25** 04/12 · tabela "quebrada" que não estava → não afirme defeito em documento sem ter visto o fonte real
 - **A26** 04/12 · dieta prometida era quatro vezes maior → tamanho se mede pelo campo `size` da árvore, antes e depois, nunca por leitura visual
+- **A27** 04/12 · hover do app sumido no Edge → media feature é do ambiente, não do CSS: meça `matchMedia` numa janela que reporte `true` antes de acusar regressão
 
 ## Como manter
 - Incidente novo entra com ID, data, sintoma em uma linha e a regra. Sem regra,

@@ -219,6 +219,12 @@ JS, porque o CSS não sabe que a troca começou. E altura documentada (28px do
 cabeçalho encolhido) se declara em `min-height`, nunca se deixa derivar de
 métrica de fonte.
 
+**5. `@media (hover: hover)` desliga todo o hover quando o navegador reporta
+`pointer: none`.** É o comportamento correto (D45), mas parece regressão. Antes
+de acusar o CSS, rode `matchMedia` de `hover`, `any-hover`, `pointer` e
+`any-pointer` no console e teste numa janela que reporte `true`. Não troque por
+`any-hover`: volta a disparar hover em iPad com trackpad.
+
 ## 7. Estados e acessibilidade
 
 - Foco: `outline: 2px solid var(--gold); outline-offset: 2px`.

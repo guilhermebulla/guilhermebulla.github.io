@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 04/12/2026 · código `5486445` · base.css v6 · tokens.css v3 · app.css v65 · fila.js v7
+Última revisão: 05/12/2026 · código `c6d242b4` · base.css v6 · tokens.css v3 · app.css v65 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
@@ -337,7 +337,7 @@ Texto: `showTitulo` quando existe, senão "Mesa do músico · show N".
 
 Lápis (`#btn-editar-show`, 24px) abre `#modal-show` em modo "nomear".
 `salvarTituloShow()` grava `show/atual` com `set({ numero, titulo }, { merge: true })`.
-O lápis herda a visibilidade da tagline: some no encolhido (`PENDENCIAS.md`).
+O lápis herda a visibilidade da tagline: some no encolhido por decisão (D63).
 
 ### 6.2 Linha do título da fila
 
@@ -378,15 +378,16 @@ Ordem no DOM: `.q-col` · `.q-info` · `.card-lado`.
 - `.q-col` (44px): card 1 (`.agora`) com fita NOW + número + ▼; cards 2+ com
   ▲ + número + ▼. `.pedido.agora .q-col::before` reserva 44px e devolve a
   simetria do card sem ▲.
-- Fita NOW: `span.agora-tag`, absoluta, `top 11px; left -40px; width 112px;
-  rotate(-45deg)`. O recorte vem do `overflow: hidden` do `.pedido.agora`.
+- Fita NOW: `span.agora-tag`, absoluta, `top 11px; left -34px; width 100px;
+  rotate(-45deg)`. Geometria idêntica à `.me-tag`. O recorte vem do
+  `overflow: hidden` do `.pedido.agora`.
 - `.q-info`: coluna esticada. Título no teto, `.acoes` na base via
   `margin-top: auto`.
 - `.acoes` (só no expandido): Pular (flex 1) · Tocada (flex 1.4) · lixeira
   (44x44, círculo `--danger`).
 - `.card-lado`: coração no topo, expandir na base, `space-between`, tinta
-  `rgba(212,168,83,.05)`, divisória `rgba(212,168,83,.28)`, margem negativa até
-  a borda do card.
+  `color-mix(in oklab, var(--gold) 5%, transparent)`, divisória a 28%, margem
+  negativa até a borda do card.
 - Expandir: `.chev-btn` 44x44, sempre no mesmo ponto, `aria-expanded` no
   **botão**. O card 1 não tem chevron.
 - Compacto (`.compacto`, linha 2 em diante): q-col em linha, 3 linhas truncadas,
@@ -565,6 +566,7 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D60 | Nenhum documento é dividido para caber no limiar de 12 KB da leitura por URL. Esse limiar é limite da ferramenta, não critério de desenho de documento: o `.txt` anexado entrega o arquivo inteiro em um turno. `ARQUITETURA.md`, `HISTORICO.md` e `app.css` ficam inteiros. Reavaliar por volume (acima de ~60 KB) ou por conveniência humana de navegação, nunca pelo limiar. | `PENDENCIAS.md` |
 | D61 | Sequência da dieta do `app.css`, fechada em 04/12/2026: comentário 56.753 → 46.583 B (v63) e seletor morto 46.583 → 46.050 B (v64). Total −10.703 B, 18,8%. A divisão por tela foi medida e descartada: `app.css` comum ~8,5 KB, `mesa.css` ~25 KB e `pedidos.css` ~13 KB — dois dos três continuariam acima do limiar, e seriam três arquivos para manter em sincronia. `app.css` continua inteiro, em 46 KB. | `PENDENCIAS.md`, `HISTORICO.md` A26 |
 | D62 | `docs/ESTADO.md` é a foto volátil: validação em aparelho, bloqueios e ordem de anexo. Não declara SHA, versão, decisão nem fila — cada fato vive no seu arquivo e aqui vai só o ponteiro. É o único documento lido em toda sessão e cabe em 40 linhas. Cópia de fato alheio nele é erro. | `AGENTS.md` §7, §8.12 |
+| D63 | O lápis de renomear some no cabeçalho encolhido. Nomear é ação de abertura de show; durante a rolagem o foco é o conteúdo. Voltar exige rolar até o topo, gesto que o dono descreve como natural. Não mover para `.fila-topo`. | §6.1 |
 
 
 ## 9. Seções migradas
