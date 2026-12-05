@@ -115,7 +115,7 @@ body {
         transform: none;
     }
 }
-.tagline-edit:active { color: var(--gold); }
+.tagline-edit:active { background: var(--gold-soft); color: var(--gold); }
 .app-header::after {
     content: '';
     position: absolute;
@@ -237,6 +237,8 @@ button {
 .pedido .ver-apoios:active { background: var(--gold-soft); }
 .pedido .acoes > button.lixeira:active { background: color-mix(in oklab, var(--danger) 12%, transparent); }
 button:active {
+    /* Fundo porque onde não há hover não havia feedback nenhum ao toque. */
+    background: var(--gold-hover);
     transform: translateY(0);
 }
 button:focus-visible {
@@ -1550,6 +1552,30 @@ body.tem-pos .toast { bottom: 84px; }
     .musica, .pedido, .hist { border-width: 2px; }
     .pedido.compacto .card-lado { border-left-width: 2px; }
 }
+/* ===== FEEDBACK AO PRESSIONAR: espelha os :hover, que não existem sem cursor ===== */
+.btn-sec:active { background: var(--gold-soft); transform: none; }
+.btn-perigo:active { background: color-mix(in oklab, var(--danger) 12%, transparent); }
+.info-btn:active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-soft);
+    transform: none;
+}
+.musica[data-idx]:active { border-color: var(--gold); background: var(--gold-soft); }
+.musica-btn:active { border-color: var(--gold); background: var(--gold-soft); }
+.apoio-btn:active { background: var(--gold-soft); }
+.toast .toast-acao:active { background: var(--gold-soft); transform: none; }
+.toast.apoiadores .toast-x:active { color: var(--danger); background: transparent; }
+.nome-slot .topo-nome:active { background: var(--gold-soft); transform: none; }
+.nome-inline .nome-ok:active { background: var(--gold-hover); transform: translateY(-50%); }
+.nome-limpar:active {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: transparent;
+    transform: none;
+}
+.secao-toggle:active { background: transparent; color: var(--gold-hover); transform: none; }
+.show-btn:active { background: var(--gold-soft); transform: none; }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v65; }
+:root { --build-app-css: v66; }
