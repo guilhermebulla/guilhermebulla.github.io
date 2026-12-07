@@ -141,16 +141,19 @@ fila — aponta para quem é dono do fato.
 ## 8. Regras invioláveis
 
 1. Altere só o que foi pedido.
-2. Bump no mesmo commit de qualquer alteração em `app.css` ou `fila.js`,
-   inclusive comentário. A versão vive em `--build-app-css` e `BullaFila.versao`.
+2. Bump no mesmo commit de qualquer alteração em `tokens.css`, `base.css`,
+   `app.css` ou `fila.js`, inclusive comentário. A versão vive em
+   `--build-tokens-css`, `--build-base-css`, `--build-app-css` e
+   `BullaFila.versao`.
 3. Nunca adicione `?v=N` em `<link>` ou `<script>`.
-4. Não invente cor, fonte nem espaçamento. Os tokens vivem em `base.css`.
+4. Não invente cor, fonte nem espaçamento. Os tokens vivem em `tokens.css`.
    `app.css` declara `--warn`, `--danger` e a exceção de `prefers-contrast`.
 5. O dono faz os commits. O agente não escreve no repositório.
 6. apiKey, senha e UID nunca são transcritos, nem em documento nem em print.
 7. Não renomeie `*.html`. São as URLs publicadas.
-8. Não crie `package.json`, bundler, framework nem etapa de build. O Pages serve
-   os arquivos como estão.
+8. Nada que rode no deploy. Sem bundler e sem etapa de build: o Pages serve os
+   arquivos como estão. Ferramenta local vive em `tools/` e nenhum HTML a
+   referencia.
 9. Não crie documento novo para uma seção de dez linhas. Cresça o existente.
 10. `docs/OPERACAO.md` é documento do dono. A IA não lê, não cita e não edita sem
     pedido expresso. Serve para o dono operar o console. A IA sabe fazê-lo sem
