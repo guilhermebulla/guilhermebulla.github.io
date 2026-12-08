@@ -1,5 +1,5 @@
 /* ===== APP.CSS — Pedidos ao vivo + Mesa do músico ===== */
-/* Só consome tokens do base.css. Nunca redefinir hex aqui. */
+/* Só consome tokens do base.css, exceto --warn, --danger e prefers-contrast (AGENTS 8.4). */
 :root {
     /* Sem color-scheme, scrollbar, caret e autofill nascem no tema claro. */
     color-scheme: dark;
@@ -1578,4 +1578,4 @@ body.tem-pos .toast { bottom: 84px; }
 .show-btn:active { background: var(--gold-soft); transform: none; }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v66; }
+:root { --build-app-css: v67; }
