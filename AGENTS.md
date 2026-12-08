@@ -97,8 +97,8 @@ O dono aplica num commit, testa em tela e reverte só o bloco que reprovar.
 
 Bloco que reabre decisão fechada (`ARQUITETURA.md` §8) vai separado e marcado.
 
-Todo conjunto que toca `app.css` ou `fila.js` termina com o bloco de bump,
-numerado — mesmo que a mudança seja só um comentário.
+Todo conjunto que toca `tokens.css`, `base.css`, `app.css` ou `fila.js` termina
+com o bloco de bump, numerado — mesmo que a mudança seja só um comentário.
 
 Antes do lote, declare: arquivos que precisam vir em `.txt` (§3), contagem de
 ocorrências e o que fica fora com o motivo.
