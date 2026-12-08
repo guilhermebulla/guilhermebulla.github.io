@@ -1,0 +1,36 @@
+#!/bin/sh
+# pre-commit - AGENTS.md 8.2
+# Recusa commit que altera tokens.css, base.css, app.css ou fila.js sem bump
+# da versao declarada no proprio arquivo.
+# Instalado com: git config core.hooksPath tools/hooks
+
+erro=0
+
+verifica() {
+  arquivo=$1
+  chave=$2
+
+  git diff --cached --name-only | grep -qx "$arquivo" || return 0
+
+  antes=$(git show "HEAD:$arquivo" 2>/dev/null | tr -d '\r' | grep -m1 -F -- "$chave")
+  agora=$(git show ":$arquivo" 2>/dev/null | tr -d '\r' | grep -m1 -F -- "$chave")
+
+  if [ "$antes" = "$agora" ]; then
+    printf '\n  BLOQUEADO: %s mudou e "%s" nao subiu.\n' "$arquivo" "$chave"
+    printf '  antes: %s\n' "${antes:-<nao encontrado>}"
+    printf '  agora: %s\n' "${agora:-<nao encontrado>}"
+    erro=1
+  fi
+}
+
+verifica tokens.css "--build-tokens-css"
+verifica base.css "--build-base-css"
+verifica app.css "--build-app-css"
+verifica fila.js "versao:"
+
+if [ "$erro" -eq 1 ]; then
+  printf '\nCommit recusado: suba a versao do arquivo alterado e commite de novo.\n\n'
+  exit 1
+fi
+
+exit 0
