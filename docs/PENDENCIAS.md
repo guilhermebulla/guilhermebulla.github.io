@@ -5,7 +5,7 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 05/12/2026 · código `2d33e605` · base.css v6 · tokens.css v3 · app.css v66 · fila.js v7
+Última revisão: 08/12/2026 · código `dfcdb2d` · base.css v6 · tokens.css v3 · app.css v67 · fila.js v7
 
 ## Fila ativa
 
@@ -47,15 +47,6 @@ entre frames.
 
 Se falhar, o suspeito é o timer fixo não reagendado na inversão. Correção só
 depois do vídeo.
-
-### 4. Processo de commit pelo VS Code
-O commit é upload pelo navegador: 20 commits em dois dias, quase todos com a
-mesma mensagem, dois vazios. O histórico não responde "o que mudou nesta
-semana", e é a primeira pergunta de qualquer diagnóstico.
-
-**Concluído quando:** repositório aberto no VS Code, um commit feito por ele com
-mensagem descritiva, e `git log --oneline` mostrando a sequência legível. Print
-do painel Source Control com o primeiro commit feito.
 
 ## Decisões pendentes do dono
 

@@ -5,6 +5,7 @@ fila: aponta. Copiar fato alheio aqui é erro (D62).
 ## 1. Onde está a verdade
 - Código e versão: árvore do HEAD, `--build-app-css`, `BullaFila.versao`.
 - Fila: `docs/PENDENCIAS.md`. Decisão fechada: `docs/ARQUITETURA.md` §8.
+- Git, commit, hook e push: `docs/GIT.md`.
 
 ## 2. Validado em aparelho real
 - Convidado: ponta a ponta em celular, 30/11/2026.

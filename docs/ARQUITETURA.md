@@ -163,7 +163,7 @@ ocultação da tagline.
   `?v=N`.
 - Versão declarada uma vez por arquivo: `--build-tokens-css` no `tokens.css`
   (v3), `--build-base-css` no `base.css` (v6), `--build-app-css` no `app.css`
-  (v66), `BullaFila.versao` no JS (v7). Os quatro são independentes: o token que
+  (v67), `BullaFila.versao` no JS (v7). Os quatro são independentes: o token que
   muda é o do arquivo que mudou.
 - Falta de token vira `?` no rodapé, e a linha ganha `· cache?` uma vez no fim.
   O fallback nunca repete o rótulo (`HISTORICO.md` A21).

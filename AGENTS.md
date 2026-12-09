@@ -128,6 +128,7 @@ Negócio, carreira e posicionamento não estão neste repositório.
 | Campos, Rules, índices | `docs/DADOS.md` |
 | O que falta fazer | `docs/PENDENCIAS.md` |
 | Decisão de produto | `docs/ARQUITETURA.md` §8 |
+| Commitar, hook, PowerShell vs VS Code | `docs/GIT.md` |
 | Comando de console, limpeza | **nada.** `docs/OPERACAO.md` é do dono e a IA não lê (§8.10) |
 | Bug sem explicação pelas regras | `docs/HISTORICO.md` — **só a linha do incidente** (§8.11) |
 
