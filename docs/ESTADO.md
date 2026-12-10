@@ -17,7 +17,11 @@ fila: aponta. Copiar fato alheio aqui é erro (D62).
   pinta, e o "?" acende com o popover aberto e apaga ao fechar. Falta no
   iPhone: coração (toggle) e lupa (abre/fecha).
 - Feedback ao pressionar (D64): validado pelo dono em 05/12/2026, por toque e
-  por mouse. Nada fica pintado nem congelado. Falta só o vídeo.
+  por mouse. Nada fica pintado nem congelado.
+- Lupa com 24px de caixa e 44px de alvo: três toques seguidos abrindo o filtro.
+  Relato do dono, 10/12/2026.
+- Nome longo em botão de show aberto e transição `.trocando` no limiar:
+  aprovados. Relato do dono, 10/12/2026.
 
 ## 3. Ambiente de teste
 - No Edge do PC do dono, `(pointer: none)` = true e `maxTouchPoints` = 0 com
@@ -32,12 +36,11 @@ Nenhum. Índices do Firestore existem e foram exercitados; as Rules publicadas e
 `docs/PENDENCIAS.md`.
 
 ## 5. Como abrir a próxima conversa
-Anexe, uma vez cada: `AGENTS.md`, `ESTADO-md.txt`, `PENDENCIAS-md.txt`,
-`ESTILO-md.txt`.
+Documento curto não se anexa: `AGENTS.md`, `ESTADO.md`, `PENDENCIAS.md` e
+`ESTILO.md` se leem pinados. Anexo em `.txt` só para o que está no mapa de
+truncamento do `AGENTS.md` §3.
 - Nunca: `HISTORICO.md` (§8.11), `OPERACAO.md` (§8.10).
-- Só por assunto: `DADOS.md` (Firestore), `CRONOLOGIA.md` (data),
-  `ARQUITETURA.md`, `app.css` e as telas (layout/arquitetura — todos acima de
-  34 KB, peça o `.txt`).
+- Só por assunto: `DADOS.md` (Firestore), `CRONOLOGIA.md` (data).
 - Um arquivo, uma vez (A25).
 
 ## 6. Regra deste arquivo

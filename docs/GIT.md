@@ -5,7 +5,7 @@ e PowerShell (quando o VS Code não explica). Não contém: estado do código
 (→ ARQUITETURA.md), fila de trabalho (→ PENDENCIAS.md), comandos de console
 (→ OPERACAO.md).
 
-Versões em 08/12/2026: tokens.css v3 · base.css v6 · app.css v67 · fila.js v7.
+Versões em 10/12/2026: tokens.css v3 · base.css v6 · app.css v68 · fila.js v7.
 
 ## 1. As duas rotas
 
@@ -301,9 +301,17 @@ Ejetar antes de desconectar. O backup é o GitHub, não o SSD.
 
 ## 13. Antes de commit que toca o site publicado
 
-Ver AGENTS.md seção 10. Resumo: data e versão replicadas em todos os lugares,
-og-image coerente, rodapé correto nas duas telas, bump no mesmo commit,
-repertorio.json igual ao do repo karaoke.
+Rode esta lista sempre que o commit tocar conteúdo publicado, não só código.
+
+1. **[IA]** Data, número ou versão mudou e está replicada em todos os lugares?
+   Procure em `index.html`, `repertorio.html`, meta `og:description`, JSON-LD,
+   `docs/` e no README do perfil.
+2. **[DONO]** A `og-image.jpg` está coerente com o texto atual? É a primeira
+   coisa que um contratante vê. Nenhuma ferramenta lê a arte.
+3. **[IA]** O rodapé das duas telas mostra a versão certa? Bump feito no mesmo
+   commit?
+4. **[DONO]** Os links do README do perfil respondem?
+5. **[IA]** `repertorio.json` do site e do repo `karaoke` continuam o mesmo blob?
 
 Prova de deploy: o rodapé de pedidos.html e mesa.html mostra
 `html DD/MM, HH:MM · base.css vN · tokens.css vN · app.css vN · fila.js vN`.

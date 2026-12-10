@@ -9,30 +9,16 @@ Item concluído sai daqui — não ganha parágrafo comemorativo.
 
 ## Fila ativa
 
-### 2. Nome longo no botão de show aberto
-O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. O
-`align-items: flex-start` do `.show-btn[aria-expanded="true"]` já está no
-`app.css`: falta a prova em tela, não a correção.
+### 1. `songId` é índice de array — pedido gravado aponta para a música errada
+`ARQUITETURA.md` §1.3: o `songId` do pedido é a posição no `repertorio.json`, e
+o arquivo é o mesmo blob do repo `karaoke`. Reordenar, inserir ou remover uma
+linha desloca todo pedido já gravado, e o casamento de letras do karaokê — que
+usa título+artista exato — quebra junto. Risco cresce a cada show arquivado.
 
-**Concluído quando:** print da mesa com um show aberto, nome de 30 a 40
-caracteres, mostrando o nome inteiro e a fração "X de Y" alinhada no teto do
-botão. Caminho sem sujar fila real: criar um pedido de teste, nomear o show com
-`Casamento Ana e Rafael - Espaço Villa` (38 caracteres), encerrar o show e
-expandir o índice.
-
-### 3. Transição do cabeçalho — validar em aparelho
-A sobreposição da pílula sobre a marca foi resolvida em `45b8f0c6` com a classe
-`.trocando`, que apaga a linha do nome durante a troca. O mecanismo depende de
-um timer de 420ms e de `void offsetWidth` para reiniciar a animação quando o
-sentido inverte. Funcionou em tela de teste; falta ver em aparelho real.
-
-**Concluído quando:** três idas e voltas rápidas no limiar, no iPhone e no
-Android, gravadas em vídeo — frame a frame, nenhuma pílula sobre a marca e a
-linha do nome nunca ausente por mais de 0,5 s. Vídeo, não print: o defeito vive
-entre frames.
-
-Se falhar, o suspeito é o timer fixo não reagendado na inversão. Correção só
-depois do vídeo.
+**Concluído quando:** o create do convidado grava `t` e `a` normalizados ao lado
+do `songId`; pedido antigo continua legível pelo `songId`; e um pedido criado
+antes de reordenar o JSON, no clone local, ainda abre a música certa depois do
+reordenamento.
 
 ## Decisões pendentes do dono
 

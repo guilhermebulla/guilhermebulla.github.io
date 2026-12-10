@@ -24,16 +24,20 @@ nesta sessão. Sem ela, escreva `não verificado` no campo e continue trabalhand
 ## 2. Conferência — duas chamadas
 
 ```
-https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/commits?per_page=5&sha=main
+https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/commits?per_page=1
+https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/contents/app.css?ref=main
 https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/git/trees/{HEAD}?recursive=1
 ```
 
-- A árvore prova o HEAD. A listagem de commits pode vir defasada: é ponto de
-  partida, nunca prova.
+- `commits?per_page=1` dá o SHA do HEAD. `contents/{caminho}?ref=main` prova o
+  estado publicado daquele arquivo pelo `sha` do blob. Se discordarem, é cache:
+  o mais novo vence e isso se declara.
+- `git/refs/heads/main` não prova sozinho: em 10/12/2026 devolveu `c873ec9` com
+  `30dcc82` já publicado.
 - SHA citado pelo dono: confirme em `commits/{sha}`. Se existir e não for o
   HEAD, declare e informe o mais novo.
-- `truncated` avisa se a listagem está incompleta. Não afirme ausência de
-  arquivo com leitura parcial.
+- `truncated` avisa se a árvore está incompleta. Não afirme ausência de arquivo
+  com leitura parcial.
 - `patch` vem truncado. A mensagem de commit não é fonte de estado. Leia o
   arquivo.
 
@@ -128,7 +132,7 @@ Negócio, carreira e posicionamento não estão neste repositório.
 | Campos, Rules, índices | `docs/DADOS.md` |
 | O que falta fazer | `docs/PENDENCIAS.md` |
 | Decisão de produto | `docs/ARQUITETURA.md` §8 |
-| Commitar, hook, PowerShell vs VS Code | `docs/GIT.md` |
+| Commitar, hook, checklist pré-commit, PowerShell vs VS Code | `docs/GIT.md` |
 | Comando de console, limpeza | **nada.** `docs/OPERACAO.md` é do dono e a IA não lê (§8.10) |
 | Bug sem explicação pelas regras | `docs/HISTORICO.md` — **só a linha do incidente** (§8.11) |
 
@@ -165,25 +169,10 @@ fila — aponta para quem é dono do fato.
     documento, não do leitor.
 12. `docs/ESTADO.md` é a foto volátil e o único arquivo lido em toda sessão.
     Não declara SHA, versão, decisão nem fila: aponta. Cabe em 40 linhas, e
-    cópia de fato alheio nele é erro — apague e deixe o ponteiro.    
-
-## 9. Armadilhas de CSS
-
-Vivem em `docs/ESTILO.md` §6 e §8. Não duplique aqui: armadilha nova entra lá.
-
-## 10. Antes de commit que altere o site publicado
-
-1. **[IA]** Data, número ou versão mudou e está replicada em todos os lugares?
-   Procure em `index.html`, `repertorio.html`, meta `og:description`, JSON-LD,
-   `docs/` e no README do perfil.
-2. **[DONO]** A `og-image.jpg` está coerente com o texto atual? É a primeira
-   coisa que um contratante vê. Nenhuma ferramenta lê a arte.
-3. **[IA]** O rodapé das duas telas mostra a versão certa? Bump feito no mesmo
-   commit?
-4. **[DONO]** Os links do README do perfil respondem?
-5. **[IA]** `repertorio.json` do site e do repo `karaoke` continuam o mesmo blob?
-
-Rode esta lista sempre que o commit tocar conteúdo publicado, não só código.
+    cópia de fato alheio nele é erro — apague e deixe o ponteiro.
+13. Prova em aparelho é o relato do dono em texto. A IA não vê a tela: não se
+    pede print nem vídeo. O relato entra em `docs/ESTADO.md` §2 com data e
+    origem — é o que impede um "validado" esquecido de virar verdade eterna.   
 
 ## 11. Contexto de uso
 
