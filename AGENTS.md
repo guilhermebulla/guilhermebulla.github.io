@@ -29,11 +29,13 @@ https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/contents/ap
 https://api.github.com/repos/guilhermebulla/guilhermebulla.github.io/git/trees/{HEAD}?recursive=1
 ```
 
-- `commits?per_page=1` dá o SHA do HEAD. `contents/{caminho}?ref=main` prova o
-  estado publicado daquele arquivo pelo `sha` do blob. Se discordarem, é cache:
-  o mais novo vence e isso se declara.
-- `git/refs/heads/main` não prova sozinho: em 10/12/2026 devolveu `c873ec9` com
-  `30dcc82` já publicado.
+- Nenhum endpoint sozinho prova o HEAD. Cruze `commits?per_page=1` com
+  `commits?path={arquivo}&per_page=1` e use o mais novo; se discordarem, é cache
+  e isso se declara. `contents/{caminho}?ref=main` (campo `sha` do blob) prova o
+  arquivo publicado.
+- Em 10/12/2026, dois endpoints mentiram no mesmo dia: `git/refs/heads/main`
+  devolveu `c873ec9` com `30dcc82` no ar, e `commits?per_page=1` devolveu
+  `30dcc82` com `1c49c2d` no ar. `commits?path=` acertou nas duas vezes.
 - SHA citado pelo dono: confirme em `commits/{sha}`. Se existir e não for o
   HEAD, declare e informe o mais novo.
 - `truncated` avisa se a árvore está incompleta. Não afirme ausência de arquivo
@@ -106,6 +108,11 @@ com o bloco de bump, numerado — mesmo que a mudança seja só um comentário.
 
 Antes do lote, declare: arquivos que precisam vir em `.txt` (§3), contagem de
 ocorrências e o que fica fora com o motivo.
+
+Depois da tabela, entregue a mensagem do commit, pronta para copiar: formato de
+`docs/GIT.md` §5, uma linha, `area: o que mudou`. Diga **o que mudou**, não
+quais arquivos mudaram — o diff já lista os arquivos. Mensagem que enumera
+arquivo não informa estado nem intenção.
 
 ## 6. Onde está a verdade
 

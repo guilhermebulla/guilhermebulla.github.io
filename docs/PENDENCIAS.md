@@ -9,31 +9,48 @@ Item concluído sai daqui — não ganha parágrafo comemorativo.
 
 ## Fila ativa
 
-### 1. `songId` é índice de array — pedido pode apontar para a música errada
+### 1. Revisão de UI/UX das duas telas — frente ativa, nada compete com ela
+Prioridade do dono em 10/12/2026: nenhuma outra pendência se propõe antes desta.
+A ordem existe para a próxima IA não oferecer solução de outra frente numa
+conversa de design.
+
+Escopo: `pedidos.html` e `mesa.html`, elemento por elemento. Ponto de partida
+declarado pelo dono: o convidado tem oito sistemas numa tela que precisa de dois
+campos.
+
+**Concluído quando:** cada tela tiver a lista de elementos revisada e aprovada
+pelo dono, e cada mudança aprovada estiver registrada como decisão em
+`ARQUITETURA.md` §8 — ou descartada com o motivo. Enquanto houver elemento sem
+aprovação nem descarte, o item não fecha.
+
+### 2. Mapear onde `songId` é referenciado — leitura, sem alterar código
+Depende de nada. Bloqueia o item 3.
+
+Ler `pedidos.html` e `mesa.html` e responder, com linha e função:
+1. Onde `songId` é **escrito** no create.
+2. Onde é **lido**: filtro de duplicidade, montagem do card, chamada de letra,
+   comparação com `repertorio.json`.
+3. Se o índice de `letras.json` (`gera-letras.js`) usa o mesmo normalizador do
+   `fila.js`. Normalizadores diferentes = a ponte com o karaokê não fecha.
+
+**Concluído quando:** a lista acima existir com referência de arquivo e função, e
+ficar claro se `songId` é usado para buscar no catálogo ou se é peso morto. Sem
+essa resposta, o item 3 não se escreve.
+
+### 3. `songId` é índice de array — pedido pode apontar para a música errada
 `ARQUITETURA.md` §1.3: o `songId` é a posição no `repertorio.json`, e o arquivo é
 o mesmo blob do repo `karaoke`. Reordenar, inserir ou remover uma linha desloca
 todo pedido já gravado.
 
-**Extensão real ainda não medida.** O pedido já carrega `title` e `artist`
+**Extensão real medida pelo item 2.** O pedido já carrega `title` e `artist`
 obrigatórios (`DADOS.md` §2.1), e a mesa exibe por eles: o card não corre risco.
-O defeito existe só onde `songId` for usado para buscar no catálogo. Se nenhum
-ponto fizer isso, o campo é peso morto.
+O defeito existe só onde `songId` for usado para buscar no catálogo.
 
 **Trava:** o create de `pedidos` usa `keys().hasOnly([...])`
 (`Rules do Firestore.md`). Campo novo faz o Firestore negar a escrita de todo
 convidado até as Rules serem republicadas. Por isso a saída preferida **não** é
 gravar `t` e `a`: é resolver pelo par `title`+`artist` com `normalizar()` na
 leitura, e manter o `songId` como legado.
-
-**Arquivos pedidos à IA, e por quê:**
-1. `pedidos.html` — onde o `songId` é lido e escrito: create, filtro de
-   duplicidade, montagem do card, chamada de letra. Sem esse mapa, corrigir o
-   campo pode não corrigir nada.
-2. `gera-letras.js` — se o índice de `letras.json` usa o mesmo normalizador do
-   `fila.js`. Se usar outro, o par do pedido não casa com a chave do karaokê e a
-   ponte segue quebrada.
-3. `mesa.html` — anexado por ser a tela que consome o pedido; confirma o lado da
-   exibição, não o da escrita.
 
 **Concluído quando:** um pedido criado antes de reordenar o `repertorio.json`, no
 clone local, ainda abre a música certa depois do reordenamento — com as Rules
