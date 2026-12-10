@@ -5,7 +5,7 @@ quem pode escrever e quais índices existem.
 NÃO contém: o porquê das regras de negócio (`ARQUITETURA.md` §8), comandos de
 console (`OPERACAO.md`), nem ordem de trabalho (`PENDENCIAS.md`).
 
-Última revisão: 02/12/2026 · código `936b5002`
+Última revisão: 02/12/2026
 
 ## 1. Projeto e região
 

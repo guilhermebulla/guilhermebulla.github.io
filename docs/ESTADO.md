@@ -15,7 +15,8 @@ fila: aponta. Copiar fato alheio aqui é erro (D62).
   do palco, com a fila fria.
 - Hover só com cursor (D45): com emulação `hover: none` nada pinta, com mouse
   pinta, e o "?" acende com o popover aberto e apaga ao fechar. Falta no
-  iPhone: coração (toggle) e lupa (abre/fecha).
+  iPhone, no hover: coração (toggle) e lupa (abre/fecha). O toque da lupa já
+  está validado — ver a linha do alvo de 44px abaixo.
 - Feedback ao pressionar (D64): validado pelo dono em 05/12/2026, por toque e
   por mouse. Nada fica pintado nem congelado.
 - Lupa com 24px de caixa e 44px de alvo: três toques seguidos abrindo o filtro.

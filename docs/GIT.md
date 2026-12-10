@@ -21,25 +21,12 @@ não há backup. Sempre há os dois momentos.
 
 Ao abrir o repositório em qualquer máquina, antes de tocar em arquivo: `git pull`.
 
-Dois clones ativos (PC e laptop) produzem o mesmo erro: você edita e commita no
-clone velho enquanto o outro já publicou. O Git então recusa o envio e a
-reconciliação custa mais tempo que o pull.
+Dois clones ativos (PC, laptop) e um SSD produzem o mesmo erro: você edita e
+commita no clone velho enquanto o outro já publicou. O Git então recusa o envio
+e a reconciliação custa mais tempo que o pull.
 
 Ordem que não se inverte: pull → editar → status → add → commit → push.
 
-
-## 2. Regra de ouro: pull antes de editar
-
-Ao abrir o repositório em QUALQUER máquina, antes de tocar em arquivo:
-git pull
-
-
-Duas máquinas (PC, laptop) e um SSD produzem o mesmo erro: você edita e commita
-no clone velho enquanto o outro clone já publicou. O Git então recusa o envio e
-você precisa reconciliar. Pull no início custa 2 segundos; descobrir a
-divergência depois custa um rebase.
-
-'Ordem que não se inverte: pull → editar → status → add → commit → push.'
 
 ## 3. Ritual no VS Code
 
@@ -116,6 +103,9 @@ Barra de status com 1↑ = commit local ainda não enviado. Pode emendar:
 Regra: só emenda antes do push. Depois do push (0↑, sincronizado), emendar gera
 SHA novo e o único jeito de sincronizar seria `git push --force`. Nesse caso,
 crie um commit novo.
+
+Emendar depois do `add` mantém o índice intacto, e o hook compara HEAD com
+índice: a emenda não escapa da trava de versão.
 
 ## 7. O hook pre-commit
 
@@ -208,35 +198,9 @@ Antes de matar processo, rode `git status`. `up to date` = o push já foi. Esper
 Se a autorização abriu no celular, o redirect vai para o celular, onde não há
 listener. Cancele e autorize no PC.
 
-### Divergência: o erro do 2↓ 1↑
+### Divergência 2↓ 1↑
 
-O VS Code mostra, ao clicar em Sync Changes:
-
-    > git pull --tags origin main
-    hint: Diverging branches can't be fast-forwarded, you need to either:
-    hint:   git merge --no-ff
-    hint: or:
-    hint:   git rebase
-    fatal: Not possible to fast-forward, aborting.
-
-Significa: esta máquina tem commit que o GitHub não tem (1↑) e o GitHub tem
-commit que esta máquina não tem (2↓). O Git recusa resolver sozinho, e com
-razão.
-
-O VS Code não oferece rebase no botão. Vá ao PowerShell:
-
-    git log --oneline origin/main -3
-    git log --oneline HEAD -3
-    git pull --rebase
-    git push
-
-`git pull --rebase` guarda o commit local, aplica os do GitHub na base e
-reordena o seu por cima: histórico linear, sem commit de merge, nada perdido.
-
-Se aparecer CONFLICT: `git status` lista os arquivos; `git rebase --abort` volta
-ao estado anterior e é seguro; não resolva adivinhando.
-
-Nunca responda a este erro com `git push --force`.
+Ver seção 8. O sintoma, o comando seguro e o que nunca se digita estão lá.
 
 ### Push recusado
 

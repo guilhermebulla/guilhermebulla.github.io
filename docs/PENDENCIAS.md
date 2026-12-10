@@ -9,16 +9,35 @@ Item concluído sai daqui — não ganha parágrafo comemorativo.
 
 ## Fila ativa
 
-### 1. `songId` é índice de array — pedido gravado aponta para a música errada
-`ARQUITETURA.md` §1.3: o `songId` do pedido é a posição no `repertorio.json`, e
-o arquivo é o mesmo blob do repo `karaoke`. Reordenar, inserir ou remover uma
-linha desloca todo pedido já gravado, e o casamento de letras do karaokê — que
-usa título+artista exato — quebra junto. Risco cresce a cada show arquivado.
+### 1. `songId` é índice de array — pedido pode apontar para a música errada
+`ARQUITETURA.md` §1.3: o `songId` é a posição no `repertorio.json`, e o arquivo é
+o mesmo blob do repo `karaoke`. Reordenar, inserir ou remover uma linha desloca
+todo pedido já gravado.
 
-**Concluído quando:** o create do convidado grava `t` e `a` normalizados ao lado
-do `songId`; pedido antigo continua legível pelo `songId`; e um pedido criado
-antes de reordenar o JSON, no clone local, ainda abre a música certa depois do
-reordenamento.
+**Extensão real ainda não medida.** O pedido já carrega `title` e `artist`
+obrigatórios (`DADOS.md` §2.1), e a mesa exibe por eles: o card não corre risco.
+O defeito existe só onde `songId` for usado para buscar no catálogo. Se nenhum
+ponto fizer isso, o campo é peso morto.
+
+**Trava:** o create de `pedidos` usa `keys().hasOnly([...])`
+(`Rules do Firestore.md`). Campo novo faz o Firestore negar a escrita de todo
+convidado até as Rules serem republicadas. Por isso a saída preferida **não** é
+gravar `t` e `a`: é resolver pelo par `title`+`artist` com `normalizar()` na
+leitura, e manter o `songId` como legado.
+
+**Arquivos pedidos à IA, e por quê:**
+1. `pedidos.html` — onde o `songId` é lido e escrito: create, filtro de
+   duplicidade, montagem do card, chamada de letra. Sem esse mapa, corrigir o
+   campo pode não corrigir nada.
+2. `gera-letras.js` — se o índice de `letras.json` usa o mesmo normalizador do
+   `fila.js`. Se usar outro, o par do pedido não casa com a chave do karaokê e a
+   ponte segue quebrada.
+3. `mesa.html` — anexado por ser a tela que consome o pedido; confirma o lado da
+   exibição, não o da escrita.
+
+**Concluído quando:** um pedido criado antes de reordenar o `repertorio.json`, no
+clone local, ainda abre a música certa depois do reordenamento — com as Rules
+vigentes e sem campo novo.
 
 ## Decisões pendentes do dono
 
