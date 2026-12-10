@@ -5,23 +5,9 @@ NÃO contém: o porquê das decisões (`ARQUITETURA.md` §8), o procedimento
 operacional (`OPERACAO.md`), nem o que já foi concluído (`HISTORICO.md`).
 Item concluído sai daqui — não ganha parágrafo comemorativo.
 
-Última revisão: 08/12/2026 · código `dfcdb2d` · base.css v6 · tokens.css v3 · app.css v67 · fila.js v7
+Última revisão: 10/12/2026 · base.css v6 · tokens.css v3 · app.css v68 · fila.js v7
 
 ## Fila ativa
-
-### 1. Lupa da mesa em 22px, abaixo do mínimo AA
-`.info-btn` mede 22×22. O `ESTILO.md` §4 fixa 22px com o motivo "informação, não
-comando de fila" e, duas linhas depois, afirma que todos os alvos passam o
-mínimo AA de 24px. O documento se contradiz. Na mesa a lupa **é** comando:
-abre o filtro, operada a um braço de distância sob luz de palco.
-
-A classe é compartilhada: na mesa carrega a lupa (`info-btn lupa-btn`), no
-convidado carrega o "?" da ajuda. Subir uma sobe o outro, e as duas telas
-mudam de altura de linha.
-
-**Concluído quando:** 24px ou mais, e três toques seguidos no iPhone abrindo o
-filtro sem errar. Print de `.fila-topo` antes e depois — o alvo maior é vizinho
-dos 28px do cabeçalho encolhido.
 
 ### 2. Nome longo no botão de show aberto
 O rótulo trunca recolhido e cresce quando o botão está aberto, desde v51. O

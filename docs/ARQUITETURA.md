@@ -9,7 +9,7 @@ leitura por IA (→ `../AGENTS.md`).
 
 Se o código divergir deste arquivo, o código vence — e este arquivo é corrigido.
 
-Última revisão: 05/12/2026 · código `2d33e605` · base.css v6 · tokens.css v3 · app.css v66 · fila.js v7
+Última revisão: 10/12/2026 · base.css v6 · tokens.css v3 · app.css v68 · fila.js v7
 
 > **Numeração herdada.** As seções mantêm os números do antigo SITE.md para não
 > quebrar os ponteiros já escritos em `DADOS.md`, `ESTILO.md` e `PENDENCIAS.md`.
@@ -342,7 +342,8 @@ O lápis herda a visibilidade da tagline: some no encolhido por decisão (D63).
 ### 6.2 Linha do título da fila
 
 `.fila-topo`: `<h2 id="fila-titulo">` + lupa (`#btn-busca-fila`) + `#som-aviso`
-(`margin-left: auto`).
+(`margin-left: auto`). A lupa tem 24px de caixa e 44px de alvo por `::after`:
+crescer a caixa empurraria a linha e o filtro sticky (D65).
 
 **`render()` reescreve o innerHTML do h2 a cada snapshot: nenhum botão pode
 viver dentro dele.** O h2 carrega só "Fila" + "· N"; a contagem é o **total**,
@@ -568,6 +569,7 @@ Não reabrir sem pedido explícito do dono. O detalhe vive na seção indicada.
 | D62 | `docs/ESTADO.md` é a foto volátil: validação em aparelho, bloqueios e ordem de anexo. Não declara SHA, versão, decisão nem fila — cada fato vive no seu arquivo e aqui vai só o ponteiro. É o único documento lido em toda sessão e cabe em 40 linhas. Cópia de fato alheio nele é erro. | `AGENTS.md` §7, §8.12 |
 | D63 | O lápis de renomear some no cabeçalho encolhido. Nomear é ação de abertura de show; durante a rolagem o foco é o conteúdo. Voltar exige rolar até o topo, gesto que o dono descreve como natural. Não mover para `.fila-topo`. | §6.1 |
 | D64 | Todo controle com `:hover` de fundo ganha o `:active` equivalente. Onde o aparelho reporta `pointer: none` a D45 desliga o hover e o `:active` é o único feedback ao toque. `button:active` é (0,1,1) e vence `.btn-sec` (0,1,0): controle com fundo próprio precisa de regra de `:active` própria, nunca só a global. | §2.3 |
+| D65 | Alvo de toque cresce por `::after` absoluto, não pela caixa: caixa maior muda altura de linha e desloca o par 28px/8px de D34. Na mesa a lupa mede 24px de caixa com 44px de alvo. | §6.2 |
 
 
 ## 9. Seções migradas

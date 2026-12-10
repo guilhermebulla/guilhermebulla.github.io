@@ -689,6 +689,13 @@ span.agora-tag {
     margin-left: .2em;
 }
 .lupa-btn svg { width: 12px; height: 12px; }
+/* Na mesa a lupa é comando de palco: 44px de toque sem crescer a linha. */
+.info-btn.lupa-btn { position: relative; }
+.info-btn.lupa-btn::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+}
 .lupa-btn.ativo {
     border-color: var(--gold);
     color: var(--gold);
@@ -1288,9 +1295,9 @@ body.tem-pos .toast { bottom: 84px; }
 .info-btn {
     /* Âncora do popover da ajuda: o "?" é o ponto de referência. */
     anchor-name: --ajuda-fila;
-    width: 22px;
-    height: 22px;
-    min-height: 22px;
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
     padding: 0;
     flex: none;
     display: inline-flex;
@@ -1578,4 +1585,4 @@ body.tem-pos .toast { bottom: 84px; }
 .show-btn:active { background: var(--gold-soft); transform: none; }
 /* ===== VERSÃO DESTE ARQUIVO — lida pelo rodapé das duas telas ===== */
 /* Bumpar ao alterar o app.css. Nenhum HTML precisa ser tocado. */
-:root { --build-app-css: v67; }
+:root { --build-app-css: v68; }

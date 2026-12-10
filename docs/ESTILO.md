@@ -143,11 +143,13 @@ Exceções, cada uma com motivo:
 |---|---|---|
 | `.tagline-edit` | 24px | Ação rara, não operação de show |
 | `.nome-limpar` | 28px | Apagar não é confirmar: precisa ser discreto |
-| `.info-btn` | 22px | Informação, não comando de fila |
+| `.info-btn` | 24px | Informação, não comando de fila |
 | Devolver à fila | 32px | Cabe na coluna do histórico |
 | `.pos-num`, `.pos-ver` | texto | A barra inteira é o alvo |
 
-Todas passam o mínimo AA de 24px. Aumentar uma pode mudar a altura do card.
+Todas passam o mínimo AA de 24px. Aumentar a caixa pode mudar a altura do card;
+área de toque maior sem crescer a caixa se faz com `::after` absoluto — a lupa
+da mesa tem 24px de caixa e 44px de alvo, porque na mesa ela é comando.
 
 ## 5. Componentes
 
